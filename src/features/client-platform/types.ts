@@ -57,6 +57,7 @@ export type ClientRestaurant = {
   rating: number;
   minOrderAmount: number;
   freeDeliveryFrom: number;
+  deliveryPricingMode?: 'quote';
   deliveryTimeFrom: number;
   deliveryTimeTo: number;
   deliveryProvider: ClientDeliveryProvider;

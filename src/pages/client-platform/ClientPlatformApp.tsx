@@ -1,3 +1,4 @@
+import { resolveDeliveryPricing } from '../../shared/deliveryPricing';
 import { SafeImage } from '../../shared/SafeImage';
 import { getNavigationScope } from '../../shared/navigationScope';
 import { useExactBack, useEntrySnapshotState } from '../../shared/ExactBackNavigation';
@@ -241,8 +242,8 @@ const formatAvailablePlaces = (count: number) => {
   return `${count} заведений доступно`;
 };
 
-const getDeliveryFee = (restaurant: ClientRestaurant, draft: ClientCheckoutDraft, summary: { subtotal: number }) =>
-  draft.orderType === 'delivery' && summary.subtotal > 0 && summary.subtotal < restaurant.freeDeliveryFrom ? 120 : 0;
+const getDeliveryPricing = (restaurant: ClientRestaurant, draft: ClientCheckoutDraft, summary: { subtotal: number }) =>
+  resolveDeliveryPricing({ isDelivery: draft.orderType === 'delivery', subtotal: summary.subtotal, freeDeliveryFrom: restaurant.freeDeliveryFrom, deliveryPricingMode: restaurant.deliveryPricingMode });
 
 
 function usePlatformData() {
@@ -1685,7 +1686,9 @@ function CartPage({
   const lines = useClientPlatformStore((state) => selectRestaurantCart(state.carts, restaurant.slug));
   const increment = useClientPlatformStore((state) => state.addDish);
   const decrement = useClientPlatformStore((state) => state.decrementDish);
-  const summary = calculateCartSummary(lines, dishes, 0);
+  const cartSummary = calculateCartSummary(lines, dishes, 0);
+  const currentDraft = selectCheckoutDraft(useClientPlatformStore((state) => state.checkoutDrafts), restaurant.slug);
+  const summary = { ...cartSummary, requiresQuote: getDeliveryPricing(restaurant, currentDraft, cartSummary).requiresQuote };
   const checkoutPath = `/r/${restaurant.slug}/checkout`;
   const checkoutTarget = hasStoredClientSession()
     ? checkoutPath
@@ -1753,21 +1756,21 @@ function CartLineList({
   );
 }
 
-function CartTotal({ summary }: { summary: { subtotal: number; deliveryFee: number; total: number } }) {
+function CartTotal({ summary }: { summary: { subtotal: number; deliveryFee: number; total: number; requiresQuote?: boolean } }) {
   return (
     <section className="cart-total">
       <span>
         <small>Сумма блюд</small>
         <b>{formatPrice(summary.subtotal)}</b>
       </span>
-      {summary.deliveryFee > 0 && (
+      {summary.requiresQuote ? <span><small>Доставка</small><b>По тарифу курьера</b></span> : summary.deliveryFee > 0 && (
         <span>
           <small>Доставка</small>
           <b>{formatPrice(summary.deliveryFee)}</b>
         </span>
       )}
       <strong>
-        Итого
+        {summary.requiresQuote ? 'Итого без доставки' : 'Итого'}
         <b>{formatPrice(summary.total)}</b>
       </strong>
     </section>
@@ -1798,7 +1801,9 @@ function CheckoutPage({
     : supportedOrderTypes[0] ?? 'pickup';
   const lines = useClientPlatformStore((state) => selectRestaurantCart(state.carts, restaurant.slug));
   const dishes = getRestaurantDishes(snapshot, restaurant.slug);
-  const summary = calculateCartSummary(lines, dishes, 0);
+  const cartSummary = calculateCartSummary(lines, dishes, 0);
+  const currentDraft = selectCheckoutDraft(useClientPlatformStore((state) => state.checkoutDrafts), restaurant.slug);
+  const summary = { ...cartSummary, requiresQuote: getDeliveryPricing(restaurant, currentDraft, cartSummary).requiresQuote };
   const increment = useClientPlatformStore((state) => state.addDish);
   const decrement = useClientPlatformStore((state) => state.decrementDish);
   const hasClientAccount = hasStoredClientSession();
@@ -2225,19 +2230,17 @@ function PaymentPage({
   const lines = useClientPlatformStore((state) => selectRestaurantCart(state.carts, restaurant.slug));
   const dishes = getRestaurantDishes(snapshot, restaurant.slug);
   const summaryWithoutDelivery = calculateCartSummary(lines, dishes, 0);
-  const summary = {
-    ...summaryWithoutDelivery,
-    deliveryFee: getDeliveryFee(restaurant, draft, summaryWithoutDelivery),
-    total: summaryWithoutDelivery.subtotal + getDeliveryFee(restaurant, draft, summaryWithoutDelivery)
-  };
+  const pricing = getDeliveryPricing(restaurant, draft, summaryWithoutDelivery);
+  const summary = { ...summaryWithoutDelivery, ...pricing, total: summaryWithoutDelivery.subtotal + pricing.deliveryFee };
 
   return (
     <>
       <RestaurantTopbar restaurant={restaurant} title="Способ оплаты" />
       <main className="restaurant-flow">
         <section className="payment-total">
-          <span>К оплате</span>
+          <span>{summary.requiresQuote ? 'Сумма без доставки' : 'К оплате'}</span>
           <strong>{formatPrice(summary.total)}</strong>
+          {summary.requiresQuote && <small>Доставка: По тарифу курьера</small>}
         </section>
         <div className="payment-method-list">
           {allowedMethods.map((method) => (
@@ -2295,8 +2298,8 @@ function PaymentConfirmPage({
   const submitLockRef = useRef(false);
   const orderAttemptRef = useRef<{ fingerprint: string; idempotencyKey: string } | null>(null);
   const summaryWithoutDelivery = calculateCartSummary(lines, dishes, 0);
-  const deliveryFee = getDeliveryFee(restaurant, draft, summaryWithoutDelivery);
-  const summary = { ...summaryWithoutDelivery, deliveryFee, total: summaryWithoutDelivery.subtotal + deliveryFee };
+  const pricing = getDeliveryPricing(restaurant, draft, summaryWithoutDelivery);
+  const summary = { ...summaryWithoutDelivery, ...pricing, total: summaryWithoutDelivery.subtotal + pricing.deliveryFee };
   const orderItems = lines.flatMap((line) => {
     const dish = dishes.find((item) => item.id === line.dishId);
     return dish ? [{ dishId: dish.id, name: dish.name, price: dish.price, quantity: line.quantity }] : [];
@@ -2385,8 +2388,9 @@ function PaymentConfirmPage({
     <>
       <RestaurantTopbar restaurant={restaurant} title="Оплата заказа" />
       <main className="restaurant-flow payment-confirm">
-        <p>Сумма к оплате</p>
+        <p>{summary.requiresQuote ? 'Сумма без доставки' : 'Сумма к оплате'}</p>
         <strong>{formatPrice(summary.total)}</strong>
+        {summary.requiresQuote && <p>Доставка: По тарифу курьера</p>}
         {draft.paymentMethod === 'qr' && paymentSettings.qrImageUrl && <img className="qr-image" src={paymentSettings.qrImageUrl} alt="QR-код оплаты" />}
         {draft.paymentMethod !== 'cash' && (
           <section className="payment-requisites">

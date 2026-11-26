@@ -85,6 +85,7 @@ import { buildRestaurantMapUrl } from '../../shared/restaurantLocation';
 import { getCartItemPrice } from '../../entities/productVariants';
 import { getCartLineId, getSelectedModifierDetails } from '../../entities/productModifiers';
 import { buildWhatsappOrderText } from '../../shared/whatsappOrder';
+import { resolveDeliveryPricing } from '../../shared/deliveryPricing';
 import {
   getStoredClientSessionToken,
   loginClientAccount,
@@ -155,6 +156,10 @@ export function CheckoutScreen({
   );
   const usesBankTransfer = checkoutPaymentMethod === 'bank_transfer' && paymentSettings.transferEnabled;
   const freeDeliveryFrom = Math.max(0, deliverySettings.free_delivery_from);
+  const { requiresQuote: requiresDeliveryQuote } = resolveDeliveryPricing({
+    isDelivery: mode === 'delivery', subtotal: total, freeDeliveryFrom, deliveryPricingMode: restaurant.delivery_pricing_mode
+  });
+  const deliveryQuoteNote = requiresDeliveryQuote ? 'Стоимость доставки согласуется с курьером; сумма заказа без доставки.' : '';
   const remainingForFreeDelivery = Math.max(0, freeDeliveryFrom - total);
   const freeDeliveryProgress = freeDeliveryFrom > 0
     ? Math.min(100, (total / freeDeliveryFrom) * 100)
@@ -494,7 +499,7 @@ export function CheckoutScreen({
     customerName: clientName,
     customerPhone: clientPhone,
     deliveryAddress: mode === 'delivery' ? finalDeliveryAddress : '',
-    comment: orderComment,
+    comment: [orderComment, deliveryQuoteNote].filter(Boolean).join('\n'),
     paymentLabel: usesBankTransfer ? 'Безналично' : 'Наличными',
     total
   }).split('\n');
@@ -511,7 +516,7 @@ export function CheckoutScreen({
     return orderAttemptRef.current.idempotencyKey;
   };
   const buildWhatsappHref = (orderId?: string) => {
-    if (!restaurant.whatsapp) return '#';
+    if (!restaurant.whatsapp) return '';
 
     const lines = orderId
       ? [
@@ -922,13 +927,13 @@ export function CheckoutScreen({
           );})}
         </div>
         <div className="checkout-summary__total">
-          <span><ShoppingCart /> Итого</span>
+          <span><ShoppingCart /> {requiresDeliveryQuote ? 'Итого без доставки' : 'Итого'}</span>
           <strong>{formatPrice(total)}</strong>
         </div>
       </section>
 
       <section className="checkout-delivery-facts">
-        <div><Truck /><span>Стоимость доставки</span><strong>{freeDeliveryFrom > 0 ? '0 ₽' : 'По тарифу'}</strong>{freeDeliveryFrom > 0 && <small>при сумме от {formatPrice(freeDeliveryFrom)}</small>}</div>
+        <div><Truck /><span>Стоимость доставки</span><strong>{requiresDeliveryQuote ? 'По тарифу курьера' : freeDeliveryFrom > 0 && total >= freeDeliveryFrom ? '0 ₽' : 'По тарифу'}</strong>{freeDeliveryFrom > 0 && <small>{requiresDeliveryQuote ? 'Бесплатно от' : 'при сумме от'} {formatPrice(freeDeliveryFrom)}</small>}</div>
         <div><Clock /><span>Время доставки</span><strong>≈ {deliverySettings.default_preparation_minutes}–{deliverySettings.default_preparation_minutes + 20} мин</strong></div>
         <div><CreditCard /><span>Оплата</span><strong>{usesBankTransfer ? 'Безналично' : 'Наличными'}</strong><small>{usesBankTransfer ? 'переводом' : 'при получении'}</small></div>
       </section>
@@ -1023,16 +1028,13 @@ export function CheckoutScreen({
         <button
           id="checkout-submit-order"
           className={
-            restaurant.whatsapp && isCheckoutContactValid && isCheckoutAccountValid
+            isCheckoutContactValid && isCheckoutAccountValid
               ? 'primary-wide checkout-summary__action'
               : 'primary-wide checkout-summary__action is-disabled'
           }
           type="button"
-          disabled={isSubmittingOrder || !restaurant.whatsapp || !isCheckoutContactValid || !isCheckoutAccountValid || !hasRequiredOrderConsent}
+          disabled={isSubmittingOrder || !isCheckoutContactValid || !isCheckoutAccountValid || !hasRequiredOrderConsent}
           onClick={async () => {
-            if (!restaurant.whatsapp) {
-              return;
-            }
             if (submitLockRef.current) {
               toast.info('Заказ уже отправляется. Подождите несколько секунд.');
               return;
@@ -1070,6 +1072,7 @@ export function CheckoutScreen({
             saveClientProfile({ name: profileName, phone: profilePhone });
             const orderPayload: CreateRestaurantOrderFromCartInput = {
               slug: catalogSlug,
+              catalogSource: catalogSlug === 'mangal' ? 'legacy' : 'platform',
               items,
               fulfillmentType: mode,
               cabinLabel: mode === 'hall' ? selectedCabin?.title ?? '' : '',
@@ -1082,7 +1085,8 @@ export function CheckoutScreen({
               comment: [
                 mode === 'hall' && selectedCabin ? `Кабинка: ${selectedCabin.title}` : '',
                 formatOrderPaymentMethodMarker(usesBankTransfer ? 'bank_transfer' : 'cash'),
-                orderComment.trim()
+                orderComment.trim(),
+                deliveryQuoteNote
               ].filter(Boolean).join('\n'),
               customerName: clientName.trim(),
               customerPhone: clientPhone.trim()

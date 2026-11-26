@@ -128,6 +128,34 @@ describe('public restaurant order payload', () => {
     assert.equal(resolvePublicOrderRpcName(items), 'create_public_restaurant_order');
   });
 
+  it('keeps all three UUID-shaped legacy Mangal dishes on the legacy order RPC', async () => {
+    const calls: string[] = [];
+    const client: PublicRestaurantOrderClient = {
+      async rpc(name) { calls.push(name); return { data: 'mangal-uuid-order', error: null }; },
+      from() { throw new Error('pickup does not update coordinates'); }
+    };
+    for (const id of [
+      '0233ea88-130e-4439-ad3d-7b4b5564a55e',
+      'e15f6a43-a4ec-41b4-af64-621dbae2cac4',
+      'f7c3e071-056c-4919-ba2e-6e79eee75104'
+    ]) {
+      const items: CartItem[] = [{ product: product({ id }), quantity: 1 }];
+      const orderId = await createRestaurantOrderWithClient(client, 'catalog-mangal', orderInput({
+        slug: 'mangal', catalogSource: 'legacy', items, fulfillmentType: 'takeaway', deliveryLat: null, deliveryLng: null
+      }));
+      assert.equal(orderId, 'mangal-uuid-order');
+    }
+    assert.deepEqual(calls, Array(3).fill('create_legacy_public_restaurant_order'));
+  });
+
+  it('rejects an empty successful RPC response instead of inventing an order ID', async () => {
+    const client: PublicRestaurantOrderClient = {
+      async rpc() { return { data: null, error: null }; },
+      from() { throw new Error('there is no created order to update'); }
+    };
+    await assert.rejects(() => createRestaurantOrderWithClient(client, 'catalog-test', orderInput()), /Заказ не был сохранён/);
+  });
+
   it('clamps persisted invalid quantities before sending the order to Supabase', () => {
     const items: CartItem[] = [{ product: product({ id: 'product-2' }), quantity: 0 }];
 
@@ -372,7 +400,7 @@ describe('public restaurant order payload', () => {
 const orderInput = (
   overrides: Partial<CreateRestaurantOrderFromCartInput> = {}
 ): CreateRestaurantOrderFromCartInput => ({
-  slug: 'mangal',
+  slug: 'modern-restaurant',
   items: [{ product: product({ id: '11111111-1111-4111-8111-111111111111' }), quantity: 2 }],
   fulfillmentType: 'delivery',
   cabinLabel: '',

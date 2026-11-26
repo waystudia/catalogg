@@ -109,7 +109,7 @@ export function PublicOrderStatusScreen({
     />
   );
 
-  if (isConfirmation && createdOrder) {
+  if (isConfirmation && createdOrder && whatsappHref) {
     return <main className="screen checkout-screen">
       <section className="checkout-summary order-confirmation-new">
         <div className="order-confirmation-new__check" aria-hidden="true"><Check /></div>

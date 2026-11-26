@@ -51,6 +51,7 @@ export type Restaurant = {
   catalog_notice?: string;
   working_hours?: string;
   minimum_order?: number;
+  delivery_pricing_mode?: 'quote';
 };
 
 export type Category = {

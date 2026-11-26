@@ -13,6 +13,7 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}
 
 export type CreateRestaurantOrderFromCartInput = {
   slug: string;
+  catalogSource?: 'legacy' | 'platform';
   items: CartItem[];
   fulfillmentType: 'hall' | 'takeaway' | 'delivery';
   idempotencyKey?: string;
@@ -152,8 +153,8 @@ const formatSelectedChoices = (items: CartItem[]) => {
   return lines.length > 0 ? `Выбранные варианты:\n${lines.join('\n')}` : '';
 };
 
-export const resolvePublicOrderRpcName = (items: CartItem[]) =>
-  items.every((item) => uuidPattern.test(item.product.id))
+export const resolvePublicOrderRpcName = (items: CartItem[], catalogSource?: 'legacy' | 'platform') =>
+  catalogSource !== 'legacy' && items.every((item) => uuidPattern.test(item.product.id))
     ? 'create_public_restaurant_order'
     : 'create_legacy_public_restaurant_order';
 
@@ -276,6 +277,7 @@ export async function createRestaurantOrderWithClient(
   catalogId: string,
   {
     items,
+    catalogSource,
     fulfillmentType,
     cabinLabel,
     deliveryCity = '',
@@ -308,7 +310,7 @@ export async function createRestaurantOrderWithClient(
     idempotency_key: idempotencyKey?.trim() || null,
     items: buildPublicRestaurantOrderItems(items)
   };
-  const rpcName = resolvePublicOrderRpcName(items);
+  const rpcName = resolvePublicOrderRpcName(items, catalogSource);
   let { data, error } = await client.rpc(rpcName, restaurantRpcArgs);
 
   if (error && restaurantRpcArgs.idempotency_key && rpcShouldRetryWithoutIdempotencyKey(error)) {
@@ -334,7 +336,8 @@ export async function createRestaurantOrderWithClient(
   }
 
   if (error) throwSupabaseError(error);
-  const orderId = String(data);
+  if (typeof data !== 'string' || !data.trim()) throw new Error('Заказ не был сохранён в системе ресторана.');
+  const orderId = data;
 
   try {
     const { error: updateError } = await client

@@ -285,6 +285,7 @@ type PlatformCatalogRow = {
   address: string | null;
   map_url: string | null;
   business_type: string | null;
+  order_settings?: { delivery_pricing_mode?: unknown } | null;
 };
 
 type PlatformRestaurantLocationRow = {
@@ -449,7 +450,8 @@ const mapPlatformRestaurant = (value: PlatformCatalogRow): Restaurant => ({
   address: value.address ?? '',
   mapLink: value.map_url ?? '',
   business_type: normalizeBusinessType(value.business_type),
-  business_type_raw: value.business_type || undefined
+  business_type_raw: value.business_type || undefined,
+  delivery_pricing_mode: value.order_settings?.delivery_pricing_mode === 'quote' ? 'quote' : undefined
 });
 
 const applyCatalogInfo = (value: Restaurant, settings: unknown): Restaurant => {
@@ -548,16 +550,20 @@ const mapPlatformCabin = (value: PlatformCabinRow): Cabin => ({
   image_url: value.image_url ?? ''
 });
 
-async function getPlatformCatalogId(catalogSlug: string) {
+async function getPlatformCatalogMetadata(catalogSlug: string) {
   if (!supabase) return null;
   const { data, error } = await supabase
     .from('catalogs')
-    .select('id')
+    .select('id, order_settings')
     .eq('slug', normalizeCatalogSlug(catalogSlug))
     .maybeSingle();
 
   if (error || !data) return null;
-  return data.id as string;
+  return data as Pick<PlatformCatalogRow, 'id' | 'order_settings'>;
+}
+
+async function getPlatformCatalogId(catalogSlug: string) {
+  return (await getPlatformCatalogMetadata(catalogSlug))?.id ?? null;
 }
 
 async function getPlatformRestaurantLocation(catalogId: string) {
@@ -771,7 +777,7 @@ export async function loadCatalog(catalogSlug?: string) {
       snapshot === undefined ? await fallback : { data: (snapshot?.[key] ?? null) as T | null, error: null };
     const catalogResult = await read('catalog', supabase
       .from('catalogs')
-      .select('id, slug, name, description, logo_url, banner_url, whatsapp, instagram_url, address, map_url, business_type')
+      .select('id, slug, name, description, logo_url, banner_url, whatsapp, instagram_url, address, map_url, business_type, order_settings')
       .eq('slug', normalizedSlug)
       .maybeSingle());
 
@@ -907,7 +913,8 @@ export async function loadCatalog(catalogSlug?: string) {
     };
   }
 
-  const platformCatalogId = await getPlatformCatalogId(normalizedSlug);
+  const platformCatalogMetadata = await getPlatformCatalogMetadata(normalizedSlug);
+  const platformCatalogId = platformCatalogMetadata?.id ?? null;
   activePlatformCatalogId = platformCatalogId;
   const legacySections = platformCatalogId
     ? supabase.from('catalog_sections').select('key, settings, enabled')
@@ -945,6 +952,7 @@ export async function loadCatalog(catalogSlug?: string) {
   return {
     restaurant: {
       ...withRestaurantLocation(normalizeRestaurant(restaurantResult.data), restaurantLocation),
+      delivery_pricing_mode: platformCatalogMetadata?.order_settings?.delivery_pricing_mode === 'quote' ? 'quote' as const : undefined,
       banner_urls: normalizeRestaurantGallery(
         restaurantGalleryResult.data?.settings,
         restaurantResult.data?.banner_url

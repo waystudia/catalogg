@@ -41,6 +41,7 @@ type CatalogRow = {
   banner_url: string;
   status: 'draft' | 'published' | 'archived';
   business_type: string | null;
+  order_settings?: { delivery_pricing_mode?: unknown } | null;
 };
 
 type RestaurantProfileRow = {
@@ -254,7 +255,7 @@ const slugifyCity = (value: string) => {
 const unique = <T,>(values: T[]) => Array.from(new Set(values));
 
 const fallbackCityName = 'Грозный';
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{12}$/i;
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const getCityId = (value?: string | null) => slugifyCity(value?.trim() || fallbackCityName);
 
@@ -579,7 +580,8 @@ export async function createClientPlatformOrder(input: ClientPlatformOrderInput)
   }
 
   if (error) throw error;
-  const orderId = String(data);
+  if (typeof data !== 'string' || !data.trim()) throw new Error('Заказ не был сохранён в системе ресторана.');
+  const orderId = data;
   const deliveryProvider = deliveryProviderForOrder(input.draft.orderType, input.restaurant.deliveryProvider);
   const paymentStatus = initialPaymentStatus(input.draft.orderType, input.draft.paymentMethod);
   const status = initialOrderStatus(input.draft.orderType, input.draft.paymentMethod);
@@ -741,7 +743,7 @@ export async function getClientPlatformSnapshot(): Promise<ClientPlatformSnapsho
 
   const catalogsResult = await supabase
     .from('catalogs')
-    .select('id, slug, name, description, logo_url, banner_url, status, business_type')
+    .select('id, slug, name, description, logo_url, banner_url, status, business_type, order_settings')
     .eq('status', 'published')
     .order('name');
 
@@ -1022,6 +1024,7 @@ export async function getClientPlatformSnapshot(): Promise<ClientPlatformSnapsho
       reviewCount: reviewSummary.reviewCount,
       minOrderAmount: settings?.minimum_order_amount ?? 0,
       freeDeliveryFrom: settings?.free_delivery_from ?? 0,
+      deliveryPricingMode: catalog.order_settings?.delivery_pricing_mode === 'quote' ? 'quote' : undefined,
       deliveryTimeFrom: preparation,
       deliveryTimeTo: preparation + 10,
       deliveryProvider: getProvider(settings),
