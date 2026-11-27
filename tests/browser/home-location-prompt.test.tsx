@@ -94,7 +94,7 @@ test('closes with Escape and remembers only this tab dismissal on a fresh home m
 test('allows backdrop dismissal without treating dialog clicks as dismissal or permission', async () => {
   const screen = await home();
   await expect.element(screen.getByRole('dialog')).toBeVisible();
-  screen.getByRole('heading', { name: 'Найдём заведения рядом' }).element().click();
+  screen.getByRole('heading', { name: 'Найдём заведения рядом' }).element().dispatchEvent(new MouseEvent('click', { bubbles: true }));
   expect(screen.getByRole('dialog').query()).not.toBeNull();
   (document.querySelector('.location-prompt-backdrop') as HTMLElement).click();
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
@@ -147,9 +147,9 @@ test('cancels a pending watch on browser Back and restores an enabled action on 
   const screen = await home();
   await screen.getByRole('button', { name: 'Разрешить геолокацию', exact: true }).click();
   await expect.element(screen.getByRole('button', { name: 'Определяем место...' })).toBeDisabled();
-  screen.getByRole('button', { name: 'Назад браузера' }).element().click();
+  screen.getByRole('button', { name: 'Назад браузера' }).element().dispatchEvent(new MouseEvent('click', { bubbles: true }));
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
-  screen.getByRole('button', { name: 'Вперёд браузера' }).element().click();
+  screen.getByRole('button', { name: 'Вперёд браузера' }).element().dispatchEvent(new MouseEvent('click', { bubbles: true }));
   await expect.element(screen.getByRole('dialog')).toBeVisible();
   await expect.element(screen.getByRole('button', { name: 'Разрешить геолокацию', exact: true })).toBeEnabled();
   lateSuccess?.({ coords: { latitude: 43.3, longitude: 45.7, accuracy: 100 } } as GeolocationPosition);
