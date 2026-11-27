@@ -1,7 +1,8 @@
+import { useCartSheetDrag } from '../../features/checkout/useCartSheetDrag';
 import { resolveDeliveryPricing } from '../../shared/deliveryPricing';
 import { SafeImage } from '../../shared/SafeImage';
 import { getNavigationScope } from '../../shared/navigationScope';
-import { useExactBack, useEntrySnapshotState } from '../../shared/ExactBackNavigation';
+import { useExactBack, useEntrySnapshotState, useHistoryViewState, useBackAction } from '../../shared/ExactBackNavigation';
 import { getOrderPlaceName } from '../../features/order/orderDetailPresentation';
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import { legalDocuments } from '../../shared/legalDocuments';
@@ -662,7 +663,29 @@ function HomePage({ snapshot, isLoading, isError, onRetry }: { snapshot: ClientP
   const toggleFavoriteDish = useClientPlatformStore((state) => state.toggleFavoriteDish);
   const [businessFilter, setBusinessFilter] = useEntrySnapshotState<MarketplaceBusinessFilter>('marketplace.businessFilter', 'all');
   const [visibleCount, setVisibleCount] = useEntrySnapshotState('marketplace.visibleCount', 20);
-  const [showLocationPrompt, setShowLocationPrompt] = useState(false);
+  const [showLocationPrompt, setShowLocationPrompt, replaceLocationPrompt] = useHistoryViewState('marketplace.locationPrompt', false, { preserveScroll: true });
+  const [locationPromptDismissed, setLocationPromptDismissed] = useState(() => {
+    try { return window.sessionStorage.getItem('wayyaam:location-prompt-dismissed') === '1'; } catch { return false; }
+  });
+  const locationWatch = useRef<number | null>(null);
+  const locationRequestGeneration = useRef(0);
+  const stopLocationWatch = useCallback(() => {
+    locationRequestGeneration.current += 1;
+    if (locationWatch.current !== null) navigator.geolocation?.clearWatch(locationWatch.current);
+    locationWatch.current = null;
+  }, []);
+  const closeLocationPromptHistory = useBackAction(() => replaceLocationPrompt(false));
+  const closeLocationPrompt = () => {
+    setLocationPromptDismissed(true);
+    try { window.sessionStorage.setItem('wayyaam:location-prompt-dismissed', '1'); } catch { /* Keep the current mount dismissible without storage. */ }
+    stopLocationWatch();
+    setIsLocating(false);
+    closeLocationPromptHistory();
+  };
+  const { sheetRef: locationPromptRef, offset: locationPromptOffset, motion: locationPromptMotion, suppressClick: suppressLocationClick, dismiss: dismissLocationPrompt } = useCartSheetDrag(showLocationPrompt, closeLocationPrompt, '.location-prompt__handle');
+  const dismissLocationPromptRef = useRef(dismissLocationPrompt);
+  dismissLocationPromptRef.current = dismissLocationPrompt;
+  const locationCloseButton = useRef<HTMLButtonElement | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState('');
   const city = snapshot.cities.find((item) => item.id === selectedCityId);
@@ -683,22 +706,54 @@ function HomePage({ snapshot, isLoading, isError, onRetry }: { snapshot: ClientP
   }, [businessFilter, effectiveCityId, setVisibleCount]);
 
   useEffect(() => {
-    setShowLocationPrompt(!selectedCityId && snapshot.cities.length > 0);
-  }, [selectedCityId, snapshot.cities.length]);
+    if (selectedCityId) replaceLocationPrompt(false);
+    else if (!locationPromptDismissed && snapshot.cities.length > 0) setShowLocationPrompt(true);
+  }, [selectedCityId, snapshot.cities.length, locationPromptDismissed, setShowLocationPrompt, replaceLocationPrompt]);
+
+  useEffect(() => stopLocationWatch, [stopLocationWatch]);
+
+  useEffect(() => {
+    if (!showLocationPrompt) { stopLocationWatch(); setIsLocating(false); return; }
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    locationCloseButton.current?.focus({ preventScroll: true });
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        dismissLocationPromptRef.current();
+      } else if (event.key === 'Tab') {
+        const buttons = locationPromptRef.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+        if (!buttons?.length) return;
+        const first = buttons[0], last = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
+    };
+  }, [showLocationPrompt, locationPromptRef, stopLocationWatch]);
 
   const requestNearbyPlaces = () => {
     if (!navigator.geolocation) {
       setLocationMessage('Геолокация недоступна в этом браузере. Выберите город вручную.');
       return;
     }
+    stopLocationWatch();
+    const generation = locationRequestGeneration.current;
     setIsLocating(true);
     setLocationMessage('');
     const finish = () => {
-      navigator.geolocation.clearWatch(watchId);
+      stopLocationWatch();
       setIsLocating(false);
     };
-    const watchId = navigator.geolocation.watchPosition(
+    locationWatch.current = navigator.geolocation.watchPosition(
       () => {
+        if (generation !== locationRequestGeneration.current) return;
         const nearestCity = snapshot.cities
           .slice()
           .sort((left, right) => countRestaurantsForCity(snapshot, right.id) - countRestaurantsForCity(snapshot, left.id))
@@ -713,6 +768,7 @@ function HomePage({ snapshot, isLoading, isError, onRetry }: { snapshot: ClientP
         finish();
       },
       () => {
+        if (generation !== locationRequestGeneration.current) return;
         setLocationMessage('Не удалось получить геолокацию. Разрешите доступ или выберите город вручную.');
         finish();
       },
@@ -778,9 +834,11 @@ function HomePage({ snapshot, isLoading, isError, onRetry }: { snapshot: ClientP
         </section>
       )}
       {showLocationPrompt && (
-        <div className="location-prompt-backdrop" role="presentation">
-          <section className="location-prompt" role="dialog" aria-modal="true" aria-labelledby="location-prompt-title">
-            <span className="location-prompt__handle" aria-hidden="true" />
+        <div className="location-prompt-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) dismissLocationPrompt(); }}>
+          <section className="location-prompt" ref={locationPromptRef} data-motion={locationPromptMotion} data-navigation-scroll="location-prompt" style={{ transform: `translateY(${locationPromptOffset}px)` }} role="dialog" aria-modal="true" aria-labelledby="location-prompt-title"
+            onClickCapture={(event) => { if (suppressLocationClick.current && event.detail > 0) { event.preventDefault(); event.stopPropagation(); } }}>
+            <button className="location-prompt__handle" type="button" aria-label="Скрыть окно геолокации" onClick={dismissLocationPrompt}><span aria-hidden="true" /></button>
+            <button className="location-prompt__close" ref={locationCloseButton} type="button" aria-label="Закрыть окно геолокации" onClick={dismissLocationPrompt}><X aria-hidden="true" /></button>
             <MapPin aria-hidden="true" />
             <h2 id="location-prompt-title">Найдём заведения рядом</h2>
             <p>Разрешите доступ к геолокации — покажем доступные места для заказа поблизости.</p>

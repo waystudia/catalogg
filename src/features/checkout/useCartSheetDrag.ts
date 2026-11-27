@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 type Drag = { x: number; y: number; eligible: boolean; dragging: boolean; handle: boolean; pointerId?: number };
 
 /** Downward pulls dismiss only when the scroll surface started at its top. */
-export function useCartSheetDrag(isOpen: boolean, onDismiss: () => void) {
+export function useCartSheetDrag(isOpen: boolean, onDismiss: () => void, handleSelector = '.cart-sheet__handle') {
   const sheetRef = useRef<HTMLElement | null>(null);
   const callbackRef = useRef(onDismiss);
   const closeRef = useRef<(() => void) | null>(null);
@@ -33,7 +33,7 @@ export function useCartSheetDrag(isOpen: boolean, onDismiss: () => void) {
       if (closing) return;
       const element = target instanceof Element ? target : null;
       if (element?.closest('input, textarea, select, [contenteditable="true"]')) return;
-      const handle = Boolean(element?.closest('.cart-sheet__handle'));
+      const handle = Boolean(element?.closest(handleSelector));
       drag = { x, y, pointerId, handle, eligible: handle || sheet.scrollTop <= 1, dragging: false };
       suppressClick.current = false;
     };
@@ -110,6 +110,6 @@ export function useCartSheetDrag(isOpen: boolean, onDismiss: () => void) {
       sheet.removeEventListener('touchend', touchEnd);
       sheet.removeEventListener('touchcancel', cancel);
     };
-  }, [isOpen]);
+  }, [isOpen, handleSelector]);
   return { sheetRef, offset, motion, suppressClick, dismiss: () => closeRef.current?.() };
 }
