@@ -9,6 +9,12 @@ export function getCatalogAdminUrl(slug: string): string {
   return getCatalogPublicUrl(slug);
 }
 
+export function getOwnerLoginUrl(): string {
+  const base = new URL(import.meta.env.BASE_URL, window.location.origin);
+  base.hash = '/login?method=email';
+  return base.toString();
+}
+
 export async function copyText(value: string) {
   if (navigator.clipboard?.writeText) {
     await navigator.clipboard.writeText(value);

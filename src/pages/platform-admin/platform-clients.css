@@ -2,6 +2,144 @@
   container: client-directory / inline-size;
 }
 
+.clients-page .platform-page-head {
+  align-items: flex-start;
+  column-gap: 12px;
+}
+
+.clients-page .platform-page-head h1 {
+  overflow-wrap: normal;
+}
+
+@media (max-width: 400px) {
+  .clients-page .platform-page-head .client-create-action {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .client-create-action > span {
+    display: none;
+  }
+}
+
+.client-inbox-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #ddd8fa;
+  border-radius: 10px;
+  background: #fff;
+  color: #4830bb;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.client-inbox-link > svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.partner-inbox__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+}
+
+.partner-inbox__card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e2e5ec;
+  border-radius: 14px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.partner-inbox__card > header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px 12px;
+}
+
+.partner-inbox__card h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.partner-inbox__card span,
+.partner-inbox__card dt,
+.partner-inbox__card small {
+  color: #596273;
+  font-size: 13px;
+}
+
+.partner-inbox__card dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.partner-inbox__card dl > div {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.partner-inbox__card dd {
+  margin: 0;
+}
+
+.partner-inbox__status {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #f0edff;
+  color: #4830bb;
+  font-size: 12px;
+}
+
+.partner-inbox__card > :is(button, a) {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #ddd8fa;
+  border-radius: 10px;
+  background: #f6f4ff;
+  color: #4830bb;
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  text-decoration: none;
+}
+
+.client-onboarding-note,
+.client-form-submit-error {
+  margin: 0;
+  line-height: 1.45;
+  color: #475467;
+}
+
+.client-form-submit-error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff1ef;
+  color: #a12721;
+}
+
 .clients-page .client-directory-card {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:

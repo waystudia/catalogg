@@ -6,6 +6,11 @@ import { PlatformAdminApp } from '../../src/pages/platform-admin/PlatformAdminAp
 import { ExactBackProvider } from '../../src/shared/ExactBackNavigation';
 import type { ClientListParams, PlatformClient } from '../../src/shared/api/platformTypes';
 
+const { createClient, processApplication } = vi.hoisted(() => ({
+  createClient: vi.fn(async () => ({ clientId: 'new-client', catalogId: 'new-catalog', slug: 'testovoe-kafe', email: 'partner@example.test' })),
+  processApplication: vi.fn(async () => {})
+}));
+
 vi.mock('../../src/shared/api/platformAdminApi', () => ({
   getPlatformAdminAccess: async () => ({ hasSession: true, isPlatformAdmin: true, email: 'admin@example.test' }),
   signOutPlatformAdmin: vi.fn()
@@ -13,11 +18,37 @@ vi.mock('../../src/shared/api/platformAdminApi', () => ({
 
 vi.mock('../../src/shared/api/templatesApi', async (original) => ({
   ...await original<object>(),
-  getTemplateOptions: async () => []
+  getTemplateOptions: async () => [{
+    templateVersionId: 'dbd34f92-ea7b-4f0e-b63e-a7e6bc788b71',
+    templateKey: 'restaurant-modern',
+    templateName: 'Ресторан',
+    businessType: 'restaurant',
+    version: 1,
+    description: ''
+  }]
+}));
+
+vi.mock('../../src/shared/api/partnerApplicationsApi', async (original) => ({
+  ...await original<object>(),
+  markPartnerApplicationProcessed: processApplication,
+  getPartnerApplications: async () => ({
+    total: 1,
+    items: [{
+      id: 'example-request',
+      application_kind: 'restaurant',
+      applicant_name: 'Тестовый владелец',
+      applicant_email: 'partner@example.test',
+      applicant_phone: '+70000000001',
+      details: { businessName: 'Тестовое кафе', city: 'Грозный' },
+      status: 'pending',
+      created_at: '2026-11-29T12:00:00Z'
+    }]
+  })
 }));
 
 vi.mock('../../src/shared/api/clientsApi', async (original) => ({
   ...await original<object>(),
+  createClient,
   getClients: async ({ search }: ClientListParams) => {
     const client: PlatformClient = {
       id: 'existing-client',
@@ -55,6 +86,15 @@ const admin = (path: string) => render(
 test('opens and dismisses genuine actions for the published client at 319px', async () => {
   await page.viewport(319, 619);
   const screen = await admin('/admin/clients');
+  const add = screen.getByRole('button', { name: 'Добавить клиента', exact: true });
+  await expect.element(add).toBeVisible();
+  const heading = screen.getByRole('heading', { name: 'Клиенты', exact: true }).element();
+  const titleText = document.createRange();
+  titleText.selectNodeContents(heading);
+  expect(titleText.getClientRects().length).toBe(1);
+  const addBounds = add.element().getBoundingClientRect();
+  expect(addBounds.width).toBe(addBounds.height);
+  expect(addBounds.width).toBeGreaterThanOrEqual(44);
   const actions = screen.getByRole('button', { name: 'Действия: Мангал', exact: true });
   await expect.element(actions).toBeVisible();
   const button = actions.element().getBoundingClientRect();
@@ -79,7 +119,34 @@ test('opens and dismisses genuine actions for the published client at 319px', as
   await expect.element(screen.getByRole('textbox', { name: 'Название клиента' })).toHaveValue('Мангал');
 });
 
-test('distinguishes filtered results from an empty client base and names the create dialog without templates', async () => {
+test('shows incoming partner applications and opens the client onboarding action', async () => {
+  await page.viewport(373, 619);
+  const screen = await admin('/admin/partner-applications');
+  await expect.element(screen.getByRole('heading', { name: 'Заявки партнёров', exact: true })).toBeVisible();
+  await expect.element(screen.getByText('Тестовое кафе', { exact: true })).toBeVisible();
+  await screen.getByRole('button', { name: 'Создать клиента по заявке: Тестовое кафе' }).click();
+  const dialog = screen.getByRole('dialog', { name: 'Добавить нового клиента' });
+  await expect.element(dialog).toBeVisible();
+  await expect.element(dialog.getByRole('textbox', { name: /название/i }).first()).toHaveValue('Тестовое кафе');
+  await expect.element(dialog.getByRole('textbox', { name: /email/i })).toHaveValue('partner@example.test');
+  const submit = dialog.getByRole('button', { name: 'Создать клиента', exact: true });
+  await expect.element(submit).toBeDisabled();
+  expect(processApplication).not.toHaveBeenCalled();
+  await dialog.getByRole('checkbox', { name: /клиент дал согласие/i }).click();
+  await submit.click();
+  const result = screen.getByRole('dialog', { name: 'Клиент успешно создан' });
+  await expect.element(result).toBeVisible();
+  expect(createClient).toHaveBeenCalledWith(expect.objectContaining({
+    name: 'Тестовое кафе',
+    email: 'partner@example.test',
+    adminConsentConfirmed: true
+  }));
+  expect(processApplication).toHaveBeenCalledWith('example-request');
+  const login = result.getByRole('link', { name: /login\?method=email/ });
+  expect(new URL(login.element().getAttribute('href')!).hash).toBe('#/login?method=email');
+});
+
+test('distinguishes filtered results from an empty client base and names the create dialog', async () => {
   await page.viewport(1024, 768);
   const screen = await admin('/admin/clients');
   const search = screen.getByRole('searchbox', { name: 'Поиск клиентов' });

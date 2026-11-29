@@ -54,7 +54,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Toaster, toast } from 'sonner';
 import {
   createClient,
@@ -130,7 +130,9 @@ import {
   type RestaurantModuleEntitlement
 } from '../../shared/api/restaurantModulesApi';
 import { getTemplateOptions } from '../../shared/api/templatesApi';
-import { copyText, getCatalogAdminUrl, getCatalogPublicUrl } from '../../shared/platformUrls';
+import { copyText, getCatalogPublicUrl, getOwnerLoginUrl } from '../../shared/platformUrls';
+import { applicationBusinessName, markPartnerApplicationProcessed, partnerApplicationsKey, type PartnerApplication } from '../../shared/api/partnerApplicationsApi';
+import { PartnerApplicationsPage } from './PartnerApplicationsPage';
 import {
   getRestaurantOrderNotificationPermission,
   requestRestaurantOrderNotificationPermission,
@@ -152,6 +154,7 @@ import './platform-admin-forms.css';
 type PlatformRoute =
   | 'dashboard'
   | 'clients'
+  | 'partner-applications'
   | 'activations'
   | 'client-signups'
   | 'settlements'
@@ -193,6 +196,7 @@ const platformQueryClient = new QueryClient({
 const navItems: Array<{ route: PlatformRoute; label: string; detail: string; Icon: typeof Home }> = [
   { route: 'dashboard', label: 'Главная', detail: 'Дашборд', Icon: Home },
   { route: 'clients', label: 'Клиенты', detail: 'Список клиентов', Icon: Users },
+  { route: 'partner-applications', label: 'Заявки партнёров', detail: 'Подключение бизнеса и курьеров', Icon: Mail },
   { route: 'activations', label: 'Договоры и активации', detail: 'Подключение ресторанов', Icon: FileKey2 },
   { route: 'client-signups', label: 'Пользователи', detail: 'Клиенты приложения', Icon: UserRound },
   { route: 'analytics', label: 'Статистика', detail: 'Аудитория и заказы', Icon: BarChart3 },
@@ -258,6 +262,7 @@ const parseSettlementsInput = (value: string) =>
 const formatSettlementsInput = (values: string[]) => values.join('\n');
 
 const readPlatformRoute = (path: string): PlatformRoute => {
+  if (path.includes('/admin/partner-applications')) return 'partner-applications';
   if (path.includes('/admin/activations')) return 'activations';
   if (path.includes('/admin/catalogs')) return 'catalogs';
   if (path.includes('/admin/client-signups')) return 'client-signups';
@@ -854,15 +859,21 @@ function Pagination({
 
 function CreateClientForm({
   templates,
+  application,
+  isSubmitting,
+  onSubmittingChange,
   onClose,
   onSuccess
 }: {
   templates: PlatformTemplateOption[];
+  application: PartnerApplication | null;
+  isSubmitting: boolean;
+  onSubmittingChange: (value: boolean) => void;
   onClose: () => void;
   onSuccess: (result: CreateClientSuccess) => void;
 }) {
   const [showPassword, setShowPassword] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const settlementsQuery = useQuery({ queryKey: ['delivery-settlements'], queryFn: getDeliverySettlements });
   const firstTemplate = templates[0];
   const {
@@ -874,12 +885,12 @@ function CreateClientForm({
   } = useForm<CreateClientFormValues>({
     resolver: zodResolver(createClientSchema),
     defaultValues: {
-      name: '',
-      slug: '',
-      ownerName: '',
-      email: '',
-      phone: '',
-      primaryCity: '',
+      name: application ? applicationBusinessName(application).slice(0, 100) : '',
+      slug: application ? createSlug(applicationBusinessName(application)) : '',
+      ownerName: application?.applicant_name.slice(0, 100) ?? '',
+      email: application?.applicant_email ?? '',
+      phone: application?.applicant_phone ?? '',
+      primaryCity: typeof application?.details?.city === 'string' ? application.details.city.slice(0, 120) : '',
       serviceSettlementsText: '',
       password: generateSecurePassword(),
       templateVersionId: firstTemplate?.templateVersionId ?? '',
@@ -889,7 +900,6 @@ function CreateClientForm({
       planId: 'trial',
       subscriptionStatus: 'trial',
       status: 'active',
-      sendEmail: false,
       adminConsentConfirmed: false
     }
   });
@@ -934,7 +944,9 @@ function CreateClientForm({
       return;
     }
 
-    setIsSubmitting(true);
+    if (isSubmitting) return;
+    setSubmitError('');
+    onSubmittingChange(true);
     try {
       const result = await createClient({
         name: values.name,
@@ -959,13 +971,19 @@ function CreateClientForm({
         email: result.email,
         password: values.password,
         publicUrl: getCatalogPublicUrl(result.slug),
-        adminUrl: getCatalogAdminUrl(result.slug)
+        adminUrl: getOwnerLoginUrl()
       });
       toast.success('Клиент создан');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Не удалось создать клиента');
+      const message = error instanceof Error ? error.message : '';
+      setSubmitError(
+        /email already exists|already (been )?registered/i.test(message) ? 'Аккаунт с этой почтой уже существует. Найдите его в разделе «Клиенты».'
+          : /slug already exists/i.test(message) ? 'Этот адрес каталога занят. Укажите другой адрес.'
+            : /template/i.test(message) ? 'Выбранный шаблон недоступен. Проверьте настройки в разделе «Шаблоны».'
+              : 'Не удалось создать клиента. Проверьте данные и повторите попытку.'
+      );
     } finally {
-      setIsSubmitting(false);
+      onSubmittingChange(false);
     }
   });
 
@@ -976,7 +994,7 @@ function CreateClientForm({
           <strong id="create-client-title">Добавить нового клиента</strong>
           <small>Создание аккаунта, каталога и подписки</small>
         </div>
-        <button type="button" onClick={onClose} aria-label="Закрыть">
+        <button type="button" onClick={onClose} aria-label="Закрыть" disabled={isSubmitting}>
           <X />
         </button>
       </div>
@@ -1190,15 +1208,12 @@ function CreateClientForm({
             </a>
             {errors.adminConsentConfirmed && <small>{errors.adminConsentConfirmed.message}</small>}
           </label>
-          <label className="client-form__disabled-option">
-            <input {...register('sendEmail')} type="checkbox" disabled />
-            <span>Отправить данные клиенту на email</span>
-            <em>Будет доступно после настройки SMTP</em>
-          </label>
+          <p className="client-onboarding-note">После создания скопируйте данные входа и передайте их владельцу лично.</p>
         </section>
 
+        {submitError && <p className="client-form-submit-error" role="alert">{submitError}</p>}
         <footer className="client-form-footer">
-          <button type="button" onClick={onClose}>
+          <button type="button" onClick={onClose} disabled={isSubmitting}>
             Отмена
           </button>
           <button type="submit" disabled={isSubmitting || templates.length === 0 || !adminConsentConfirmed}>
@@ -1471,12 +1486,13 @@ function EditClientForm({
 }
 
 function SuccessPanel({ success, onClose }: { success: CreateClientSuccess; onClose: () => void }) {
-  const allText = `Email: ${success.email}\nВременный пароль: ${success.password}\nАдминка: ${success.adminUrl}\nКаталог: ${success.publicUrl}`;
+  const allText = `Email: ${success.email}\nВременный пароль: ${success.password}\nВход владельца: ${success.adminUrl}`;
 
   return (
     <div className="client-success">
       <CheckCircle2 />
       <h2 id="client-success-title">Клиент успешно создан</h2>
+      <p className="client-onboarding-note">Владелец входит по почте и паролю. Каталог пока черновик; его можно открыть после публикации.</p>
       <dl>
         <div>
           <dt>Email</dt>
@@ -1493,23 +1509,26 @@ function SuccessPanel({ success, onClose }: { success: CreateClientSuccess; onCl
           </button>
         </div>
         <div>
-          <dt>Ссылка на админку</dt>
-          <dd>{success.adminUrl}</dd>
+          <dt>Вход владельца</dt>
+          <dd><a href={success.adminUrl} target="_blank" rel="noopener noreferrer">{success.adminUrl}</a></dd>
           <button type="button" aria-label="Скопировать ссылку на админку" onClick={() => void copyText(success.adminUrl).then(() => toast.success('Ссылка скопирована'))}>
             <Copy aria-hidden="true" />
           </button>
         </div>
         <div>
-          <dt>Ссылка на каталог</dt>
+          <dt>Адрес каталога</dt>
           <dd>{success.publicUrl}</dd>
           <button type="button" aria-label="Скопировать ссылку на каталог" onClick={() => void copyText(success.publicUrl).then(() => toast.success('Ссылка скопирована'))}>
             <Copy aria-hidden="true" />
           </button>
         </div>
       </dl>
-      <button type="button" onClick={() => void copyText(allText).then(() => toast.success('Данные скопированы'))}>
+      <button type="button" onClick={() => void copyText(allText).then(
+        () => toast.success('Данные скопированы'),
+        () => toast.error('Не удалось скопировать. Выделите данные и скопируйте вручную.')
+      )}>
         <Copy />
-        Копировать всё
+        Копировать данные входа
       </button>
       <button type="button" onClick={onClose}>
         Закрыть
@@ -1578,12 +1597,13 @@ function ClientsPage({
           <p>{catalogView ? 'Существующие каталоги и их публикация' : 'Управляйте клиентами и их каталогами'}</p>
         </div>
         {!catalogView && onCreate && (
-          <button type="button" onClick={onCreate}>
+          <button className="client-create-action" type="button" onClick={onCreate} aria-label="Добавить клиента" title="Добавить клиента">
             <Plus aria-hidden="true" />
             <span>Добавить клиента</span>
           </button>
         )}
       </header>
+      {!catalogView && <Link className="client-inbox-link" to="/admin/partner-applications"><Mail aria-hidden="true" />Заявки партнёров<ChevronRight aria-hidden="true" /></Link>}
       {!catalogView && (
         <>
           <StatsCards stats={statsQuery.data} />
@@ -3239,13 +3259,17 @@ function PlatformAdminContent() {
   const [createOpen, setCreateOpen] = useState(window.location.pathname.includes('/admin/clients/new'));
   const [editingClient, setEditingClient] = useState<PlatformClient | null>(null);
   const [success, setSuccess] = useState<CreateClientSuccess | null>(null);
+  const [creatingApplication, setCreatingApplication] = useState<PartnerApplication | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
   const queryClient = useQueryClient();
 
   const closeCreateModal = useCallback(() => {
+    if (isCreating) return;
     setSuccess(null);
     setCreateOpen(false);
     setEditingClient(null);
-  }, []);
+    setCreatingApplication(null);
+  }, [isCreating]);
 
   const platformAdminQuery = useQuery({
     queryKey: ['platform-admin-session'],
@@ -3293,6 +3317,7 @@ function PlatformAdminContent() {
           onCreate={route === 'clients' ? () => {
             setSuccess(null);
             setEditingClient(null);
+            setCreatingApplication(null);
             setCreateOpen(true);
           } : undefined}
           onEdit={(client) => {
@@ -3302,6 +3327,14 @@ function PlatformAdminContent() {
           }}
         />
       );
+    }
+    if (route === 'partner-applications') {
+      return <PartnerApplicationsPage onCreate={(application) => {
+        setSuccess(null);
+        setEditingClient(null);
+        setCreatingApplication(application);
+        setCreateOpen(true);
+      }} />;
     }
     if (route === 'activations') {
       return <RestaurantActivationsAdminPage />;
@@ -3423,6 +3456,7 @@ function PlatformAdminContent() {
                 onClose={() => {
                   setSuccess(null);
                   setCreateOpen(false);
+                  setCreatingApplication(null);
                   void queryClient.invalidateQueries({ queryKey: ['platform-clients'] });
                   void queryClient.invalidateQueries({ queryKey: ['platform-stats'] });
                 }}
@@ -3431,9 +3465,17 @@ function PlatformAdminContent() {
               templatesQuery.isSuccess && templatesQuery.data.length > 0 ? (
                 <CreateClientForm
                   templates={templatesQuery.data}
+                  application={creatingApplication}
+                  isSubmitting={isCreating}
+                  onSubmittingChange={setIsCreating}
                   onClose={closeCreateModal}
                   onSuccess={(result) => {
                     setSuccess(result);
+                    if (creatingApplication) {
+                      void markPartnerApplicationProcessed(creatingApplication.id).catch(() => {
+                        toast.error('Аккаунт создан, но статус заявки не обновился. Повторно создавать аккаунт не нужно.');
+                      }).finally(() => void queryClient.invalidateQueries({ queryKey: partnerApplicationsKey }));
+                    }
                     void queryClient.invalidateQueries({ queryKey: ['platform-clients'] });
                     void queryClient.invalidateQueries({ queryKey: ['platform-stats'] });
                   }}
