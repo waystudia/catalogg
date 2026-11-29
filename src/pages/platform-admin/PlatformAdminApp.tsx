@@ -815,19 +815,21 @@ function Pagination({
   page,
   pageSize,
   total,
+  catalogView,
   onPage,
   onPageSize
 }: {
   page: number;
   pageSize: number;
   total: number;
+  catalogView: boolean;
   onPage: (page: number) => void;
   onPageSize: (pageSize: number) => void;
 }) {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   return (
     <footer className="platform-pagination">
-      <span>Всего клиентов: {total}</span>
+      <span>{catalogView ? 'Всего каталогов' : 'Всего клиентов'}: {total}</span>
       <label>
         На странице
         <select value={pageSize} onChange={(event) => onPageSize(Number(event.target.value))}>
@@ -837,13 +839,13 @@ function Pagination({
         </select>
       </label>
       <div>
-        <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-          <ChevronLeft />
+        <button type="button" aria-label="Предыдущая страница" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+          <ChevronLeft aria-hidden="true" />
         </button>
         <strong>{page}</strong>
         <span>/ {pageCount}</span>
-        <button type="button" disabled={page >= pageCount} onClick={() => onPage(page + 1)}>
-          <ChevronRight />
+        <button type="button" aria-label="Следующая страница" disabled={page >= pageCount} onClick={() => onPage(page + 1)}>
+          <ChevronRight aria-hidden="true" />
         </button>
       </div>
     </footer>
@@ -1658,6 +1660,7 @@ function ClientsPage({
             page={page}
             pageSize={pageSize}
             total={total}
+            catalogView={catalogView}
             onPage={setPage}
             onPageSize={(value) => {
               setPageSize(value);
