@@ -4,7 +4,7 @@ import { render } from 'vitest-browser-react';
 import { OwnerEmailLoginPage } from '../../src/pages/login/OwnerEmailLoginPage';
 
 const { redeemOwnerLoginEmail } = vi.hoisted(() => ({
-  redeemOwnerLoginEmail: vi.fn(async (_token: string) => { throw new Error('Ссылка устарела или уже использована.'); })
+  redeemOwnerLoginEmail: vi.fn<(token: string) => Promise<string>>(async () => { throw new Error('Ссылка устарела или уже использована.'); })
 }));
 vi.mock('../../src/shared/supabase', () => ({ redeemOwnerLoginEmail }));
 
