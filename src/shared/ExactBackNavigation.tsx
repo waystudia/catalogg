@@ -8,6 +8,7 @@ type Journal = { entries: Entry[]; index: number; scope?: string | null; princip
 const storageKey = 'wayyaam:client-navigation:v1';
 type BackContextValue = {
   back: () => boolean; restoring: boolean;
+  canGoBack: boolean;
   fallback: (action: () => void) => void;
   takePendingState: (to: To, state: unknown) => unknown;
   bindPrincipal: (identity: string) => void;
@@ -144,7 +145,19 @@ export function ExactBackProvider({ children }: { children: ReactNode }) {
     };
   }, [location.key, location.pathname, location.search, location.hash, location.state, action, restoring, scope, views]);
 
-  return <BackContext.Provider value={{ restoring,
+  const canGoBack = () => {
+    const current = journal.current;
+    return scope !== null && current.index > 0 && current.entries[current.index]?.key === location.key;
+  };
+
+  const hasPreviousEntry = scope !== null && scope === journal.current.scope && (
+    journal.current.entries[journal.current.index]?.key === location.key ? canGoBack()
+      : action === 'POP' ? journal.current.entries.findIndex(entry => entry.key === location.key) > 0
+        : action === 'PUSH' ? journal.current.index >= 0
+          : journal.current.index > 0
+  );
+
+  return <BackContext.Provider value={{ restoring, canGoBack: hasPreviousEntry,
     bindPrincipal: identity => {
       requestedPrincipal.current = { scope, identity };
       const j = journal.current;
@@ -196,8 +209,7 @@ export function ExactBackProvider({ children }: { children: ReactNode }) {
         navigate({ pathname: location.pathname, search: location.search, hash: location.hash }, { replace: target.replace, state: { ...location.state, [viewStateKey]: target.values, wayyaamPrincipal: journal.current.principal, wayyaamPreserveScroll: target.replace, ...(target.overlayY !== undefined ? { restoreScrollY: target.overlayY, wayyaamPreserveViewScroll: true } : (location.state as { wayyaamPreserveViewScroll?: boolean } | null)?.wayyaamPreserveViewScroll ? { restoreScrollY: undefined, wayyaamPreserveViewScroll: undefined } : {}) } });
       });
     }, back: () => {
-    const j = journal.current;
-    if (j.index <= 0 || j.entries[j.index]?.key !== location.key || scope === null) return false;
+    if (!canGoBack()) return false;
     pending.current = null;
     navigate(-1);
     return true;
@@ -214,6 +226,7 @@ export function useExactBack(fallback: string | (() => void)) {
   };
 }
 export const useIsHistoryRestoration = () => useContext(BackContext)?.restoring ?? false;
+export const useCanGoBack = () => useContext(BackContext)?.canGoBack ?? false;
 
 /** Record a local screen/tab/modal as a genuine history step, batching related setters. */
 export function useHistoryViewState<T>(name: string, initial: T | (() => T), options?: { preserveScroll?: boolean }): [T, Dispatch<SetStateAction<T>>, Dispatch<SetStateAction<T>>] {

@@ -1,4 +1,5 @@
-import { useBackAction, useHistoryViewState, useEntrySnapshotState, useNavigationPrincipal, useViewNavigate } from '../../shared/ExactBackNavigation';
+import { useBackAction, useCanGoBack, useExactBack, useHistoryViewState, useEntrySnapshotState, useNavigationPrincipal, useViewNavigate } from '../../shared/ExactBackNavigation';
+import { PageBackButton } from '../../shared/PageBackButton';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -175,6 +176,7 @@ type CreateClientSuccess = {
   password: string;
   publicUrl: string;
   adminUrl: string;
+  ownerEmailDelivery?: 'sent' | 'failed' | 'disabled';
 };
 
 type CreateDriverSuccess = {
@@ -971,7 +973,8 @@ function CreateClientForm({
         email: result.email,
         password: values.password,
         publicUrl: getCatalogPublicUrl(result.slug),
-        adminUrl: getOwnerLoginUrl()
+        adminUrl: getOwnerLoginUrl(),
+        ownerEmailDelivery: result.ownerEmailDelivery
       });
       toast.success('Клиент создан');
     } catch (error) {
@@ -1208,7 +1211,7 @@ function CreateClientForm({
             </a>
             {errors.adminConsentConfirmed && <small>{errors.adminConsentConfirmed.message}</small>}
           </label>
-          <p className="client-onboarding-note">После создания скопируйте данные входа и передайте их владельцу лично.</p>
+          <p className="client-onboarding-note">После создания проверьте статус письма. При необходимости передайте владельцу данные входа лично.</p>
         </section>
 
         {submitError && <p className="client-form-submit-error" role="alert">{submitError}</p>}
@@ -1492,7 +1495,14 @@ function SuccessPanel({ success, onClose }: { success: CreateClientSuccess; onCl
     <div className="client-success">
       <CheckCircle2 />
       <h2 id="client-success-title">Клиент успешно создан</h2>
-      <p className="client-onboarding-note">Владелец входит по почте и паролю. Каталог пока черновик; его можно открыть после публикации.</p>
+      <p className="client-onboarding-note" role="status">
+        {success.ownerEmailDelivery === 'sent'
+          ? 'Письмо с одноразовой ссылкой передано почтовому серверу.'
+          : success.ownerEmailDelivery === 'failed'
+            ? 'Не удалось подтвердить отправку письма. Аккаунт создан; данные входа можно передать вручную.'
+            : 'Письмо не отправлено. Данные входа можно передать владельцу вручную.'}
+      </p>
+      <p className="client-onboarding-note">Каталог остаётся черновиком до публикации.</p>
       <dl>
         <div>
           <dt>Email</dt>
@@ -2135,7 +2145,7 @@ function PlatformInnerHeader({
   const back = useBackAction(onBack);
   return (
     <header className="platform-inner-head">
-      <button type="button" onClick={back} aria-label="Назад"><ChevronLeft /></button>
+      <PageBackButton onBack={back} local />
       <span>
         <h1>{title}</h1>
         <p>{description}</p>
@@ -3255,6 +3265,8 @@ function PlatformAdminContent() {
   const location = useLocation();
   const navigate = useViewNavigate();
   const route = readPlatformRoute(location.pathname);
+  const back = useExactBack('/admin/dashboard');
+  const canGoBack = useCanGoBack();
   const goToRoute = (next: PlatformRoute, replace = false) => navigate(`/admin/${next}`, { replace });
   const [createOpen, setCreateOpen] = useState(window.location.pathname.includes('/admin/clients/new'));
   const [editingClient, setEditingClient] = useState<PlatformClient | null>(null);
@@ -3398,6 +3410,7 @@ function PlatformAdminContent() {
       />
       <section className="platform-workspace">
         <header className="platform-topbar">
+          {(route !== 'dashboard' || canGoBack) && <div className="platform-route-back"><PageBackButton onBack={back} /></div>}
           <div className="platform-topbar__identity">
             <span className="platform-topbar__avatar">S</span>
             <span>

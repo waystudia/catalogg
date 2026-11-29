@@ -160,6 +160,30 @@ export const preserveSupabaseSessionForRedirect = (redirect: string) => {
   }
 };
 
+export async function redeemOwnerLoginEmail(tokenHash: string) {
+  if (!config.url || !config.anonKey) throw new Error('Сервис входа недоступен. Попробуйте позже.');
+  if (!/^[A-Za-z0-9_-]{16,256}$/.test(tokenHash)) throw new Error('Ссылка для входа недействительна.');
+
+  const authClient = createClient(config.url, config.anonKey, {
+    auth: { autoRefreshToken: false, detectSessionInUrl: false, persistSession: false }
+  });
+  const { data, error } = await authClient.auth.verifyOtp({ token_hash: tokenHash, type: 'email' });
+  if (error || !data.session) throw new Error('Ссылка устарела или уже использована.');
+
+  const { data: target, error: redirectError } = await authClient.rpc('resolve_current_login_redirect');
+  if (redirectError || typeof target !== 'string') throw new Error('Не удалось открыть кабинет заведения.');
+  if (target !== '/restaurant/activation' && !/^\/[a-z0-9]+(?:-[a-z0-9]+)*\/dashboard$/.test(target)) {
+    throw new Error('Эта ссылка не привязана к кабинету заведения.');
+  }
+
+  try {
+    window.localStorage.setItem(getSupabaseAuthStorageKey('restaurant-admin'), JSON.stringify(data.session));
+  } catch {
+    throw new Error('Браузер не разрешает сохранить вход. Откройте кабинет в обычной вкладке.');
+  }
+  return target;
+}
+
 const legacyCatalogSlug = 'mangal';
 let activePlatformCatalogId: string | null = null;
 let activeCatalogIsLegacy = true;

@@ -1,7 +1,7 @@
 /** Navigation provenance is isolated by role and establishment; it never grants access. */
 export function getNavigationScope(pathname: string, previous?: string): string | null {
   const path = pathname.split(/[?#]/)[0];
-  if (!path.startsWith('/') || path.startsWith('//') || /^\/login(?:\/|$)/.test(path)) return null;
+  if (!path.startsWith('/') || path.startsWith('//') || /^\/(?:login|owner-login)(?:\/|$)/.test(path)) return null;
   const catalogAdmin = path.match(/^\/admin\/catalogs\/([^/]+)/);
   if (catalogAdmin) return `restaurant:${catalogAdmin[1]}`;
   if (/^\/admin(?:\/|$)/.test(path)) return 'platform';

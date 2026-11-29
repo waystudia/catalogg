@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.50.0';
+import { sendOwnerLoginEmail } from './ownerLoginEmail.ts';
 
 type CreateClientPayload = {
   name: string;
@@ -287,11 +288,22 @@ Deno.serve(async (request) => {
       });
       if (auditError) throw auditError;
 
+      const ownerEmailDelivery = await sendOwnerLoginEmail({
+        email: payload.email,
+        redirectUrl: payload.status && payload.status !== 'active' ? undefined : Deno.env.get('OWNER_LOGIN_EMAIL_REDIRECT_URL'),
+        send: (credentials) => createClient(supabaseUrl, anonKey, {
+          auth: { persistSession: false, autoRefreshToken: false },
+          global: {
+            fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(8000) })
+          }
+        }).auth.signInWithOtp(credentials)
+      });
       return jsonResponse({
         clientId: client.id,
         catalogId: catalog.id,
         slug: catalog.slug,
-        email: payload.email
+        email: payload.email,
+        ownerEmailDelivery
       });
     } catch (error) {
       if (clientId) {

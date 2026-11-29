@@ -33,6 +33,9 @@ const DriverApp = lazy(() =>
 const LoginPage = lazy(() =>
   import('./pages/login/LoginPage').then((module) => ({ default: module.LoginPage }))
 );
+const OwnerEmailLoginPage = lazy(() =>
+  import('./pages/login/OwnerEmailLoginPage').then((module) => ({ default: module.OwnerEmailLoginPage }))
+);
 const PlatformAdminApp = lazy(() =>
   import('./pages/platform-admin/PlatformAdminApp').then((module) => ({ default: module.PlatformAdminApp }))
 );
@@ -91,6 +94,7 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
           <Route path="/profile/*" element={<ClientPlatformApp />} />
           <Route path="/r/:slug/*" element={<RestaurantRouteRedirect />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/owner-login" element={<OwnerEmailLoginPage />} />
           <Route path="/registration-preview" element={<PartnerRegistrationPreview />} />
           <Route path="/restaurant/activation" element={<RestaurantActivationPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />

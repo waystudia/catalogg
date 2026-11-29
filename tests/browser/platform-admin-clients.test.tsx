@@ -172,3 +172,34 @@ test('shows an existing published catalog under Каталоги without a new-c
   expect(new URL(publicLink.element().getAttribute('href')!).hash).toBe('#/r/mangal');
   expect(screen.getByRole('button', { name: 'Добавить клиента' }).query()).toBeNull();
 });
+
+test('admin Back restores the search from the previous section at 319px', async () => {
+  await page.viewport(319, 619);
+  const screen = await admin('/admin/clients');
+  const search = screen.getByRole('searchbox', { name: 'Поиск клиентов' });
+  await search.fill('Сохранённый поиск');
+  await screen.getByRole('navigation', { name: 'Мобильное меню' }).getByRole('button', { name: 'Каталоги', exact: true }).click();
+  await expect.element(screen.getByRole('heading', { name: 'Каталоги', exact: true })).toBeVisible();
+  const back = screen.getByRole('button', { name: 'Назад', exact: true });
+  await expect.element(back).toBeVisible();
+  expect(back.element().getBoundingClientRect().width).toBe(44);
+  await back.click();
+  await expect.element(screen.getByRole('heading', { name: 'Клиенты', exact: true })).toBeVisible();
+  await expect.element(search).toHaveValue('Сохранённый поиск');
+});
+
+test('admin Back appears on the dashboard only when there is a previous admin screen', async () => {
+  await page.viewport(319, 619);
+  const screen = await admin('/admin/clients');
+  const back = screen.getByRole('button', { name: 'Назад', exact: true });
+  const dashboard = screen.getByRole('heading', { name: 'Главная', exact: true });
+  await back.click();
+  await expect.element(dashboard).toBeVisible();
+  expect(back.query()).toBeNull();
+  const nav = screen.getByRole('navigation', { name: 'Мобильное меню' });
+  await nav.getByRole('button', { name: 'Клиенты', exact: true }).click();
+  await nav.getByRole('button', { name: 'Главная', exact: true }).click();
+  await expect.element(dashboard).toBeVisible();
+  await back.click();
+  await expect.element(screen.getByRole('heading', { name: 'Клиенты', exact: true })).toBeVisible();
+});

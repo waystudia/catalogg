@@ -229,6 +229,7 @@ export type CreateClientResult = {
   catalogId: string;
   slug: string;
   email: string;
+  ownerEmailDelivery?: 'sent' | 'failed' | 'disabled';
 };
 
 export type PlatformDriver = {

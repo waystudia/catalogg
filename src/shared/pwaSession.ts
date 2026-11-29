@@ -26,7 +26,7 @@ export const appIsRunningStandalone = () => {
 
 export const routeCanBeResumed = (path: string) => {
   const normalizedPath = path.trim();
-  if (!normalizedPath || normalizedPath === '/' || normalizedPath.startsWith('/login')) return false;
+  if (!normalizedPath || normalizedPath === '/' || normalizedPath.startsWith('/login') || normalizedPath.startsWith('/owner-login')) return false;
   if (normalizedPath.startsWith('/privacy')) return false;
   const pathWithoutQuery = normalizedPath.split('?')[0].replace(/\/+$/, '') || '/';
   const segments = pathWithoutQuery.split('/').filter(Boolean);

@@ -1,6 +1,6 @@
-import { useEntrySnapshotState } from '../../shared/ExactBackNavigation';
+import { useBackAction, useEntrySnapshotState } from '../../shared/ExactBackNavigation';
+import { PageBackButton } from '../../shared/PageBackButton';
 import {
-  ArrowLeft,
   Boxes,
   Check,
   ChevronRight,
@@ -131,11 +131,12 @@ export function PlatformRestaurantModulesPage({
   };
 
   const selectedRestaurant = restaurants.find((restaurant) => restaurant.catalogId === selectedCatalogId) ?? null;
+  const back = useBackAction(onBack);
 
   return (
     <main className="platform-page restaurant-modules-page">
       <header className="restaurant-modules-head">
-        <button type="button" onClick={onBack} aria-label="Назад"><ArrowLeft /></button>
+        <PageBackButton onBack={back} local />
         <span>
           <small>Подписки и платежи</small>
           <h1>Модули ресторанов</h1>
