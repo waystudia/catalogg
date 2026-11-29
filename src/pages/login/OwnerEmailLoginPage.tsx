@@ -35,7 +35,7 @@ export function OwnerEmailLoginPage() {
     <main className="login-page">
       <section className="login-page__card">
         <span><LockKeyhole aria-hidden="true" /></span>
-        <h1>Вход в кабинет заведения</h1>
+        <h1>Вход в кабинет WayYaam</h1>
         <p>Подтвердите вход, чтобы воспользоваться одноразовой ссылкой из письма.</p>
         {error && <strong role="alert">{error}</strong>}
         {!error && <button type="button" onClick={() => void openAccount()} disabled={isLoading}>{isLoading ? 'Входим…' : 'Открыть кабинет'}</button>}

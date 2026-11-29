@@ -1,3 +1,4 @@
+import { getEmailLoginTarget } from './emailLoginTarget';
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import { cabins, categories, products, restaurant, themeSettings } from '../data/catalog';
 import type { Cabin, CatalogTag, Category, Product, ProductChoiceOptionInput, ProductModifierGroup, Restaurant, ThemeSettings } from '../entities/models';
@@ -172,16 +173,14 @@ export async function redeemOwnerLoginEmail(tokenHash: string) {
 
   const { data: target, error: redirectError } = await authClient.rpc('resolve_current_login_redirect');
   if (redirectError || typeof target !== 'string') throw new Error('Не удалось открыть кабинет заведения.');
-  if (target !== '/restaurant/activation' && !/^\/[a-z0-9]+(?:-[a-z0-9]+)*\/dashboard$/.test(target)) {
-    throw new Error('Эта ссылка не привязана к кабинету заведения.');
-  }
+  const destination = getEmailLoginTarget(target);
 
   try {
-    window.localStorage.setItem(getSupabaseAuthStorageKey('restaurant-admin'), JSON.stringify(data.session));
+    window.localStorage.setItem(getSupabaseAuthStorageKey(destination.scope), JSON.stringify(data.session));
   } catch {
     throw new Error('Браузер не разрешает сохранить вход. Откройте кабинет в обычной вкладке.');
   }
-  return target;
+  return destination.path;
 }
 
 const legacyCatalogSlug = 'mangal';
