@@ -3760,11 +3760,22 @@
   display: block;
 }
 
+.platform-topbar__identity strong,
 .platform-topbar__identity small {
   overflow: hidden;
   max-width: min(50vw, 360px);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 375px) {
+  .platform-topbar {
+    gap: 8px;
+  }
+
+  .platform-topbar:has(.platform-route-back) .platform-topbar__avatar {
+    display: none !important;
+  }
 }
 
 .platform-topbar__avatar {
