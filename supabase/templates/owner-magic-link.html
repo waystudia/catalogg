@@ -1,11 +1,1 @@
-<!doctype html>
-<html lang="ru">
-  <meta charset="utf-8">
-  <title>Вход в кабинет WayYaam</title>
-  <body>
-    <h1>Вход в кабинет WayYaam</h1>
-    <p>Для вашего заведения создан аккаунт. Откройте ссылку и подтвердите вход на сайте.</p>
-    <p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}">Открыть кабинет WayYaam</a></p>
-    <p>Ссылка одноразовая и действует ограниченное время. Если вы не ожидали это письмо, его можно проигнорировать.</p>
-  </body>
-</html>
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Вход в WayYaam</title><body><h1>Вход в кабинет WayYaam</h1><p>Подтвердите вход в свой кабинет на сайте.</p>{{ if eq .RedirectTo "https://wayyaam.ru/#/owner-login" }}<p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}">Открыть кабинет WayYaam</a></p>{{ else }}<p><a href="{{ .ConfirmationURL }}">Открыть кабинет WayYaam</a></p>{{ end }}<p>Ссылка одноразовая и действует ограниченное время. Если вы не запрашивали вход, проигнорируйте письмо.</p></body></html>
