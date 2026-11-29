@@ -183,6 +183,7 @@ export type PlatformRestaurantStats = {
 };
 
 export type ClientListParams = {
+  catalogsOnly?: boolean;
   search?: string;
   status?: string;
   templateId?: string;

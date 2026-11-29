@@ -1,0 +1,233 @@
+.clients-page .client-card-list {
+  container: client-directory / inline-size;
+}
+
+.clients-page .client-directory-card {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "identity"
+    "metrics"
+    "controls"
+    "actions";
+  gap: 0;
+  min-width: 0;
+  padding: 12px;
+}
+
+.clients-page--catalogs .client-directory-card {
+  grid-template-areas: "identity" "controls" "actions";
+}
+
+.client-directory-card__identity {
+  grid-area: identity;
+  min-width: 0;
+}
+
+.client-directory-card__name {
+  min-width: 0;
+}
+
+.clients-page .client-directory-card__name strong {
+  overflow-wrap: anywhere;
+}
+
+.clients-page .client-directory-card__name small {
+  max-width: none;
+  margin-top: 2px;
+}
+
+.clients-page .client-directory-card .client-card__meta {
+  margin: 8px 0 0;
+  gap: 6px;
+}
+
+.clients-page .client-directory-card .client-card__numbers {
+  grid-area: metrics;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.clients-page .client-directory-card .client-card__numbers span {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+}
+
+.clients-page .client-directory-card .client-card__numbers strong {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.client-directory-card__controls {
+  grid-area: controls;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 12px;
+}
+
+.client-directory-card__controls button {
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+.client-directory-card__controls .client-directory-card__edit {
+  flex: 1;
+  padding-inline: 12px;
+  background: var(--platform-accent, #5b3df4);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.client-directory-card__toggle,
+.clients-page .client-directory-filters > button,
+.platform-admin-shell .platform-sheet-head > button {
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+}
+
+.client-directory-card__toggle {
+  background: #f1f4f9;
+  color: #344054;
+}
+
+.client-directory-card__toggle[aria-expanded='true'],
+.clients-page .client-directory-filters > button[aria-expanded='true'] {
+  background: #eeeaff;
+  color: var(--platform-accent, #5b3df4);
+}
+
+.client-directory-card__toggle svg,
+.client-directory-card__actions svg,
+.clients-page .client-directory-filters > button svg,
+.platform-admin-shell .platform-sheet-head > button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.client-directory-card__actions {
+  grid-area: actions;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.client-directory-card__actions[hidden],
+.client-directory-filters__options[hidden] {
+  display: none;
+}
+
+.client-directory-card__actions > :is(a, button) {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: transparent;
+  color: #344054;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.client-directory-card__actions > :is(a, button):hover,
+.client-directory-card__toggle:hover {
+  background: #f1f4f9;
+}
+
+.client-directory-card :is(a, button):focus-visible,
+.client-directory-filters :is(button, input, select):focus-visible {
+  outline: 2px solid var(--platform-accent, #5b3df4);
+  outline-offset: 2px;
+}
+
+.client-directory-filters .search-field input:focus-visible {
+  outline-offset: -2px;
+}
+
+.clients-page .client-directory-filters {
+  grid-template-columns: minmax(0, 1fr) 44px;
+}
+
+.clients-page .client-directory-filters > button {
+  position: relative;
+  min-height: 44px;
+}
+
+.clients-page .client-directory-filters > button .client-directory-filters__count {
+  position: absolute;
+  inset: -5px -5px auto auto;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--platform-accent, #5b3df4);
+  color: white;
+  font-size: 10px;
+}
+
+.client-directory-filters__options {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 164px), 1fr));
+  gap: 8px;
+}
+
+.client-directory-filters__options select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.client-directory-skeleton {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: white;
+}
+
+.client-directory-skeleton .client-skeleton-row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@container client-directory (min-width: 620px) {
+  .clients-page .client-directory-card {
+    grid-template-columns: minmax(0, 1fr) minmax(156px, 0.55fr) auto;
+    grid-template-areas: "identity metrics controls" "actions actions actions";
+    column-gap: 16px;
+  }
+
+  .clients-page--catalogs .client-directory-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "identity controls" "actions actions";
+  }
+
+  .clients-page .client-directory-card .client-card__meta {
+    margin-left: 54px;
+  }
+
+  .clients-page .client-directory-card .client-card__numbers,
+  .client-directory-card__controls {
+    margin-top: 0;
+  }
+
+  .client-directory-card__actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

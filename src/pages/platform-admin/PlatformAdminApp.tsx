@@ -1,4 +1,4 @@
-import { useBackAction, useHistoryViewState, useEntrySnapshotState, useNavigationPrincipal } from '../../shared/ExactBackNavigation';
+import { useBackAction, useHistoryViewState, useEntrySnapshotState, useNavigationPrincipal, useViewNavigate } from '../../shared/ExactBackNavigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -52,9 +52,9 @@ import {
   WalletCards,
   X
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { Toaster, toast } from 'sonner';
 import {
   createClient,
@@ -146,6 +146,8 @@ import {
   type CreateClientFormValues
 } from '../../shared/validation/clientCredentials';
 import './platform-admin.css';
+import './platform-clients.css';
+import './platform-admin-forms.css';
 
 type PlatformRoute =
   | 'dashboard'
@@ -318,6 +320,7 @@ function PlatformSidebar({
         {navItems.map(({ route: itemRoute, label, detail, Icon }) => (
           <button
             className={route === itemRoute ? 'is-active' : ''}
+            aria-current={route === itemRoute ? 'page' : undefined}
             type="button"
             key={itemRoute}
             onClick={() => onNavigate(itemRoute)}
@@ -339,40 +342,71 @@ function PlatformMobileNav({
   onNavigate
 }: {
   route: PlatformRoute;
-  onNavigate: (route: PlatformRoute) => void;
+  onNavigate: (route: PlatformRoute, replace?: boolean) => void;
 }) {
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [moreOpen, setMoreOpen, replaceMoreOpen] = useHistoryViewState('platform.more', false, { preserveScroll: true });
+  const closeMore = useBackAction(() => replaceMoreOpen(false));
+  const menuRef = useRef<HTMLDialogElement>(null);
+  const moreTrigger = useRef<HTMLButtonElement>(null);
   const moreItems = navItems.filter((item) => !mobilePrimaryRoutes.includes(item.route));
   const activePrimaryRoute = route === 'client-signups' ? 'clients' : route;
-  const isMoreActive = !mobilePrimaryRoutes.includes(route) && route !== 'client-signups';
+  const isMoreActive = !mobilePrimaryRoutes.includes(activePrimaryRoute);
+
+  useEffect(() => {
+    const menu = menuRef.current;
+    const trigger = moreTrigger.current;
+    if (!menu || !moreOpen) return;
+    const compact = window.matchMedia('(max-width: 1023px)');
+    const sync = () => {
+      if (compact.matches && !menu.open) menu.showModal();
+      if (!compact.matches && menu.open) menu.close();
+    };
+    sync();
+    compact.addEventListener('change', sync);
+    return () => {
+      compact.removeEventListener('change', sync);
+      const wasOpen = menu.open;
+      menu.close();
+      if (wasOpen) trigger?.focus({ preventScroll: true });
+    };
+  }, [moreOpen]);
 
   return (
     <>
-      {moreOpen && (
-        <div className="platform-more-sheet">
-          <div className="platform-more-sheet__panel">
-            <div className="platform-sheet-head">
-              <strong>Ещё</strong>
-              <button type="button" onClick={() => setMoreOpen(false)} aria-label="Закрыть">
-                <X />
-              </button>
-            </div>
+      <dialog
+        ref={menuRef}
+        id="platform-more"
+        aria-labelledby="platform-more-title"
+        className="platform-more-sheet"
+        onCancel={(event) => { event.preventDefault(); closeMore(); }}
+        onClick={(event) => { if (event.target === event.currentTarget) closeMore(); }}
+      >
+        <div className="platform-more-sheet__panel">
+          <div className="platform-sheet-head">
+            <strong id="platform-more-title">Ещё</strong>
+            <button type="button" onClick={closeMore} aria-label="Закрыть меню">
+              <X aria-hidden="true" />
+            </button>
+          </div>
+          <div className="platform-more-sheet__items" data-navigation-scroll="platform-more-items">
             {moreItems.map(({ route: itemRoute, label, Icon }) => (
               <button
                 type="button"
                 key={itemRoute}
+                aria-current={route === itemRoute ? 'page' : undefined}
                 onClick={() => {
-                  onNavigate(itemRoute);
-                  setMoreOpen(false);
+                  if (route === itemRoute) { closeMore(); return; }
+                  replaceMoreOpen(false);
+                  onNavigate(itemRoute, true);
                 }}
               >
-                <Icon />
-                {label}
+                <Icon aria-hidden="true" />
+                <span>{label}</span>
               </button>
             ))}
           </div>
         </div>
-      )}
+      </dialog>
       <nav className="platform-mobile-nav" aria-label="Мобильное меню">
         {mobilePrimaryRoutes.map((itemRoute) => {
           const item = navItems.find((nav) => nav.route === itemRoute);
@@ -381,6 +415,7 @@ function PlatformMobileNav({
           return (
             <button
               className={activePrimaryRoute === itemRoute ? 'is-active' : ''}
+              aria-current={route === itemRoute ? 'page' : undefined}
               type="button"
               key={itemRoute}
               onClick={() => onNavigate(itemRoute)}
@@ -390,7 +425,7 @@ function PlatformMobileNav({
             </button>
           );
         })}
-        <button className={isMoreActive ? 'is-active' : ''} type="button" onClick={() => setMoreOpen(true)}>
+        <button ref={moreTrigger} className={isMoreActive ? 'is-active' : ''} type="button" aria-haspopup="dialog" aria-expanded={moreOpen} aria-controls="platform-more" onClick={() => setMoreOpen(true)}>
           <MoreHorizontal />
           <span>Ещё</span>
         </button>
@@ -536,197 +571,9 @@ function PublicationBadge({ status }: { status: PlatformClient['catalogStatus'] 
   );
 }
 
-function ClientActions({ client, onEdit }: { client: PlatformClient; onEdit: (client: PlatformClient) => void }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
-  const publicUrl = getCatalogPublicUrl(client.catalogSlug);
-
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-
-    const closeMenu = () => setMenuOpen(false);
-    window.addEventListener('scroll', closeMenu, true);
-    window.addEventListener('resize', closeMenu);
-    return () => {
-      window.removeEventListener('scroll', closeMenu, true);
-      window.removeEventListener('resize', closeMenu);
-    };
-  }, [menuOpen]);
-
+function ClientListSkeleton({ catalogView }: { catalogView: boolean }) {
   return (
-    <div className="client-actions">
-      <button type="button" onClick={() => window.open(publicUrl, '_blank', 'noopener,noreferrer')}>
-        <Eye />
-        Открыть
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          void copyText(publicUrl).then(() => toast.success('Ссылка скопирована'));
-        }}
-        aria-label="Копировать ссылку"
-      >
-        <Copy />
-        Копировать
-      </button>
-      <div className="client-actions-menu">
-        <button
-          type="button"
-          aria-label="Ещё"
-          onClick={(event) => {
-            const rect = event.currentTarget.getBoundingClientRect();
-            const panelWidth = 220;
-            const panelHeight = 176;
-            const left = Math.min(Math.max(12, rect.right - panelWidth), window.innerWidth - panelWidth - 12);
-            const hasSpaceBelow = rect.bottom + panelHeight + 12 < window.innerHeight;
-            const top = hasSpaceBelow ? rect.bottom + 8 : Math.max(12, rect.top - panelHeight - 8);
-            setMenuPosition({ top, left });
-            setMenuOpen((value) => !value);
-          }}
-        >
-          <MoreHorizontal />
-        </button>
-        {menuOpen && (
-          <div
-            className="client-actions-menu__panel"
-            style={{ top: menuPosition.top, left: menuPosition.left }}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                onEdit(client);
-              }}
-            >
-              Редактировать
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                onEdit(client);
-              }}
-            >
-              Сменить email / пароль
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                onEdit(client);
-              }}
-            >
-              Изменить оплату
-            </button>
-            <button
-              className="is-danger"
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                onEdit(client);
-              }}
-            >
-              Деактивировать
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function ClientTable({ clients, onEdit }: { clients: PlatformClient[]; onEdit: (client: PlatformClient) => void }) {
-  return (
-    <div className="clients-table-wrap">
-      <table className="clients-table">
-        <colgroup>
-          <col className="clients-table__client" />
-          <col className="clients-table__contacts" />
-          <col className="clients-table__template" />
-          <col className="clients-table__catalog" />
-          <col className="clients-table__status" />
-          <col className="clients-table__link" />
-          <col className="clients-table__actions" />
-        </colgroup>
-        <thead>
-          <tr>
-            <th>Клиент</th>
-            <th>Контакты</th>
-            <th>Шаблон</th>
-            <th>Каталог</th>
-            <th>Статус</th>
-            <th>Ссылка на каталог</th>
-            <th>Действия</th>
-          </tr>
-        </thead>
-        <tbody>
-          {clients.map((client) => {
-            const publicUrl = getCatalogPublicUrl(client.catalogSlug);
-            return (
-              <tr key={client.id}>
-                <td>
-                  <div className="client-cell">
-                    <ClientAvatar client={client} />
-                    <span>
-                      <strong>{client.companyName}</strong>
-                      <small>{client.catalogSlug}</small>
-                      {client.ownerName && <small>{client.ownerName}</small>}
-                    </span>
-                  </div>
-                </td>
-                <td>
-                  <div className="stacked-cell">
-                    <span>{client.email}</span>
-                    <small>{client.phone || 'Телефон не указан'}</small>
-                  </div>
-                </td>
-                <td>
-                  <div className="template-cell">
-                    <LayoutTemplate />
-                    <span>
-                      {client.templateName} v{client.templateVersion}
-                      <small>{businessTypeLabels[client.businessType] ?? client.businessType}</small>
-                    </span>
-                  </div>
-                </td>
-                <td>
-                  <div className="stacked-cell">
-                    <span>{client.catalogSlug}</span>
-                    <PublicationBadge status={client.catalogStatus} />
-                  </div>
-                </td>
-                <td>
-                  <StatusBadge status={client.status} />
-                </td>
-                <td>
-                  <div className="link-cell">
-                    <span>{publicUrl}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void copyText(publicUrl).then(() => toast.success('Ссылка скопирована'));
-                      }}
-                      aria-label="Копировать ссылку"
-                    >
-                      <Copy />
-                    </button>
-                  </div>
-                </td>
-                <td>
-                  <ClientActions client={client} onEdit={onEdit} />
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function ClientTableSkeleton() {
-  return (
-    <div className="clients-table-wrap clients-table-wrap--skeleton" aria-label="Загрузка клиентов">
+    <div className="client-directory-skeleton" role="status" aria-label={catalogView ? 'Загрузка каталогов' : 'Загрузка клиентов'}>
       {Array.from({ length: 4 }, (_, index) => (
         <div className="client-skeleton-row" key={index}>
           <span />
@@ -753,55 +600,150 @@ function ClientEmptyState({ onCreate }: { onCreate: () => void }) {
   );
 }
 
+function ClientDirectoryCard({
+  client,
+  metrics,
+  catalogView,
+  onEdit
+}: {
+  client: PlatformClient;
+  metrics?: PlatformStats['restaurantStats'][number];
+  catalogView: boolean;
+  onEdit: (client: PlatformClient) => void;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const card = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const actionsId = useId();
+  const name = catalogView ? client.catalogName : client.companyName;
+  const publicUrl = client.catalogSlug && client.catalogStatus === 'published' ? getCatalogPublicUrl(client.catalogSlug) : null;
+
+  const closeActions = () => {
+    setIsOpen(false);
+    trigger.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const dismissOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !card.current?.contains(event.target)) setIsOpen(false);
+    };
+    document.addEventListener('pointerdown', dismissOutside);
+    return () => document.removeEventListener('pointerdown', dismissOutside);
+  }, [isOpen]);
+
+  return (
+    <article
+      ref={card}
+      className="client-card client-directory-card"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !isOpen) return;
+        event.stopPropagation();
+        closeActions();
+      }}
+    >
+      <div className="client-directory-card__identity">
+        <div className="client-card__head">
+          <ClientAvatar client={client} />
+          <div className="client-directory-card__name">
+            <strong>{name}</strong>
+            <small>{catalogView ? `/${client.catalogSlug}` : client.email}</small>
+          </div>
+        </div>
+        <div className="client-card__meta">
+          {client.catalogId && <PublicationBadge status={client.catalogStatus} />}
+          {!catalogView && <StatusBadge status={client.status} />}
+        </div>
+      </div>
+      {!catalogView && (
+        <div className="client-card__numbers">
+          <span><strong>{formatMoney(metrics?.revenue ?? 0)}</strong><small>Выручка</small></span>
+          <span><strong>{metrics?.ordersCount ?? 0}</strong><small>Заказы</small></span>
+        </div>
+      )}
+      <div className="client-directory-card__controls">
+        <button
+          className="client-directory-card__edit"
+          type="button"
+          aria-label={`Редактировать: ${name}`}
+          onClick={() => {
+            setIsOpen(false);
+            onEdit(client);
+          }}
+        >
+          Редактировать
+        </button>
+        {publicUrl && (
+          <button
+            className="client-directory-card__toggle"
+            ref={trigger}
+            type="button"
+            aria-label={`Действия: ${name}`}
+            aria-expanded={isOpen}
+            aria-controls={actionsId}
+            onClick={() => setIsOpen((value) => !value)}
+          >
+            <MoreHorizontal aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      {publicUrl && (
+        <div id={actionsId} className="client-directory-card__actions" hidden={!isOpen}>
+          {isOpen && (
+            <>
+              <a href={publicUrl} target="_blank" rel="noopener noreferrer" onClick={closeActions}>
+                <Eye aria-hidden="true" />
+                Публичная страница
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  closeActions();
+                  void copyText(publicUrl).then(
+                    () => toast.success('Ссылка скопирована'),
+                    () => toast.error('Не удалось скопировать ссылку')
+                  );
+                }}
+              >
+                <Copy aria-hidden="true" />
+                Скопировать ссылку
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}
+
 function ClientCards({
   clients,
   stats,
+  catalogView,
   onEdit
 }: {
   clients: PlatformClient[];
   stats?: PlatformStats;
+  catalogView: boolean;
   onEdit: (client: PlatformClient) => void;
 }) {
   return (
-    <section className="client-card-list">
-      {clients.map((client) => {
-        const publicUrl = getCatalogPublicUrl(client.catalogSlug);
-        const clientStats = stats?.restaurantStats.find((restaurant) => restaurant.id === client.catalogId);
-        return (
-          <article className="client-card" key={client.id}>
-            <div className="client-card__head">
-              <ClientAvatar client={client} />
-              <div>
-                <strong>{client.companyName}</strong>
-                <small>{client.email}</small>
-              </div>
-              <button type="button" aria-label="Действия" onClick={() => onEdit(client)}>
-                <MoreHorizontal />
-              </button>
-            </div>
-            <div className="client-card__meta">
-              <StatusBadge status={client.status} />
-              <PublicationBadge status={client.catalogStatus} />
-            </div>
-            <div className="client-card__numbers">
-              <span><strong>{formatMoney(clientStats?.revenue ?? 0)}</strong><small>Выручка</small></span>
-              <span><strong>{clientStats?.ordersCount ?? 0}</strong><small>Заказы</small></span>
-            </div>
-            <button
-              className="client-card__open"
-              type="button"
-              onClick={() => window.open(publicUrl, '_blank', 'noopener,noreferrer')}
-            >
-              Открыть
-            </button>
-          </article>
-        );
-      })}
+    <section className="client-card-list" aria-label={catalogView ? 'Список каталогов' : 'Список клиентов'}>
+      {clients.map((client) => (
+        <ClientDirectoryCard
+          key={client.id}
+          client={client}
+          metrics={stats?.restaurantStats.find((restaurant) => restaurant.id === client.catalogId)}
+          catalogView={catalogView}
+          onEdit={onEdit}
+        />
+      ))}
     </section>
   );
 }
 
 function ClientFilters({
+  catalogView,
   search,
   status,
   payment,
@@ -812,6 +754,7 @@ function ClientFilters({
   onPayment,
   onTemplate
 }: {
+  catalogView: boolean;
   search: string;
   status: string;
   payment: string;
@@ -822,13 +765,26 @@ function ClientFilters({
   onPayment: (value: string) => void;
   onTemplate: (value: string) => void;
 }) {
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersId = useId();
+  const [filtersOpen, setFiltersOpen] = useEntrySnapshotState(`platform.${catalogView ? 'catalogs' : 'clients'}.filtersOpen`, false);
+  const filterCount = Number(status !== 'all') + Number(templateId !== 'all') + Number(payment !== 'all');
   return (
-    <section className={`client-filters ${filtersOpen ? 'is-open' : ''}`}>
+    <section className="client-filters client-directory-filters">
       <label className="search-field">
-        <Search />
-        <input value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Поиск клиентов..." />
+        <Search aria-hidden="true" />
+        <input type="search" aria-label="Поиск клиентов" value={search} onChange={(event) => onSearch(event.target.value)} placeholder={catalogView ? 'Поиск по клиенту' : 'Поиск клиентов'} />
       </label>
+      <button
+        type="button"
+        aria-label={filterCount ? `Фильтры: ${filterCount} выбрано` : 'Фильтры'}
+        aria-expanded={filtersOpen}
+        aria-controls={filtersId}
+        onClick={() => setFiltersOpen(!filtersOpen)}
+      >
+        <Filter aria-hidden="true" />
+        {filterCount > 0 && <span className="client-directory-filters__count" aria-hidden="true">{filterCount}</span>}
+      </button>
+      <div className="client-directory-filters__options" id={filtersId} hidden={!filtersOpen}>
       <select value={status} onChange={(event) => onStatus(event.target.value)} aria-label="Фильтр статуса">
         <option value="all">Все статусы</option>
         <option value="active">Активные</option>
@@ -850,10 +806,7 @@ function ClientFilters({
         <option value="trial">Пробный период</option>
         <option value="past_due">Просрочено</option>
       </select>
-      <button type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((value) => !value)}>
-        <Filter />
-        <span>Фильтры</span>
-      </button>
+      </div>
     </section>
   );
 }
@@ -1521,34 +1474,34 @@ function SuccessPanel({ success, onClose }: { success: CreateClientSuccess; onCl
   return (
     <div className="client-success">
       <CheckCircle2 />
-      <h2>Клиент успешно создан</h2>
+      <h2 id="client-success-title">Клиент успешно создан</h2>
       <dl>
         <div>
           <dt>Email</dt>
           <dd>{success.email}</dd>
-          <button type="button" onClick={() => void copyText(success.email).then(() => toast.success('Email скопирован'))}>
-            <Copy />
+          <button type="button" aria-label="Скопировать email" onClick={() => void copyText(success.email).then(() => toast.success('Email скопирован'))}>
+            <Copy aria-hidden="true" />
           </button>
         </div>
         <div>
           <dt>Временный пароль</dt>
           <dd>{success.password}</dd>
-          <button type="button" onClick={() => void copyText(success.password).then(() => toast.success('Пароль скопирован'))}>
-            <Copy />
+          <button type="button" aria-label="Скопировать временный пароль" onClick={() => void copyText(success.password).then(() => toast.success('Пароль скопирован'))}>
+            <Copy aria-hidden="true" />
           </button>
         </div>
         <div>
           <dt>Ссылка на админку</dt>
           <dd>{success.adminUrl}</dd>
-          <button type="button" onClick={() => void copyText(success.adminUrl).then(() => toast.success('Ссылка скопирована'))}>
-            <Copy />
+          <button type="button" aria-label="Скопировать ссылку на админку" onClick={() => void copyText(success.adminUrl).then(() => toast.success('Ссылка скопирована'))}>
+            <Copy aria-hidden="true" />
           </button>
         </div>
         <div>
           <dt>Ссылка на каталог</dt>
           <dd>{success.publicUrl}</dd>
-          <button type="button" onClick={() => void copyText(success.publicUrl).then(() => toast.success('Ссылка скопирована'))}>
-            <Copy />
+          <button type="button" aria-label="Скопировать ссылку на каталог" onClick={() => void copyText(success.publicUrl).then(() => toast.success('Ссылка скопирована'))}>
+            <Copy aria-hidden="true" />
           </button>
         </div>
       </dl>
@@ -1564,18 +1517,23 @@ function SuccessPanel({ success, onClose }: { success: CreateClientSuccess; onCl
 }
 
 function ClientsPage({
+  mode = 'clients',
   onCreate,
   onEdit
 }: {
-  onCreate: () => void;
+  mode?: 'clients' | 'catalogs';
+  onCreate?: () => void;
   onEdit: (client: PlatformClient) => void;
 }) {
-  const [search, setSearch] = useEntrySnapshotState('platform.clients.search', '');
-  const [status, setStatus] = useEntrySnapshotState('platform.clients.status', 'all');
-  const [payment, setPayment] = useEntrySnapshotState('platform.clients.payment', 'all');
-  const [templateId, setTemplateId] = useEntrySnapshotState('platform.clients.templateId', 'all');
-  const [page, setPage] = useEntrySnapshotState('platform.clients.page', 1);
-  const [pageSize, setPageSize] = useEntrySnapshotState('platform.clients.pageSize', 10);
+  const catalogView = mode === 'catalogs';
+  const title = catalogView ? 'Каталоги' : 'Клиенты';
+  const viewKey = `platform.${mode}`;
+  const [search, setSearch] = useEntrySnapshotState(`${viewKey}.search`, '');
+  const [status, setStatus] = useEntrySnapshotState(`${viewKey}.status`, 'all');
+  const [payment, setPayment] = useEntrySnapshotState(`${viewKey}.payment`, 'all');
+  const [templateId, setTemplateId] = useEntrySnapshotState(`${viewKey}.templateId`, 'all');
+  const [page, setPage] = useEntrySnapshotState(`${viewKey}.page`, 1);
+  const [pageSize, setPageSize] = useEntrySnapshotState(`${viewKey}.pageSize`, 10);
   const debouncedSearch = useDebouncedValue(search);
 
   const templatesQuery = useQuery({
@@ -1585,18 +1543,20 @@ function ClientsPage({
   const statsQuery = useQuery({
     queryKey: ['platform-stats'],
     queryFn: getPlatformStats,
+    enabled: !catalogView,
     staleTime: 0,
     refetchOnMount: 'always',
     refetchInterval: 15_000
   });
   const clientsQuery = useQuery({
-    queryKey: ['platform-clients', debouncedSearch, status, payment, templateId, page, pageSize],
+    queryKey: ['platform-clients', mode, debouncedSearch, status, payment, templateId, page, pageSize],
     queryFn: () =>
       getClients({
         search: debouncedSearch,
         status,
         payment,
         templateId,
+        catalogsOnly: catalogView,
         page,
         pageSize
       })
@@ -1606,22 +1566,30 @@ function ClientsPage({
     (left, right) => Number(right.status === 'active') - Number(left.status === 'active')
   );
   const total = clientsQuery.data?.count ?? 0;
+  const hasFilters = Boolean(search.trim() || debouncedSearch.trim() || status !== 'all' || payment !== 'all' || templateId !== 'all');
 
   return (
-    <main className="platform-page clients-page">
+    <main className={`platform-page clients-page${catalogView ? ' clients-page--catalogs' : ''}`}>
       <header className="platform-page-head">
         <div>
-          <h1>Клиенты</h1>
-          <p>Управляйте клиентами и их статусами</p>
+          <h1>{title}</h1>
+          <p>{catalogView ? 'Существующие каталоги и их публикация' : 'Управляйте клиентами и их каталогами'}</p>
         </div>
-        <button type="button" onClick={onCreate}>
-          <Plus />
-          <span>Добавить клиента</span>
-        </button>
+        {!catalogView && onCreate && (
+          <button type="button" onClick={onCreate}>
+            <Plus aria-hidden="true" />
+            <span>Добавить клиента</span>
+          </button>
+        )}
       </header>
-      <StatsCards stats={statsQuery.data} />
-      <RestaurantRevenueSummary stats={statsQuery.data} />
+      {!catalogView && (
+        <>
+          <StatsCards stats={statsQuery.data} />
+          <RestaurantRevenueSummary stats={statsQuery.data} />
+        </>
+      )}
       <ClientFilters
+        catalogView={catalogView}
         search={search}
         status={status}
         payment={payment}
@@ -1644,24 +1612,48 @@ function ClientsPage({
           setPage(1);
         }}
       />
-      {clientsQuery.isLoading && <ClientTableSkeleton />}
+      {clientsQuery.isLoading && <ClientListSkeleton catalogView={catalogView} />}
       {clientsQuery.isError && (
         <div className="platform-state">
-          Не удалось загрузить клиентов.
+          {catalogView ? 'Не удалось загрузить каталоги.' : 'Не удалось загрузить клиентов.'}
           <button type="button" onClick={() => void clientsQuery.refetch()}>
             Повторить
           </button>
         </div>
       )}
-      {!clientsQuery.isLoading && clients.length === 0 && <ClientEmptyState onCreate={onCreate} />}
+      {clientsQuery.isSuccess && clients.length === 0 && (
+        hasFilters ? (
+          <div className="platform-empty-state">
+            <Search aria-hidden="true" />
+            <h2>Ничего не найдено</h2>
+            <p>Попробуйте другой запрос или сбросьте фильтры.</p>
+            <button type="button" onClick={() => {
+              setSearch('');
+              setStatus('all');
+              setPayment('all');
+              setTemplateId('all');
+              setPage(1);
+            }}>
+              Сбросить фильтры
+            </button>
+          </div>
+        ) : onCreate && !catalogView ? (
+          <ClientEmptyState onCreate={onCreate} />
+        ) : (
+          <div className="platform-empty-state">
+            <Store aria-hidden="true" />
+            <h2>Каталогов пока нет</h2>
+            <p>Новые каталоги появятся здесь после добавления клиентов.</p>
+          </div>
+        )
+      )}
       {clients.length > 0 && (
         <>
           <header className="clients-list-head">
-            <strong>Клиенты <span>{total}</span></strong>
+            <strong>{title} <span>{total}</span></strong>
             <small>Сначала активные</small>
           </header>
-          <ClientTable clients={clients} onEdit={onEdit} />
-          <ClientCards clients={clients} stats={statsQuery.data} onEdit={onEdit} />
+          <ClientCards clients={clients} stats={statsQuery.data} catalogView={catalogView} onEdit={onEdit} />
           <Pagination
             page={page}
             pageSize={pageSize}
@@ -1674,10 +1666,6 @@ function ClientsPage({
           />
         </>
       )}
-      <button className="mobile-create-client" type="button" onClick={onCreate}>
-        <Plus />
-        Добавить клиента
-      </button>
     </main>
   );
 }
@@ -3242,9 +3230,9 @@ function ForbiddenState({ email, onSignOut }: { email: string | null; onSignOut:
 
 function PlatformAdminContent() {
   const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useViewNavigate();
   const route = readPlatformRoute(location.pathname);
-  const goToRoute = (next: PlatformRoute) => navigate(`/admin/${next}`);
+  const goToRoute = (next: PlatformRoute, replace = false) => navigate(`/admin/${next}`, { replace });
   const [createOpen, setCreateOpen] = useState(window.location.pathname.includes('/admin/clients/new'));
   const [editingClient, setEditingClient] = useState<PlatformClient | null>(null);
   const [success, setSuccess] = useState<CreateClientSuccess | null>(null);
@@ -3294,14 +3282,16 @@ function PlatformAdminContent() {
     if (route === 'dashboard') {
       return <DashboardPage />;
     }
-    if (route === 'clients') {
+    if (route === 'clients' || route === 'catalogs') {
       return (
         <ClientsPage
-          onCreate={() => {
+          key={route}
+          mode={route}
+          onCreate={route === 'clients' ? () => {
             setSuccess(null);
             setEditingClient(null);
             setCreateOpen(true);
-          }}
+          } : undefined}
           onEdit={(client) => {
             setSuccess(null);
             setCreateOpen(false);
@@ -3397,7 +3387,7 @@ function PlatformAdminContent() {
       </section>
       <PlatformMobileNav
         route={route}
-        onNavigate={(nextRoute) => goToRoute(nextRoute)}
+        onNavigate={goToRoute}
       />
       {(createOpen || editingClient) && (
         <div
@@ -3412,7 +3402,7 @@ function PlatformAdminContent() {
             className="platform-modal"
             role="dialog"
             aria-modal="true"
-            aria-labelledby={editingClient ? 'edit-client-title' : 'create-client-title'}
+            aria-labelledby={editingClient ? 'edit-client-title' : success ? 'client-success-title' : 'create-client-title'}
           >
             {editingClient ? (
               <EditClientForm
@@ -3435,31 +3425,36 @@ function PlatformAdminContent() {
                 }}
               />
             ) : (
-              <>
-                {templatesQuery.isLoading && <div className="platform-state">Загружаем шаблоны...</div>}
-                {templatesQuery.isError && (
-                  <div className="platform-state">
-                    Не удалось загрузить шаблоны.
-                    <button type="button" onClick={() => void templatesQuery.refetch()}>
-                      Повторить
+              templatesQuery.isSuccess && templatesQuery.data.length > 0 ? (
+                <CreateClientForm
+                  templates={templatesQuery.data}
+                  onClose={closeCreateModal}
+                  onSuccess={(result) => {
+                    setSuccess(result);
+                    void queryClient.invalidateQueries({ queryKey: ['platform-clients'] });
+                    void queryClient.invalidateQueries({ queryKey: ['platform-stats'] });
+                  }}
+                />
+              ) : (
+                <div className="client-form-shell">
+                  <div className="platform-sheet-head">
+                    <strong id="create-client-title">Добавить нового клиента</strong>
+                    <button type="button" onClick={closeCreateModal} aria-label="Закрыть">
+                      <X aria-hidden="true" />
                     </button>
                   </div>
-                )}
-                {!templatesQuery.isLoading && !templatesQuery.isError && (templatesQuery.data?.length ?? 0) === 0 && (
-                  <div className="platform-state">Сначала добавьте опубликованную версию шаблона в Supabase.</div>
-                )}
-                {!templatesQuery.isLoading && !templatesQuery.isError && (templatesQuery.data?.length ?? 0) > 0 && (
-                  <CreateClientForm
-                    templates={templatesQuery.data ?? []}
-                    onClose={closeCreateModal}
-                    onSuccess={(result) => {
-                      setSuccess(result);
-                      void queryClient.invalidateQueries({ queryKey: ['platform-clients'] });
-                      void queryClient.invalidateQueries({ queryKey: ['platform-stats'] });
-                    }}
-                  />
-                )}
-              </>
+                  {templatesQuery.isLoading ? (
+                    <div className="platform-state" role="status">Загружаем шаблоны…</div>
+                  ) : templatesQuery.isError ? (
+                    <div className="platform-state" role="alert">
+                      Не удалось загрузить шаблоны.
+                      <button type="button" onClick={() => void templatesQuery.refetch()}>Повторить</button>
+                    </div>
+                  ) : (
+                    <div className="platform-state">Нет опубликованных шаблонов. Добавьте шаблон в разделе «Шаблоны».</div>
+                  )}
+                </div>
+              )
             )}
           </div>
         </div>

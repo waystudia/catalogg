@@ -1,10 +1,12 @@
 import { expect, test, vi } from 'vitest';
+import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { RestaurantActivationsAdminPage } from '../../src/features/platform-admin-activations/RestaurantActivationsAdminPage';
 import type {
   RestaurantActivationAdminRow,
   RestaurantActivationAdminService
 } from '../../src/features/platform-admin-activations/restaurantActivationAdminApi';
+import '../../src/pages/platform-admin/platform-admin.css';
 
 const adminRow = (overrides: Partial<RestaurantActivationAdminRow> = {}): RestaurantActivationAdminRow => ({
   clientId: 'client-1',
@@ -63,5 +65,28 @@ test('manual code is revealed to the super administrator only for an owner reque
   await screen.getByRole('button', { name: 'Создать ручной код для Мангал' }).click();
   await expect.element(screen.getByText('654321')).toBeVisible();
   await expect.element(screen.getByText(/код показывается только сейчас/i)).toBeVisible();
+  expect(service.issueManualCode).toHaveBeenCalledWith('request-1');
+});
+
+test('activation actions and long names stay inside the workspace beside a desktop sidebar', async () => {
+  await page.viewport(1100, 650);
+  const service = adminService([adminRow({
+    restaurantName: 'Тестовый ресторан с длинным названием',
+    ownerName: 'ДлиннноеИмяВладельцаБезПробелов'.repeat(4),
+    legalStatus: 'awaiting_acceptance',
+    pendingRequestId: 'request-1'
+  })]);
+  const screen = await render(
+    <div className="platform-admin-shell">
+      <div className="platform-workspace"><RestaurantActivationsAdminPage service={service} /></div>
+    </div>
+  );
+  const row = screen.getByRole('article');
+  const action = screen.getByRole('button', { name: /создать ручной код/i });
+  await expect.element(action).toBeVisible();
+  const bounds = row.element().getBoundingClientRect();
+  expect(bounds.right).toBeLessThanOrEqual(1100);
+  expect(action.element().getBoundingClientRect().right).toBeLessThanOrEqual(bounds.right);
+  await action.click();
   expect(service.issueManualCode).toHaveBeenCalledWith('request-1');
 });

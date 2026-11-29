@@ -1,0 +1,202 @@
+.platform-admin-shell {
+  --platform-form-target: 44px;
+  --platform-form-focus: #5b3df4;
+}
+
+.platform-admin-shell select:not([multiple], [size]:not([size='1']), :where(.platform-promotion-select select)) {
+  appearance: none;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: var(--platform-form-target);
+  padding-inline-start: 12px;
+  padding-inline-end: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  text-overflow: ellipsis;
+}
+
+.platform-admin-shell select:disabled {
+  cursor: not-allowed;
+}
+
+.platform-admin-shell :is(select, input:not([type='hidden']), textarea):focus-visible,
+.platform-admin-shell :is(.platform-modal, .platform-user-modal, .platform-driver-sheet, .platform-promotion-modal, .platform-settlement-modal, .restaurant-modules-dialog) button:focus-visible {
+  outline: 2px solid var(--platform-form-focus);
+  outline-offset: 2px;
+}
+
+.platform-admin-shell .platform-promotion-select:focus-within,
+.platform-admin-shell .restaurant-modules-switches label:has(input:focus-visible) {
+  outline: 2px solid var(--platform-form-focus);
+  outline-offset: 2px;
+}
+
+.platform-admin-shell :is(.client-form-grid, .client-geography-fields, .platform-driver-form__grid) {
+  align-items: start;
+}
+
+.platform-admin-shell :is(.client-form-grid, .client-geography-fields, .platform-driver-form__grid, .platform-settings-form, .platform-content-form, .platform-detail-form, .platform-support-form, .platform-page-builder__meta) > label {
+  min-inline-size: 0;
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+
+.platform-admin-shell .client-form :is(input:not([type='checkbox'], [type='radio'], [type='hidden']), select, textarea) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.platform-admin-shell .client-form label > :is(small, em) {
+  min-inline-size: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.platform-admin-shell :is(.platform-sheet-head, .platform-user-modal header, .platform-driver-sheet > header, .platform-promotion-modal > header, .platform-settlement-modal header, .restaurant-modules-dialog header) > :is(div, span) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.platform-admin-shell :is(.platform-sheet-head, .platform-user-modal header, .platform-driver-sheet > header, .platform-promotion-modal > header, .platform-settlement-modal header, .restaurant-modules-dialog header, .password-field) > button,
+.platform-admin-shell .client-success dl button {
+  display: grid;
+  box-sizing: border-box;
+  inline-size: var(--platform-form-target);
+  block-size: var(--platform-form-target);
+  flex: 0 0 var(--platform-form-target);
+  place-items: center;
+  padding: 0;
+  line-height: 1;
+}
+
+.platform-admin-shell :is(.platform-sheet-head, .platform-user-modal header, .platform-driver-sheet > header, .platform-promotion-modal > header, .platform-settlement-modal header, .restaurant-modules-dialog header, .password-field) > button > svg,
+.platform-admin-shell .client-success dl button > svg {
+  display: block;
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.platform-admin-shell .password-field {
+  grid-template-columns: minmax(0, 1fr) repeat(3, var(--platform-form-target));
+}
+
+.platform-admin-shell .client-form__consent-option a {
+  min-block-size: var(--platform-form-target);
+  text-align: center;
+}
+
+.platform-admin-shell .client-form-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.platform-admin-shell .client-form-footer button > svg {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.platform-admin-shell .client-success dl > div {
+  grid-template-columns: minmax(96px, 160px) minmax(0, 1fr) var(--platform-form-target);
+}
+
+.platform-admin-shell .platform-modal-backdrop {
+  --platform-dialog-gutter: 24px;
+  box-sizing: border-box;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: var(--platform-dialog-gutter);
+  padding-block-start: max(var(--platform-dialog-gutter), env(safe-area-inset-top));
+  padding-block-end: max(var(--platform-dialog-gutter), env(safe-area-inset-bottom));
+  padding-inline-start: max(var(--platform-dialog-gutter), env(safe-area-inset-left));
+  padding-inline-end: max(var(--platform-dialog-gutter), env(safe-area-inset-right));
+}
+
+.platform-admin-shell .platform-modal {
+  box-sizing: border-box;
+  inline-size: min(900px, 100%);
+  max-block-size: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.platform-admin-shell :is(.platform-user-modal > section, .platform-driver-sheet, .platform-promotion-modal, .platform-settlement-modal > section, .restaurant-modules-dialog) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.platform-admin-shell :is(.platform-settlement-modal > section, .restaurant-modules-dialog) {
+  max-block-size: calc(100vh - 48px);
+  max-block-size: calc(100dvh - 48px);
+}
+
+@media (max-width: 767px) {
+  .platform-admin-shell .platform-modal-backdrop {
+    --platform-dialog-gutter: 16px;
+    padding: 0;
+  }
+
+  .platform-admin-shell .platform-modal {
+    scroll-padding-block-end: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  .platform-admin-shell .platform-modal :is(.client-form-shell, .client-success) {
+    min-block-size: 100%;
+    padding: max(var(--platform-dialog-gutter), env(safe-area-inset-top)) var(--platform-dialog-gutter) 0;
+  }
+
+  .platform-admin-shell .platform-modal .client-success {
+    padding-block-end: max(var(--platform-dialog-gutter), env(safe-area-inset-bottom));
+  }
+
+  .platform-admin-shell .client-success dl > div {
+    grid-template-columns: minmax(0, 1fr) var(--platform-form-target);
+  }
+
+  .platform-admin-shell .client-form-grid,
+  .platform-admin-shell .client-geography-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .platform-admin-shell .platform-modal .client-form-footer {
+    z-index: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 8px;
+    margin-inline: calc(0px - var(--platform-dialog-gutter, 16px));
+    padding: 12px var(--platform-dialog-gutter, 16px) max(12px, env(safe-area-inset-bottom));
+  }
+
+  .platform-admin-shell .platform-modal .client-form-footer button {
+    min-inline-size: 0;
+    padding-inline: 8px;
+  }
+
+  .platform-admin-shell :is(.client-form, .platform-user-add-modal, .platform-driver-form, .platform-detail-form, .platform-content-form, .platform-support-form, .platform-page-builder) :is(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea) {
+    font-size: 16px;
+  }
+
+  .platform-admin-shell :is(.platform-user-modal > section, .platform-driver-sheet, .platform-promotion-modal, .platform-settlement-modal > section, .restaurant-modules-dialog) {
+    padding-block-end: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (forced-colors: active) {
+  .platform-admin-shell select:not([multiple], [size]:not([size='1']), :where(.platform-promotion-select select)) {
+    appearance: auto;
+    padding-inline-end: 12px;
+    background-image: none;
+  }
+
+  .platform-admin-shell {
+    --platform-form-focus: Highlight;
+  }
+}

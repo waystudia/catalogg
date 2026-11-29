@@ -90,8 +90,8 @@ describe('mobile operational interfaces', () => {
 
   it('keeps the platform More sheet scrollable inside a short mobile viewport', () => {
     assert.match(platformCss, /\.platform-more-sheet__panel\s*\{[^}]*max-height:/s);
-    assert.match(platformCss, /\.platform-more-sheet__panel\s*\{[^}]*overflow-y:\s*auto/s);
-    assert.match(platformCss, /\.platform-more-sheet__panel\s*\{[^}]*overscroll-behavior:\s*contain/s);
+    assert.match(platformCss, /\.platform-more-sheet__items\s*\{[^}]*overflow-y:\s*auto/s);
+    assert.match(platformCss, /\.platform-more-sheet__items\s*\{[^}]*overscroll-behavior:\s*contain/s);
   });
 
   it('waits for restaurant session restoration before deciding to show the login form', () => {

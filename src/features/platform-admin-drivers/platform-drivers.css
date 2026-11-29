@@ -112,7 +112,9 @@
 
 .platform-driver-controls > button {
   display: flex;
+  min-height: 46px;
   align-items: center;
+  justify-content: center;
   gap: 7px;
   border: 1px solid #e4e8f0;
   border-radius: 14px;
@@ -122,37 +124,48 @@
   font-weight: 700;
 }
 
-.platform-driver-filters {
-  display: flex;
-  gap: 7px;
-  overflow-x: auto;
-  scrollbar-width: none;
+.platform-driver-controls > button:is([aria-expanded='true'], .has-active-filters) {
+  border-color: var(--driver-purple);
+  background: #f3efff;
+  color: var(--driver-purple);
 }
 
-.platform-driver-filters::-webkit-scrollbar {
-  display: none;
+.platform-driver-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e4e8f0;
+  border-radius: 14px;
+  background: #f8f9fc;
 }
 
 .platform-driver-filters button,
 .platform-driver-filters label {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 7px;
-  flex: 0 0 auto;
-  min-height: 38px;
+  gap: 8px;
+  min-height: 44px;
   border: 1px solid #e4e8f0;
   border-radius: 12px;
   padding: 0 12px;
   background: #fff;
-  color: #667085;
+  color: #475467;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
 }
 
+.platform-driver-filters button > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
 .platform-driver-filters button.is-active {
   border-color: var(--driver-purple);
+  background: #f3efff;
   color: var(--driver-purple);
 }
 
@@ -171,14 +184,21 @@
   background: #f04438;
 }
 
-.platform-driver-filters label select {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
+.platform-driver-filters label {
+  flex: 0 1 15rem;
+  max-width: 100%;
+  min-width: 0;
 }
 
-.platform-driver-filters label svg {
-  width: 14px;
+.platform-driver-filters label select {
+  min-width: 0;
+  width: 100%;
+  min-height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: #344054;
+  font: inherit;
 }
 
 .platform-driver-form__restaurants {
@@ -266,7 +286,7 @@
 
 .platform-driver-row {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) auto 72px 30px;
+  grid-template-columns: 42px minmax(0, 1fr) auto 72px 44px;
   gap: 9px;
   align-items: center;
   min-height: 104px;
@@ -394,61 +414,65 @@
 }
 
 .platform-driver-row__menu {
-  position: relative;
-}
-
-.platform-driver-row__menu > button {
   display: grid;
-  width: 30px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   place-items: center;
+  padding: 0;
   border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #667085;
+  border-radius: 10px;
+  background: #f3f4f7;
+  color: #475467;
 }
 
-.platform-driver-row__menu > button svg {
+.platform-driver-row__menu[aria-expanded='true'] {
+  background: #f0edff;
+  color: var(--driver-purple);
+}
+
+.platform-driver-row__menu svg {
   width: 18px;
+  height: 18px;
 }
 
-.platform-driver-row__menu > div {
-  position: absolute;
-  z-index: 80;
-  top: 34px;
-  right: 0;
+.platform-driver-row__actions {
   display: grid;
-  width: 190px;
-  border: 1px solid #e4e8f0;
-  border-radius: 12px;
-  padding: 5px;
-  background: #fff;
-  box-shadow: 0 14px 40px rgba(16, 24, 40, .14);
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 4px;
+  padding: 8px;
+  background: #f8f9fc;
+  border-radius: 10px;
 }
 
-.platform-driver-row__menu > div button {
+.platform-driver-row__actions button {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 8px;
-  min-height: 34px;
+  min-height: 44px;
   border: 0;
   border-radius: 8px;
-  padding: 0 8px;
+  padding: 8px 10px;
   background: transparent;
   color: #344054;
+  font: inherit;
+  font-size: 13px;
   text-align: left;
 }
 
-.platform-driver-row__menu > div button:hover {
-  background: #f9fafb;
+.platform-driver-row__actions button:hover {
+  background: #edf0f7;
 }
 
-.platform-driver-row__menu > div button.is-danger {
-  color: #d92d20;
+.platform-driver-row__actions button.is-danger {
+  color: #b42318;
 }
 
-.platform-driver-row__menu > div svg {
-  width: 15px;
+.platform-driver-row__actions svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
 }
 
 .platform-driver-list__empty {
@@ -783,8 +807,16 @@
     padding: 0;
   }
 
+  .platform-driver-filters label {
+    flex-basis: 100%;
+  }
+
+  .platform-driver-filters label select {
+    font-size: 16px;
+  }
+
   .platform-driver-row {
-    grid-template-columns: 36px minmax(0, 1fr) 60px 28px;
+    grid-template-columns: 36px minmax(0, 1fr) 60px 44px;
     min-height: 96px;
     gap: 7px;
     padding: 8px 9px;

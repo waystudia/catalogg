@@ -266,7 +266,7 @@ const filterDemoClients = (params: ClientListParams) => {
       !params.payment || params.payment === 'all' || client.subscriptionStatus === params.payment;
     const matchesTemplate =
       !params.templateId || params.templateId === 'all' || client.templateKey === params.templateId;
-    return matchesSearch && matchesStatus && matchesPayment && matchesTemplate;
+    return matchesSearch && matchesStatus && matchesPayment && matchesTemplate && (!params.catalogsOnly || Boolean(client.catalogId));
   });
   const from = (params.page - 1) * params.pageSize;
   return { data: filtered.slice(from, from + params.pageSize), count: filtered.length };
@@ -293,10 +293,13 @@ export async function getClients(params: ClientListParams): Promise<{ data: Plat
 
   const from = (params.page - 1) * params.pageSize;
   const to = from + params.pageSize - 1;
+  const templateFilter = params.templateId && params.templateId !== 'all' ? params.templateId : null;
+  const catalogJoin = params.catalogsOnly || templateFilter ? 'catalogs!inner' : 'catalogs';
+  const templateJoin = templateFilter ? 'template_versions!inner(version, templates!inner(key, name, business_type))' : 'template_versions(version, templates(key, name, business_type))';
   let query = supabase
     .from('clients')
     .select(
-      'id, company_name, owner_name, email, phone, primary_city, service_settlements, status, plan_code, subscription_status, subscription_ends_at, business_type, created_at, catalogs(id, name, slug, status, logo_url, template_versions(version, templates(key, name, business_type)))',
+      `id, company_name, owner_name, email, phone, primary_city, service_settlements, status, plan_code, subscription_status, subscription_ends_at, business_type, created_at, ${catalogJoin}(id, name, slug, status, logo_url, ${templateJoin})`,
       { count: 'exact' }
     )
     .order('created_at', { ascending: false })
@@ -311,6 +314,9 @@ export async function getClients(params: ClientListParams): Promise<{ data: Plat
   }
   if (params.payment && params.payment !== 'all') {
     query = query.eq('subscription_status', params.payment);
+  }
+  if (templateFilter) {
+    query = query.eq('catalogs.template_versions.templates.key', templateFilter);
   }
 
   const { data, count, error } = await query;

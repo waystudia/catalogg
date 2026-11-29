@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Ban,
   Check,
-  ChevronDown,
   Copy,
   Crown,
   Download,
@@ -38,6 +37,7 @@ import type { CreateDriverResult, PlatformDriver, PlatformDriverActivity } from 
 import { downloadCsv, downloadXlsx } from '../../shared/exportTable';
 import { copyText } from '../../shared/platformUrls';
 import { legalDocumentReleases, legalDocuments } from '../../shared/legalDocuments';
+import { useEntrySnapshotState } from '../../shared/ExactBackNavigation';
 import './platform-drivers.css';
 
 type DriverFilter = 'all' | 'premium' | 'online' | 'offline' | 'debt';
@@ -360,12 +360,36 @@ export function PlatformDriversPage() {
     refetchInterval: 15_000
   });
   const settlementsQuery = useQuery({ queryKey: ['delivery-settlements'], queryFn: getDeliverySettlements });
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<DriverFilter>('all');
-  const [cityFilter, setCityFilter] = useState('');
+  const [query, setQuery] = useEntrySnapshotState('platform.drivers.query', '');
+  const [filter, setFilter] = useEntrySnapshotState<DriverFilter>('platform.drivers.status', 'all');
+  const [cityFilter, setCityFilter] = useEntrySnapshotState('platform.drivers.city', '');
+  const [filtersOpen, setFiltersOpen] = useEntrySnapshotState('platform.drivers.filtersOpen', false);
+  const filtersId = useId();
   const [dialog, setDialog] = useState<DriverDialog>(null);
   const [menuDriverId, setMenuDriverId] = useState('');
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const menuPanelRef = useRef<HTMLDivElement>(null);
   const [createdAccess, setCreatedAccess] = useState<{ email: string; password: string } | null>(null);
+
+  useEffect(() => {
+    if (!menuDriverId) return;
+    const dismissOutside = (event: PointerEvent) => {
+      if (!(event.target instanceof Node)) return;
+      if (menuTriggerRef.current?.contains(event.target) || menuPanelRef.current?.contains(event.target)) return;
+      setMenuDriverId('');
+    };
+    const dismissOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      menuTriggerRef.current?.focus();
+      setMenuDriverId('');
+    };
+    window.addEventListener('pointerdown', dismissOutside);
+    window.addEventListener('keydown', dismissOnEscape);
+    return () => {
+      window.removeEventListener('pointerdown', dismissOutside);
+      window.removeEventListener('keydown', dismissOnEscape);
+    };
+  }, [menuDriverId]);
 
   const drivers = useMemo(() => driversQuery.data ?? [], [driversQuery.data]);
   const activities = useMemo(() => activityQuery.data ?? [], [activityQuery.data]);
@@ -470,10 +494,19 @@ export function PlatformDriversPage() {
 
       <section className="platform-driver-controls">
         <label><Search /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Поиск водителя, телефона…" /></label>
-        <button type="button" aria-label="Фильтры"><Filter /><span>Фильтр</span></button>
+        <button
+          className={filter !== 'all' || cityFilter ? 'has-active-filters' : undefined}
+          type="button"
+          aria-label="Фильтры"
+          aria-expanded={filtersOpen}
+          aria-controls={filtersOpen ? filtersId : undefined}
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <Filter aria-hidden="true" /><span>Фильтры</span>
+        </button>
       </section>
 
-      <nav className="platform-driver-filters" aria-label="Фильтры водителей">
+      {filtersOpen && <div className="platform-driver-filters" role="group" aria-label="Фильтры водителей" id={filtersId}>
         {([
           ['all', 'Все'],
           ['premium', 'Премиум'],
@@ -481,17 +514,17 @@ export function PlatformDriversPage() {
           ['offline', 'Оффлайн'],
           ['debt', 'Есть долг']
         ] as Array<[DriverFilter, string]>).map(([value, label]) => (
-          <button className={filter === value ? 'is-active' : ''} type="button" onClick={() => setFilter(value)} key={value}>
+          <button className={filter === value ? 'is-active' : ''} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} key={value}>
             {value === 'premium' ? <Crown /> : value !== 'all' && <i className={`is-${value}`} />}{label}
           </button>
         ))}
-        <label>Город<ChevronDown />
+        <label>Город
           <select value={cityFilter} onChange={(event) => setCityFilter(event.target.value)}>
             <option value="">Все</option>
             {cityOptions.map((city) => <option value={city} key={city}>{city}</option>)}
           </select>
         </label>
-      </nav>
+      </div>}
 
       {createdAccess && (
         <aside className="platform-driver-access">
@@ -533,10 +566,19 @@ export function PlatformDriversPage() {
             <span className={driver.debt > 0 ? 'platform-driver-row__debt is-danger' : 'platform-driver-row__debt'}>
               <strong>{formatMoney(driver.debt)}</strong><small>долг</small>
             </span>
-            <div className="platform-driver-row__menu">
-              <button type="button" aria-label="Действия" onClick={() => setMenuDriverId((value) => value === driver.id ? '' : driver.id)}><MoreVertical /></button>
-              {menuDriverId === driver.id && (
-                <div>
+            <button
+              className="platform-driver-row__menu"
+              type="button"
+              aria-label="Действия"
+              aria-expanded={menuDriverId === driver.id}
+              aria-controls={menuDriverId === driver.id ? `driver-actions-${driver.id}` : undefined}
+              ref={menuDriverId === driver.id ? menuTriggerRef : undefined}
+              onClick={() => setMenuDriverId((value) => value === driver.id ? '' : driver.id)}
+            >
+              <MoreVertical aria-hidden="true" />
+            </button>
+            {menuDriverId === driver.id && (
+                <div className="platform-driver-row__actions" id={`driver-actions-${driver.id}`} ref={menuPanelRef} role="group" aria-label="Действия водителя">
                   <button type="button" onClick={() => { setDialog({ type: 'profile', driver }); setMenuDriverId(''); }}><UserRound />Профиль</button>
                   <button type="button" onClick={() => { setDialog({ type: 'edit', driver }); setMenuDriverId(''); }}><Pencil />Редактировать</button>
                   <button type="button" onClick={() => { setDialog({ type: 'orders', driver }); setMenuDriverId(''); }}><Truck />Заказы</button>
@@ -545,8 +587,7 @@ export function PlatformDriversPage() {
                   <button type="button" onClick={() => { setDialog({ type: 'edit', driver }); setMenuDriverId(''); }}><KeyRound />Сбросить пароль</button>
                   <button className={driver.isActive ? 'is-danger' : ''} type="button" onClick={() => void toggleBlocked(driver)}><Ban />{driver.isActive ? 'Заблокировать' : 'Активировать'}</button>
                 </div>
-              )}
-            </div>
+            )}
           </article>
         ))}
       </section>
