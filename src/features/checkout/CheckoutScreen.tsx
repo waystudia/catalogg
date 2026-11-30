@@ -1,3 +1,4 @@
+import { PlaceInput } from '../../shared/PlaceInput';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
@@ -761,56 +762,19 @@ export function CheckoutScreen({
           <div className="checkout-delivery-fields">
             <label className="checkout-field">
               <span>Село или город</span>
-              {settlementOptions.length > 0 ? (
-                <>
-                  <select
-                    required
-                    value={usesCustomSettlement ? '__other__' : deliverySettlement}
-                    onChange={(event) => {
-                      if (event.target.value === '__other__') {
-                        setUsesCustomSettlement(true);
-                        setOrder({ deliverySettlement: customSettlement });
-                        return;
-                      }
-                      setUsesCustomSettlement(false);
-                      setCustomSettlement('');
-                      setDeliveryValidationErrors([]);
-                      setOrder({ deliverySettlement: event.target.value });
-                    }}
-                  >
-                    <option value="">Выберите населенный пункт</option>
-                    {settlementOptions.map((settlement) => (
-                      <option value={settlement} key={settlement}>
-                        {settlement}
-                      </option>
-                    ))}
-                    <option value="__other__">Другой населенный пункт</option>
-                  </select>
-                  {usesCustomSettlement && (
-                    <input
-                      value={customSettlement}
-                      onChange={(event) => {
-                        const value = event.target.value;
-                        setDeliveryValidationErrors([]);
-                        setCustomSettlement(value);
-                        setOrder({ deliverySettlement: value });
-                      }}
-                      placeholder="Введите село или город"
-                      required
-                    />
-                  )}
-                </>
-              ) : (
-                <input
-                  value={deliverySettlement}
-                  onChange={(event) => {
-                    setDeliveryValidationErrors([]);
-                    setOrder({ deliverySettlement: event.target.value });
-                  }}
-                  placeholder="Например: Цоци-Юрт"
-                  required
-                />
-              )}
+              <PlaceInput
+                value={usesCustomSettlement ? customSettlement : deliverySettlement}
+                places={settlementOptions}
+                onValueChange={(value) => {
+                  const known = settlementOptions.some((place) => normalizeSettlementName(place) === normalizeSettlementName(value));
+                  setUsesCustomSettlement(!known);
+                  setCustomSettlement(known ? '' : value);
+                  setDeliveryValidationErrors([]);
+                  setOrder({ deliverySettlement: value });
+                }}
+                placeholder="Например: Цоци-Юрт"
+                required
+              />
             </label>
             <label className="checkout-field checkout-field--wide">
               <span>Адрес</span>

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { PlaceInput } from '../../shared/PlaceInput';
 import {
   submitPartnerApplication,
   type PartnerApplicationKind
@@ -54,9 +55,11 @@ export function PartnerApplicationFlow({ kind }: { kind: PartnerApplicationKind 
   const [account, setAccount] = useState<AccountDraft>(emptyAccount);
   const [details, setDetails] = useState<Record<string, unknown>>({
     businessType: kind === 'shop' ? 'Магазин' : 'Ресторан',
-    city: 'Грозный',
+    city: '',
     workAreas: ['Грозный']
   });
+  const [extraWorkAreas, setExtraWorkAreas] = useState<string[]>([]);
+  const [workAreaQuery, setWorkAreaQuery] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [applicationId, setApplicationId] = useState('');
@@ -156,7 +159,7 @@ export function PartnerApplicationFlow({ kind }: { kind: PartnerApplicationKind 
 
   if (step === 1) {
     return (
-      <form className="partner-application__screen" onSubmit={submitAccount}>
+      <form key="account" className="partner-application__screen" onSubmit={submitAccount}>
         <FlowHeader title={isCourier ? 'Данные курьера' : 'Контактные данные'} step={1} total={total} onBack={back} />
         <section className="partner-application__intro"><UserRound /><span><strong>Расскажите о себе</strong><small>После проверки мы настроим доступ к рабочему кабинету.</small></span></section>
         <section className="partner-application__card">
@@ -172,13 +175,13 @@ export function PartnerApplicationFlow({ kind }: { kind: PartnerApplicationKind 
 
   if (!isCourier) {
     return (
-      <form className="partner-application__screen" onSubmit={submitBusiness}>
+      <form key="business" className="partner-application__screen" onSubmit={submitBusiness}>
         <FlowHeader title="Данные бизнеса" step={2} total={total} onBack={back} />
         <section className="partner-application__intro">{kind === 'shop' ? <Building2 /> : <Store />}<span><strong>{kind === 'shop' ? 'Магазин' : 'Ресторан'}</strong><small>Заявка сразу поступит на проверку WayYaam.</small></span></section>
         <section className="partner-application__card">
-          <label><span>Название</span><input name="businessName" required /></label>
-          <label><span>Рабочий телефон</span><input name="businessPhone" defaultValue={account.applicantPhone} inputMode="tel" required /></label>
-          <label><span>Основной город</span><select name="city" defaultValue="Грозный"><option>Грозный</option><option>Аргун</option><option>Шали</option><option>Гудермес</option></select></label>
+          <label><span>Название бизнеса</span><input name="businessName" autoComplete="organization" placeholder="Например: Финик" value={String(details.businessName ?? '')} onChange={(event) => setDetails({ ...details, businessName: event.target.value })} required /></label>
+          <label><span>Рабочий телефон</span><input name="businessPhone" value={String(details.businessPhone ?? account.applicantPhone)} onChange={(event) => setDetails({ ...details, businessPhone: event.target.value })} inputMode="tel" required /></label>
+          <label><span>Населённый пункт бизнеса</span><PlaceInput name="city" value={String(details.city ?? '')} onValueChange={(city) => setDetails({ ...details, city })} required /></label>
         </section>
         {error && <p className="partner-application__error" role="alert">{error}</p>}
         <footer className="partner-application__footer"><button className="partner-preview__primary" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Отправляем…' : 'Отправить заявку'} <ChevronRight /></button></footer>
@@ -189,12 +192,18 @@ export function PartnerApplicationFlow({ kind }: { kind: PartnerApplicationKind 
   if (step === 2) {
     const selectedAreas = Array.isArray(details.workAreas) ? details.workAreas.map(String) : ['Грозный'];
     return (
-      <form className="partner-application__screen" onSubmit={submitGeography}>
+      <form key="geography" className="partner-application__screen" onSubmit={submitGeography}>
         <FlowHeader title="Где будете работать" step={2} total={total} onBack={back} />
         <section className="partner-application__intro"><MapPin /><span><strong>Рабочая зона</strong><small>Можно выбрать несколько городов.</small></span></section>
         <section className="partner-application__card">
-          <label><span>Место проживания</span><select name="city" defaultValue={String(details.city ?? 'Грозный')}><option>Грозный</option><option>Аргун</option><option>Шали</option><option>Гудермес</option></select></label>
-          <fieldset className="partner-application__areas"><legend>Где готовы доставлять</legend>{workAreas.map((area) => <label key={area}><input name="workAreas" type="checkbox" value={area} defaultChecked={selectedAreas.includes(area)} /><span>{area}</span></label>)}</fieldset>
+          <label><span>Место проживания</span><PlaceInput name="city" defaultValue={String(details.city ?? '')} required /></label>
+          <label><span>Добавить город, село или район работы</span><PlaceInput value={workAreaQuery} onValueChange={setWorkAreaQuery} includeDistricts /></label>
+          <button type="button" disabled={!workAreaQuery.trim()} onClick={() => {
+            const area = workAreaQuery.trim();
+            if (area) setExtraWorkAreas((current) => [...new Set([...current, area])]);
+            setWorkAreaQuery('');
+          }}>Добавить территорию</button>
+          <fieldset className="partner-application__areas"><legend>Где готовы доставлять</legend>{[...new Set([...workAreas, ...extraWorkAreas])].map((area) => <label key={area}><input name="workAreas" type="checkbox" value={area} defaultChecked={selectedAreas.includes(area)} /><span>{area}</span></label>)}</fieldset>
         </section>
         <footer className="partner-application__footer"><button className="partner-preview__primary" type="submit">Выбрать транспорт <ChevronRight /></button></footer>
       </form>
@@ -202,7 +211,7 @@ export function PartnerApplicationFlow({ kind }: { kind: PartnerApplicationKind 
   }
 
   return (
-    <form className="partner-application__screen" onSubmit={submitTransport}>
+    <form key="transport" className="partner-application__screen" onSubmit={submitTransport}>
       <FlowHeader title="Ваш транспорт" step={3} total={total} onBack={back} />
       <section className="partner-application__intro"><Bike /><span><strong>Как доставляете</strong><small>Укажите транспорт, который будете использовать.</small></span></section>
       <section className="partner-application__card">

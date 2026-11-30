@@ -1,3 +1,4 @@
+import { PlaceInput } from '../../shared/PlaceInput';
 import { useBackAction, useHistoryViewState } from '../../shared/ExactBackNavigation';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -65,6 +66,7 @@ export function DeliverySettingsCard({
   courierService?: RestaurantCourierService;
 }) {
   const [draft, setDraft] = useState(settings);
+  const [primaryCityInput, setPrimaryCityInput] = useState(settings.primary_city);
   const [section, setSection] = useHistoryViewState<DetailSection>('delivery.settings.section', null);
   const backToDelivery = useBackAction(() => setSection(null));
   const backToSettings = useBackAction(onBack);
@@ -90,6 +92,7 @@ export function DeliverySettingsCard({
 
   useEffect(() => {
     setDraft(settings);
+    setPrimaryCityInput(settings.primary_city);
   }, [settings]);
 
   const setBoolean = (key: keyof RestaurantDeliverySettings, value: boolean) => {
@@ -287,13 +290,13 @@ export function DeliverySettingsCard({
             </label>
             <label>
               Основной город
-              <select value={draft.primary_city} onChange={(event) => changePrimaryCity(event.target.value)}>
-                <option value="">Выберите город</option>
-                {draft.primary_city && !cityOptions.includes(draft.primary_city) && (
-                  <option value={draft.primary_city}>{draft.primary_city}</option>
-                )}
-                {cityOptions.map((city) => <option value={city} key={city}>{city}</option>)}
-              </select>
+              <PlaceInput
+                value={primaryCityInput}
+                onValueChange={setPrimaryCityInput}
+                onBlur={() => changePrimaryCity(primaryCityInput.trim())}
+                places={cityOptions}
+                placeholder="Начните вводить город или село"
+              />
               {draft.primary_city && (
                 <span className="delivery-settings-point-label">
                   <MapPin aria-hidden="true" />

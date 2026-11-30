@@ -1,0 +1,11 @@
+.place-input{position:relative;display:block;min-width:0;width:100%;text-align:left}
+.place-input>input{box-sizing:border-box;width:100%;min-width:0}
+.place-input__options{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:70;display:block;max-height:min(280px,45dvh);overflow:auto;overscroll-behavior:contain;border:1px solid #dcd8ee;border-radius:16px;background:#fff;box-shadow:0 10px 30px #20194220;padding:4px}
+.place-input__options>button{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;width:100%!important;min-height:48px!important;height:auto!important;margin:0!important;padding:10px 12px!important;border:0!important;border-radius:10px!important;background:#fff!important;color:#172033!important;text-align:left!important;white-space:normal!important;font:inherit!important}
+.place-input__options>button:hover,.place-input__options>button[aria-selected=true]{background:#f1edff!important}
+.place-input__options strong{font:inherit;font-weight:600;overflow-wrap:normal;word-break:normal}
+.place-input__options small,.place-input__note{display:block!important;color:#687084!important;font:400 13px/1.4 system-ui!important;white-space:normal!important}
+.place-input__note{padding:6px 0}
+.partner-application__card input::placeholder{color:#8790a6;opacity:1}
+
+.place-input--above .place-input__options{top:auto;bottom:calc(100% + 4px)}

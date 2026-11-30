@@ -1,3 +1,4 @@
+import { PlaceInput } from '../../shared/PlaceInput';
 import { useCartSheetDrag } from '../../features/checkout/useCartSheetDrag';
 import { resolveDeliveryPricing } from '../../shared/deliveryPricing';
 import { SafeImage } from '../../shared/SafeImage';
@@ -1247,9 +1248,9 @@ function CityPage({ snapshot }: { snapshot: ClientPlatformSnapshot }) {
         <h2>Другие села</h2>
         <p>Не нашли свой населённый пункт? Напишите его, и суперадмин добавит его в справочник.</p>
         <form className="other-settlement-form" onSubmit={(event) => void submitOtherSettlement(event)}>
-          <input
+          <PlaceInput
             value={otherSettlement}
-            onChange={(event) => setOtherSettlement(event.target.value)}
+            onValueChange={setOtherSettlement}
             placeholder="Введите село или город"
             aria-label="Другое село или город"
           />
@@ -1853,6 +1854,7 @@ function CheckoutPage({
   const draft = selectCheckoutDraft(drafts, restaurant.slug);
   const selectedCity = snapshot.cities.find((city) => city.id === selectedCityId);
   const checkoutSettlement = resolveCheckoutSettlement(selectedCity?.name ?? '', draft.deliverySettlement);
+  const [settlementInput, setSettlementInput] = useState(checkoutSettlement);
   const supportedOrderTypes = restaurant.orderTypes;
   const activeOrderType = supportedOrderTypes.includes(draft.orderType)
     ? draft.orderType
@@ -1901,7 +1903,7 @@ function CheckoutPage({
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    updateDraft(restaurant.slug, { orderType: activeOrderType, deliverySettlement: checkoutSettlement });
+    updateDraft(restaurant.slug, { orderType: activeOrderType, deliverySettlement: settlementInput.trim() });
     saveProfile({ name: draft.clientName || profile.name, phone: draft.clientPhone || profile.phone });
     navigate(activeOrderType === 'delivery' ? `/r/${restaurant.slug}/address` : `/r/${restaurant.slug}/payment`);
   };
@@ -1946,19 +1948,17 @@ function CheckoutPage({
           <section className="flow-section">
             <label className="field-label">
               <span>Село или город доставки</span>
-              <select
-                value={checkoutSettlement}
-                onChange={(event) => {
-                  const nextSettlement = event.target.value;
+              <PlaceInput
+                value={settlementInput}
+                places={snapshot.cities.map((city) => city.name)}
+                onValueChange={(nextSettlement) => {
+                  setSettlementInput(nextSettlement);
                   const nextCity = snapshot.cities.find((city) => city.name === nextSettlement);
                   if (nextCity) setSelectedCity(nextCity.id);
                   updateDraft(restaurant.slug, { deliverySettlement: nextSettlement });
                 }}
                 required
-              >
-                <option value="">Выберите населённый пункт</option>
-                {snapshot.cities.map((city) => <option value={city.name} key={city.id}>{city.name}</option>)}
-              </select>
+              />
             </label>
             <h2>Контакты</h2>
             <label className="field-label">

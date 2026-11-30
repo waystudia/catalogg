@@ -90,6 +90,7 @@ test('direct courier registration submits a real application instead of showing 
   await screen.getByLabelText('Почта').fill('courier@example.com');
   await screen.getByText(/принимаю условия/i).click();
   await screen.getByRole('button', { name: /продолжить/i }).click();
+  await screen.getByRole('combobox', { name: 'Место проживания' }).fill('Грозный');
   await screen.getByRole('button', { name: /выбрать транспорт/i }).click();
   await screen.getByRole('button', { name: /отправить заявку/i }).click();
   await expect.element(screen.getByRole('heading', { name: 'Заявка отправлена' })).toBeVisible();

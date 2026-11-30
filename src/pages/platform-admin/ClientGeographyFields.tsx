@@ -1,5 +1,6 @@
 import { MapPin } from 'lucide-react';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { PlaceInput } from '../../shared/PlaceInput';
 import type { PlatformDeliverySettlement } from '../../shared/api/platformTypes';
 import {
   getDeliveryCityOptions,
@@ -20,6 +21,8 @@ export function ClientGeographyFields({
   onPrimaryCityChange: (city: string) => void;
   onSelectedSettlementsChange: (settlements: string[]) => void;
 }) {
+  const [cityInput, setCityInput] = useState(primaryCity);
+  useEffect(() => setCityInput(primaryCity), [primaryCity]);
   const cityOptions = useMemo(() => getDeliveryCityOptions(settlements), [settlements]);
   const settlementOptions = useMemo(
     () => getDeliverySettlementOptions(settlements, primaryCity),
@@ -60,13 +63,13 @@ export function ClientGeographyFields({
     <div className="client-geography-fields">
       <label>
         Основной город
-        <select value={primaryCity} onChange={(event) => changeCity(event.target.value)}>
-          <option value="">Выберите город</option>
-          {primaryCity && !cityOptions.includes(primaryCity) && (
-            <option value={primaryCity}>{primaryCity}</option>
-          )}
-          {cityOptions.map((city) => <option value={city} key={city}>{city}</option>)}
-        </select>
+        <PlaceInput
+          value={cityInput}
+          onValueChange={setCityInput}
+          onBlur={() => changeCity(cityInput.trim())}
+          places={cityOptions}
+          placeholder="Начните вводить город или село"
+        />
         {primaryCity && (
           <span className="client-geography-point">
             <MapPin aria-hidden="true" />

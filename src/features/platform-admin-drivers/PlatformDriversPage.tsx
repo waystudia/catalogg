@@ -1,3 +1,4 @@
+import { PlaceInput } from '../../shared/PlaceInput';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -199,10 +200,12 @@ function DriverForm({
         {!driver && <label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>}
         <label>Телефон<input value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" /></label>
         <label>Город
-          <select value={cityName} onChange={(event) => setCityName(event.target.value)}>
-            <option value="">Не выбран</option>
-            {cityOptions.map((city) => <option value={city} key={city}>{city}</option>)}
-          </select>
+          <PlaceInput
+            value={cityName}
+            onValueChange={setCityName}
+            places={cityOptions}
+            placeholder="Начните вводить город или село"
+          />
         </label>
         <label>Автомобиль<input value={vehicleInfo} onChange={(event) => setVehicleInfo(event.target.value)} placeholder="Lada Granta" /></label>
         <label>Госномер<input value={carNumber} onChange={(event) => setCarNumber(event.target.value)} placeholder="А123ВС 95" /></label>
