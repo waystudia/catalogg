@@ -36,7 +36,7 @@ try {
     document.title=p.name+' · Тестовый каталог WayYaam';
     const card=byId('catalog');
     card.hidden=false;
-    card.append(link('← К тестовой карте','./'),element('hr'),logo(p),element('p',p.address));
+    card.append(link('← К тестовой карте','index.html'),element('hr'),logo(p),element('p',p.address));
     if(p.hours) card.append(element('p',p.hours));
     if(p.phone) card.append(element('p','Телефон заведения: '+p.phone));
     card.append(link('Карточка в Яндекс Картах',p.source),element('h2',p.type==='restaurant'?'Пример меню':'Пример ассортимента'),element('p','Позиции и цены приведены для демонстрации.'));
