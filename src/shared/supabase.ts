@@ -955,6 +955,7 @@ export async function loadCatalog(catalogSlug?: string) {
     cabinsResult,
     tagsResult,
     themeResult,
+    platformTheme,
     photoQualityResult,
     restaurantGalleryResult,
     productChoicesResult,
@@ -966,6 +967,9 @@ export async function loadCatalog(catalogSlug?: string) {
     supabase.from('cabin').select('*').order('sort_order', { ascending: true }).order('title'),
     supabase.from('catalog_tag').select('*').order('sort_order', { ascending: true }).order('name'),
     supabase.from('theme_settings').select('*').limit(1).single(),
+    platformCatalogId
+      ? throwOnError<{ settings: Partial<ThemeSettings> }>(supabase.from('catalog_theme_settings').select('settings').eq('catalog_id', platformCatalogId).maybeSingle())
+      : Promise.resolve(null),
     legacySection('photo-quality'),
     legacySection('restaurant-gallery'),
     legacySection('product-choices'),
@@ -987,7 +991,7 @@ export async function loadCatalog(catalogSlug?: string) {
     products: applyProductChoices(productsResult.data ?? products, productChoicesResult.data?.settings),
     cabins: cabinsResult.data ?? cabins,
     tags: tagsResult.data ?? [],
-    theme: hydrateTheme(themeResult.data),
+    theme: hydrateTheme({ ...hydrateTheme(themeResult.data), ...platformTheme?.settings }),
     photoQuality: normalizePhotoQualitySettings({
       ...((photoQualityResult.data?.settings as Partial<PhotoQualitySettings> | null) ?? {}),
       enabled: photoQualityResult.data?.enabled ?? false
@@ -1341,19 +1345,33 @@ export async function saveRestaurantToSupabase(value: Restaurant) {
   }
 }
 
-export async function saveThemeToSupabase(value: ThemeSettings) {
-  invalidatePublicMenuCache();
-  if (!supabase) return;
-  if (activePlatformCatalogId) value = await persistCatalogMedia(supabase, activePlatformCatalogId, value);
-  if (activePlatformCatalogId) {
-    await throwOnError(
-      supabase
-        .from('catalog_theme_settings')
-        .upsert({ catalog_id: activePlatformCatalogId, settings: value }, { onConflict: 'catalog_id' })
-    );
-    return;
+const pendingThemeWrites = new Map<string, Promise<void>>();
+
+export async function saveThemeToSupabase(value: ThemeSettings, catalogSlug: string) {
+  const client = supabase;
+  if (!client) return;
+  const slug = normalizeCatalogSlug(catalogSlug);
+  const previous = pendingThemeWrites.get(slug);
+  const write = async () => {
+    const catalog = await throwOnError<{ id: string }>(client.from('catalogs').select('id').eq('slug', slug).maybeSingle());
+    if (catalog) {
+      const settings = await persistCatalogMedia(client, catalog.id, value);
+      await throwOnError(client.from('catalog_theme_settings')
+        .upsert({ catalog_id: catalog.id, settings }, { onConflict: 'catalog_id' }));
+    } else {
+      if (!isLegacyCatalog(slug)) throw new Error('Каталог не найден');
+      await throwOnError(client.from('theme_settings').upsert(themeToLegacyRow(value), { onConflict: 'id' }));
+    }
+    invalidatePublicMenuCache();
+  };
+  // A failed edit must not block the next edit. Other catalogues have independent queues.
+  const operation = previous ? previous.then(write, write) : write();
+  pendingThemeWrites.set(slug, operation);
+  try {
+    await operation;
+  } finally {
+    if (pendingThemeWrites.get(slug) === operation) pendingThemeWrites.delete(slug);
   }
-  await throwOnError(supabase.from('theme_settings').upsert(themeToLegacyRow(value), { onConflict: 'id' }));
 }
 
 export async function savePhotoQualityToSupabase(catalogSlug: string, value: PhotoQualitySettings) {
@@ -1585,10 +1603,10 @@ export async function replaceCatalogInSupabase(payload: {
   products?: Product[];
   cabins?: Cabin[];
   theme?: ThemeSettings;
-}) {
+}, catalogSlug: string) {
   if (!supabase) return;
+  if (payload.theme) await saveThemeToSupabase(payload.theme, catalogSlug);
   if (payload.restaurant) await saveRestaurantToSupabase(payload.restaurant);
-  if (payload.theme) await saveThemeToSupabase(payload.theme);
   if (payload.categories) await replaceCategoriesInSupabase(payload.categories, { removeMissing: true });
   if (payload.tags) await replaceTagsInSupabase(payload.tags, { removeMissing: true });
   if (payload.cabins) {

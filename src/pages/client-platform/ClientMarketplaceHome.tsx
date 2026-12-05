@@ -65,7 +65,7 @@ export function MarketplaceProductGrid({ items, favoriteIds, onToggleFavorite }:
               <span className="marketplace-product-card__body">
                 <strong>{item.title}</strong><small>{item.businessName}</small>
                 <span className="marketplace-product-card__meta"><span><Star aria-hidden="true" /> {item.rating.toFixed(1)}</span><span>{item.estimatedTime}</span></span>
-                <span className="marketplace-product-card__bottom"><b>{formatPrice(item.price)}</b><span className="marketplace-product-card__action"><ShoppingCart /></span></span>
+                <span className="marketplace-product-card__bottom"><b>{formatPrice(item.price)} {item.oldPrice && item.oldPrice > item.price ? <small><del>{formatPrice(item.oldPrice)}</del></small> : null}</b><span className="marketplace-product-card__action"><ShoppingCart /></span></span>
               </span>
             </Link>
             <button className={isFavorite ? 'marketplace-product-card__favorite is-active' : 'marketplace-product-card__favorite'} type="button" onClick={() => onToggleFavorite(item.id)} aria-label={isFavorite ? `Убрать ${item.title} из избранного` : `Добавить ${item.title} в избранное`} aria-pressed={isFavorite}>

@@ -1,0 +1,27 @@
+.account-details-page.platform-page { max-width:480px; padding-bottom:max(28px,env(safe-area-inset-bottom)); }
+.account-details { padding-top:8px; }
+.account-details__list { overflow:hidden; border:1px solid #e2e8f0; border-radius:16px; background:white; }
+.account-details__list a { display:flex; align-items:center; gap:12px; min-height:82px; padding:14px 16px; color:#111; }
+.account-details__list a + a { border-top:1px solid #e2e8f0; }
+.account-details__list a > span { display:grid; min-width:0; gap:5px; }
+.account-details__list small { color:#667085; font-size:14px; line-height:1.3; font-weight:600; }
+.account-details__list strong { font-size:17px; line-height:1.4; font-weight:800; overflow-wrap:anywhere; }
+.account-details__list a > svg:last-child { flex:none; width:18px; height:18px; margin-left:auto; color:#475467; }
+.account-details__key { flex:none; width:22px; height:22px; color:#111; }
+.account-details__hint { margin:16px 0 0; color:#667085; font-size:13px; line-height:1.5; }
+.account-details fieldset { display:grid; gap:18px; min-width:0; margin:0; padding:0; border:0; }
+.account-details__field { display:grid; gap:8px; color:#344054; font-size:14px; line-height:1.4; font-weight:700; }
+.account-details__field input { display:block; width:100%; min-width:0; height:48px; margin:0; padding:0 14px; border:1px solid #e2e8f0; border-radius:14px; color:#111; background:white; font:inherit; font-size:16px; font-weight:500; caret-color:#5b3fff; }
+.account-details__password { position:relative; }
+.account-details__password input { padding-right:48px; }
+.account-details__password button { position:absolute; top:2px; right:2px; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:12px; background:transparent; color:#667085; }
+.account-details__password svg { width:18px; height:18px; }
+.account-details .profile-signin-button { display:block; width:100%; min-height:48px; border-radius:14px; font-size:16px; }
+.account-details .profile-signin-button:disabled { background:#eeeaff; color:#70649b; cursor:default; }
+.account-details--edit .account-details__hint { margin:0; }
+.account-details :is(input,button,a):focus-visible { outline:2px solid #5b3fff; outline-offset:3px; }
+.account-details fieldset:disabled { opacity:.65; }
+.account-details__error,.account-details__success { margin:0; font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
+.account-details__error { color:#b42318; }
+.account-details__success { color:#087a43; margin-top:14px; }
+@media (hover:hover) { .account-details__list a:hover { background:#f8fafc; } }

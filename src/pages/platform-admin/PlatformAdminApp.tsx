@@ -1,3 +1,4 @@
+import { PlatformBusinessMapPage } from '../../features/platform-admin-map/PlatformBusinessMapPage';
 import { useBackAction, useCanGoBack, useExactBack, useHistoryViewState, useEntrySnapshotState, useNavigationPrincipal, useViewNavigate } from '../../shared/ExactBackNavigation';
 import { PageBackButton } from '../../shared/PageBackButton';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -158,6 +159,7 @@ type PlatformRoute =
   | 'partner-applications'
   | 'activations'
   | 'client-signups'
+  | 'map-businesses'
   | 'settlements'
   | 'roads'
   | 'drivers'
@@ -202,6 +204,7 @@ const navItems: Array<{ route: PlatformRoute; label: string; detail: string; Ico
   { route: 'activations', label: 'Договоры и активации', detail: 'Подключение ресторанов', Icon: FileKey2 },
   { route: 'client-signups', label: 'Пользователи', detail: 'Клиенты приложения', Icon: UserRound },
   { route: 'analytics', label: 'Статистика', detail: 'Аудитория и заказы', Icon: BarChart3 },
+  { route: 'map-businesses', label: 'Заведения на карте', detail: 'Точки и логотипы', Icon: MapPin },
   { route: 'settlements', label: 'География', detail: 'Сёла и заявки', Icon: MapPin },
   { route: 'roads', label: 'Асфальт', detail: 'Хорошие дороги', Icon: Route },
   { route: 'drivers', label: 'Водители', detail: 'Доступы и статусы', Icon: Truck },
@@ -225,6 +228,7 @@ const statusLabels: Record<PlatformClient['status'], string> = {
 };
 
 const businessTypeLabels: Record<string, string> = {
+  grocery: 'Продуктовый магазин',
   restaurant: 'Ресторан',
   coffee_shop: 'Кофейня',
   confectionery: 'Кондитерская',
@@ -269,6 +273,7 @@ const readPlatformRoute = (path: string): PlatformRoute => {
   if (path.includes('/admin/catalogs')) return 'catalogs';
   if (path.includes('/admin/client-signups')) return 'client-signups';
   if (path.includes('/admin/analytics')) return 'analytics';
+  if (path.includes('/admin/map-businesses')) return 'map-businesses';
   if (path.includes('/admin/settlements')) return 'settlements';
   if (path.includes('/admin/roads')) return 'roads';
   if (path.includes('/admin/drivers')) return 'drivers';
@@ -1124,6 +1129,7 @@ function CreateClientForm({
                 <option value="restaurant">🍽 Ресторан</option>
                 <option value="coffee_shop">☕ Кофейня</option>
                 <option value="confectionery">🍰 Кондитерская</option>
+                <option value="grocery">🛒 Продуктовый магазин</option>
               </select>
               <em>Тип можно изменить позже без потери меню, заказов и статистики.</em>
               {errors.businessType && <small>{errors.businessType.message}</small>}
@@ -1321,6 +1327,7 @@ function EditClientForm({
                 <option value="restaurant">🍽 Ресторан</option>
                 <option value="coffee_shop">☕ Кофейня</option>
                 <option value="confectionery">🍰 Кондитерская</option>
+                <option value="grocery">🛒 Продуктовый магазин</option>
               </select>
               <em>Тексты интерфейса обновятся автоматически, данные сохранятся.</em>
             </label>
@@ -3360,6 +3367,7 @@ function PlatformAdminContent() {
     if (route === 'analytics') {
       return <PlatformAnalyticsPage />;
     }
+    if (route === 'map-businesses') return <PlatformBusinessMapPage />;
     if (route === 'settlements') {
       return <PlatformGeographyPage />;
     }

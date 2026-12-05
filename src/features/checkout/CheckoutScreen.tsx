@@ -1,3 +1,8 @@
+import { resolveDeliveryPoint } from '../../shared/resolveDeliveryPoint';
+import { getBusinessTerms } from '../../shared/businessTerminology';
+import { useOrderIntake } from '../../shared/api/useOrderIntake';
+import { useDeliveryHousePoint } from '../client-platform/useDeliveryHousePoint';
+import { DeliveryAddressInput, readCatalogDeliveryAddress } from '../client-platform/DeliveryAddressInput';
 import { PlaceInput } from '../../shared/PlaceInput';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -124,6 +129,7 @@ export function CheckoutScreen({
     mode,
     cabinId,
     deliveryCity,
+    catalogDeliveryAddressKey,
     deliverySettlement,
     deliveryAddress,
     deliveryLat,
@@ -133,6 +139,9 @@ export function CheckoutScreen({
     clientPhone,
     setOrder
   } = useOrderStore();
+  const intake = useOrderIntake(catalogSlug);
+  const savedCatalogFilters = useClientPlatformStore((state) => state.catalogFilters);
+  const pickedDelivery = useMemo(() => readCatalogDeliveryAddress(savedCatalogFilters), [savedCatalogFilters]);
   const selectedClientCityId = useClientPlatformStore((state) => state.selectedCityId);
   const saveClientProfile = useClientPlatformStore((state) => state.saveProfile);
   const addClientAddress = useClientPlatformStore((state) => state.addAddress);
@@ -197,14 +206,20 @@ export function CheckoutScreen({
       )
     );
   }, [deliverySettings.service_settlements, globalDeliverySettlements]);
-  const effectiveDeliveryCity = selectedClientPlace || deliveryCity || configuredCity;
+  const effectiveDeliveryCity = deliveryCity || selectedClientPlace || configuredCity;
   const selectedCabin = activeCabins.find((cabin) => cabin.id === cabinId);
+  const [liveFix,setLiveFix] = useState<DeliveryCoordinates|null>(null);
+  const [addressHint,setAddressHint] = useState('');
   const [isLocating, setIsLocating] = useState(false);
   const [locationProgress, setLocationProgress] = useState<number | null>(null);
   const [locationProgressAccuracyM, setLocationProgressAccuracyM] = useState<number | null>(null);
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
   const [geoError, setGeoError] = useState('');
+  const { locateHouse, cancelPointLookup, pointMessage, mapGuide } = useDeliveryHousePoint();
   const [isDeliveryMapOpen, setIsDeliveryMapOpen] = useState(false);
+  useEffect(() => {
+    if (mode === 'delivery' && mapGuide) setIsDeliveryMapOpen(true);
+  }, [mapGuide, mode]);
   const [usesCustomSettlement, setUsesCustomSettlement] = useState(false);
   const [customSettlement, setCustomSettlement] = useState('');
   const [deliveryValidationErrors, setDeliveryValidationErrors] = useState<string[]>([]);
@@ -292,6 +307,16 @@ export function CheckoutScreen({
     locationSessionRef.current = { watchId: null, timeoutId: null };
   }, []);
 
+  const fillPointAddress = useCallback(async (lat:number,lng:number,initial:string) => {
+    try {
+      const result=await resolveDeliveryPoint({lat,lng});
+      const current=useOrderStore.getState();
+      if(current?.deliveryLat!==lat || current.deliveryLng!==lng || current.deliveryAddress!==initial)return;
+      setAddressHint(result.hasHouse ? '' : 'Карта не указала номер дома. Допишите его в поле адреса.');
+      const patch={deliverySettlement:result.settlement,deliveryAddress:result.address || result.settlement};
+      setOrder(patch);
+    } catch { /* The selected coordinates remain usable without an address match. */ }
+  }, [setOrder]);
   const applyDeliveryCoordinates = useCallback(
     (coordinates: DeliveryCoordinates) => {
       const { lat, lng, accuracyM } = normalizeDeliveryCoordinates(coordinates);
@@ -301,6 +326,7 @@ export function CheckoutScreen({
         deliveryAccuracyM: accuracyM,
         deliveryAddress: deliveryAddress || `${lat}, ${lng}`
       });
+      void fillPointAddress(lat,lng,deliveryAddress || `${lat}, ${lng}`);
 
       if (accuracyM > DELIVERY_TARGET_ACCURACY_M) {
         setGeoError(getDeliveryLowAccuracyMessage(accuracyM));
@@ -311,6 +337,9 @@ export function CheckoutScreen({
 
   const applyManualDeliveryPoint = useCallback(
     ({ lat, lng }: { lat: number; lng: number }) => {
+      cancelPointLookup();
+      clearLocationSession();
+      setIsLocating(false);
       const nextLat = Number(lat.toFixed(7));
       const nextLng = Number(lng.toFixed(7));
       setGeoError('');
@@ -322,8 +351,9 @@ export function CheckoutScreen({
         deliveryAccuracyM: null,
         deliveryAddress: deliveryAddress || `${nextLat}, ${nextLng}`
       });
+      void fillPointAddress(nextLat,nextLng,deliveryAddress || `${nextLat}, ${nextLng}`);
     },
-    [deliveryAddress, setOrder]
+    [cancelPointLookup, clearLocationSession, deliveryAddress, setOrder]
   );
 
   const applySearchedDeliveryPlace = useCallback(
@@ -342,6 +372,7 @@ export function CheckoutScreen({
   );
 
   const locateDeliveryAddress = () => {
+    cancelPointLookup();
     if (!navigator.geolocation) {
       setLocationProgress(null);
       setLocationProgressAccuracyM(null);
@@ -350,6 +381,8 @@ export function CheckoutScreen({
     }
 
     clearLocationSession();
+    setLiveFix(null);
+    setAddressHint('');
     setIsLocating(true);
     setLocationProgress(0);
     setLocationProgressAccuracyM(null);
@@ -378,6 +411,7 @@ export function CheckoutScreen({
 
     const handlePosition = (position: GeolocationPosition) => {
       bestCoordinates = chooseMoreAccuratePosition(bestCoordinates, position.coords);
+      setLiveFix(bestCoordinates);
       setLocationProgress(getDeliveryLocationProgress(bestCoordinates.accuracy));
       setLocationProgressAccuracyM(Math.max(0, Math.round(bestCoordinates.accuracy)));
 
@@ -455,15 +489,33 @@ export function CheckoutScreen({
   }, [catalogSlug, clientName, clientPhone, deliveryAddress, deliveryCity, deliverySettlement, setOrder]);
 
   useEffect(() => {
-    if (selectedClientPlace || !configuredCity || deliveryCity === configuredCity) return;
+    if (pickedDelivery || selectedClientPlace || !configuredCity || deliveryCity === configuredCity) return;
     setOrder({ deliveryCity: configuredCity });
-  }, [configuredCity, deliveryCity, selectedClientPlace, setOrder]);
+  }, [configuredCity, deliveryCity, pickedDelivery, selectedClientPlace, setOrder]);
 
   useEffect(() => {
-    if (mode !== 'delivery' || !selectedClientPlace || selectedClientPlaceRef.current === selectedClientPlace) return;
+    if (mode !== 'delivery') return;
+    if (pickedDelivery && pickedDelivery.key !== catalogDeliveryAddressKey) {
+      selectedClientPlaceRef.current = selectedClientPlace;
+      setUsesCustomSettlement(false);
+      setCustomSettlement('');
+      setOrder({
+        catalogDeliveryAddressKey: pickedDelivery.key,
+        deliveryCity: pickedDelivery.settlement,
+        deliverySettlement: pickedDelivery.settlement,
+        deliveryAddress: pickedDelivery.address,
+        deliveryLat: pickedDelivery.point?.lat ?? null,
+        deliveryLng: pickedDelivery.point?.lng ?? null,
+        deliveryAccuracyM: null
+      });
+      if (!pickedDelivery.point) void locateHouse(pickedDelivery.settlement, pickedDelivery.address, ({ lat, lng }) =>
+        setOrder({ deliveryLat: lat, deliveryLng: lng, deliveryAccuracyM: null }));
+      return;
+    }
+    if (!selectedClientPlace || selectedClientPlaceRef.current === selectedClientPlace || pickedDelivery) return;
     selectedClientPlaceRef.current = selectedClientPlace;
     setOrder({ deliveryCity: selectedClientPlace, deliverySettlement: selectedClientPlace });
-  }, [mode, selectedClientPlace, setOrder]);
+  }, [mode, selectedClientPlace, pickedDelivery, catalogDeliveryAddressKey, locateHouse, setOrder]);
 
   useEffect(() => {
     if (!deliverySettlement || settlementOptions.includes(deliverySettlement)) return;
@@ -494,7 +546,7 @@ export function CheckoutScreen({
       : 'Самовывоз';
   const orderLines = buildWhatsappOrderText({
     businessName: restaurant.name,
-    businessLabel: restaurant.business_type === 'confectionery' ? 'Кондитерская' : restaurant.business_type === 'coffee_shop' ? 'Кофейня' : 'Ресторан',
+    businessLabel: getBusinessTerms(restaurant.business_type).place,
     items,
     fulfillmentLabel,
     customerName: clientName,
@@ -750,6 +802,7 @@ export function CheckoutScreen({
           {deliveryAccuracyM && deliveryAccuracyM > 100 && (
             <p className="checkout-location-warning">Точность слабая. Проверьте адрес перед отправкой заказа.</p>
           )}
+          {pointMessage && <p role="status">{pointMessage}</p>}
           {geoError && <p className="checkout-location-warning">{geoError}</p>}
           {deliveryValidationErrors.length > 0 && (
             <div className="checkout-validation-errors" role="alert">
@@ -766,6 +819,7 @@ export function CheckoutScreen({
                 value={usesCustomSettlement ? customSettlement : deliverySettlement}
                 places={settlementOptions}
                 onValueChange={(value) => {
+                  cancelPointLookup();
                   const known = settlementOptions.some((place) => normalizeSettlementName(place) === normalizeSettlementName(value));
                   setUsesCustomSettlement(!known);
                   setCustomSettlement(known ? '' : value);
@@ -776,19 +830,37 @@ export function CheckoutScreen({
                 required
               />
             </label>
-            <label className="checkout-field checkout-field--wide">
+            <div className="checkout-field checkout-field--wide">
               <span>Адрес</span>
-              <textarea
+              {addressHint && <small role="status">{addressHint}</small>}
+              <DeliveryAddressInput
                 value={deliveryAddress}
-                onChange={(event) => {
+                settlement={effectiveDeliverySettlement || effectiveDeliveryCity}
+                onChange={address => {
+                  setAddressHint('');
+                  cancelPointLookup();
                   setDeliveryValidationErrors([]);
-                  setOrder({ deliveryAddress: event.target.value });
+                  setOrder({ deliveryAddress: address });
                 }}
-                rows={3}
-                placeholder="Улица, дом, ориентир"
-                required
+                onPick={result => {
+                  clearLocationSession();
+                  setIsLocating(false);
+                  const known = settlementOptions.some(place => normalizeSettlementName(place) === normalizeSettlementName(result.settlement));
+                  setUsesCustomSettlement(!known);
+                  setCustomSettlement(known ? '' : result.settlement);
+                  setDeliveryValidationErrors([]);
+                  setOrder({
+                    deliveryCity: result.settlement,
+                    deliverySettlement: result.settlement,
+                    deliveryAddress: result.detail,
+                    ...(result.detail !== deliveryAddress || result.settlement !== effectiveDeliverySettlement
+                      ? { deliveryLat: null, deliveryLng: null, deliveryAccuracyM: null } : {})
+                  });
+                  void locateHouse(result.settlement, result.detail, ({ lat, lng }) =>
+                    setOrder({ deliveryLat: lat, deliveryLng: lng, deliveryAccuracyM: null }));
+                }}
               />
-            </label>
+            </div>
           </div>
           {isDeliveryMapOpen && (
             <div className="modal-backdrop delivery-map-backdrop">
@@ -803,9 +875,12 @@ export function CheckoutScreen({
                 </button>
                 <h2>Точка доставки</h2>
                 <DeliveryMapPicker
-                  lat={selectedDeliveryLat}
-                  lng={selectedDeliveryLng}
-                  accuracyM={deliveryAccuracyM}
+                  lat={(isLocating ? liveFix?.latitude : null) ?? deliveryLat ?? mapGuide?.center?.lat ?? selectedDeliveryLat}
+                  lng={(isLocating ? liveFix?.longitude : null) ?? deliveryLng ?? mapGuide?.center?.lng ?? selectedDeliveryLng}
+                  initialZoom={mapGuide?.zoom}
+                  needsPoint={!(isLocating && liveFix) && Boolean(mapGuide) && deliveryLat === null}
+                  guideLabel={mapGuide?.label}
+                  accuracyM={isLocating ? liveFix?.accuracy ?? null : deliveryAccuracyM}
                   isLocating={isLocating}
                   error={geoError}
                   onLocate={locateDeliveryAddress}
@@ -967,7 +1042,8 @@ export function CheckoutScreen({
       )}
 
       <section className="checkout-submit-card">
-        {usesBankTransfer && (
+        {intake.notice && <p role="status">{intake.notice}</p>}
+        {intake.accepting && usesBankTransfer && (
           <section className="checkout-payment-card">
             <h3><CreditCard /> Оплата переводом</h3>
             <strong>{formatPrice(total)}</strong>
@@ -997,7 +1073,7 @@ export function CheckoutScreen({
               : 'primary-wide checkout-summary__action is-disabled'
           }
           type="button"
-          disabled={isSubmittingOrder || !isCheckoutContactValid || !isCheckoutAccountValid || !hasRequiredOrderConsent}
+          disabled={!intake.accepting || isSubmittingOrder || !isCheckoutContactValid || !isCheckoutAccountValid || !hasRequiredOrderConsent}
           onClick={async () => {
             if (submitLockRef.current) {
               toast.info('Заказ уже отправляется. Подождите несколько секунд.');

@@ -48,83 +48,26 @@
   flex: none;
 }
 
-.partner-inbox__list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: 12px;
-}
-
-.partner-inbox__card {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid #e2e5ec;
-  border-radius: 14px;
-  background: #fff;
-  overflow-wrap: anywhere;
-}
-
-.partner-inbox__card > header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 6px 12px;
-}
-
-.partner-inbox__card h2 {
-  margin: 0 0 4px;
-  font-size: 18px;
-  line-height: 1.3;
-}
-
-.partner-inbox__card span,
-.partner-inbox__card dt,
-.partner-inbox__card small {
-  color: #596273;
-  font-size: 13px;
-}
-
-.partner-inbox__card dl {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-}
-
-.partner-inbox__card dl > div {
-  display: grid;
-  grid-template-columns: 66px minmax(0, 1fr);
-  gap: 8px;
-}
-
-.partner-inbox__card dd {
-  margin: 0;
-}
-
-.partner-inbox__status {
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: #f0edff;
-  color: #4830bb;
-  font-size: 12px;
-}
-
-.partner-inbox__card > :is(button, a) {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid #ddd8fa;
-  border-radius: 10px;
-  background: #f6f4ff;
-  color: #4830bb;
-  font: inherit;
-  font-weight: 650;
-  text-align: left;
-  text-decoration: none;
-}
+.partner-inbox { min-width: 0; }
+.partner-inbox__list { overflow: auto; max-width: 100%; max-height: 70vh; border: 1px solid #dce1e9; border-radius: 8px; background: #fff; }
+.partner-inbox__table { width: 100%; min-width: 1460px; border-collapse: separate; border-spacing: 0; font-size: 13px; line-height: 1.45; text-align: left; }
+.partner-inbox__table th, .partner-inbox__table td { padding: 12px 14px; vertical-align: top; border-right: 1px solid #e4e8ee; border-bottom: 1px solid #e4e8ee; }
+.partner-inbox__table thead th { position: sticky; top: 0; z-index: 2; background: #edf1f7; color: #48556b; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.partner-inbox__table tbody th { position: sticky; left: 0; z-index: 1; min-width: 210px; max-width: 260px; background: #fff; font-weight: 600; }
+.partner-inbox__table tbody tr:nth-child(even) { background: #f8fafd; }
+.partner-inbox__table tbody tr:nth-child(even) th { background: #f8fafd; }
+.partner-inbox__table tbody tr:hover, .partner-inbox__table tbody tr:hover th { background: #f0f4fc; }
+.partner-inbox__table td { min-width: 110px; max-width: 250px; overflow-wrap: anywhere; }
+.partner-inbox__table small { display: block; margin-top: 4px; color: #657187; font-size: 12px; font-weight: 400; }
+.partner-inbox__phone { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.partner-inbox__status { display: inline-block; padding: 3px 7px; border-radius: 5px; background: #f0edff; color: #4830bb; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.partner-inbox__actions { min-width: 240px !important; }
+.partner-inbox__actions > div { display: grid; gap: 6px; }
+.partner-inbox__actions :is(button,a) { display: inline-flex; align-items: center; min-height: 36px; padding: 7px 10px; border: 1px solid #d5dce8; border-radius: 6px; background: #fff; color: #344562; font: inherit; font-size: 12px; text-align: left; text-decoration: none; cursor: pointer; }
+.partner-inbox__actions button:hover { background: #eaf0fa; }
+.partner-inbox__actions button:disabled { opacity: .5; cursor: wait; }
+.partner-inbox__actions p { margin: 4px 0; }
+.partner-inbox__list:focus-visible, .partner-inbox__actions :is(button,a):focus-visible { outline: 2px solid #6554cf; outline-offset: 2px; }
 
 .client-onboarding-note,
 .client-form-submit-error {
@@ -369,3 +312,29 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Compact sheet: fixed row height, full values live in the applicant profile. */
+.partner-inbox__table { table-layout: fixed; min-width: 1180px; }
+.partner-inbox__table th, .partner-inbox__table td { height: 48px; padding: 9px 12px; box-sizing: border-box; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.partner-inbox__table th:first-child { width: 230px; }
+.partner-inbox__table th:nth-child(2) { width: 95px; }
+.partner-inbox__table th:nth-child(3) { width: 100px; }
+.partner-inbox__table th:nth-child(4) { width: 160px; }
+.partner-inbox__table th:nth-child(5) { width: 210px; }
+.partner-inbox__table th:nth-child(6) { width: 155px; }
+.partner-inbox__table th:nth-child(n+7) { width: 130px; }
+.partner-inbox__table tbody tr { cursor: pointer; }
+.partner-inbox__open { display: block; width: 100%; padding: 0; border: 0; background: transparent; font: inherit; font-weight: 600; color: inherit; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.partner-inbox__open:focus-visible { outline: 2px solid #6554cf; outline-offset: 2px; }
+.partner-profile { position: fixed; inset: 0 0 0 auto; width: min(560px, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; padding: 24px; box-sizing: border-box; border: 0; border-left: 1px solid #dce1e9; background: #fff; color: #172033; overflow-y: auto; }
+.partner-profile::backdrop { background: rgb(16 25 42 / 35%); }
+.partner-profile > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.partner-profile > header button { border: 1px solid #d5dce8; border-radius: 6px; padding: 9px 12px; background: #f6f8fb; color: #344562; font: inherit; cursor: pointer; }
+.partner-profile h2 { margin: 28px 0 8px; font-size: 24px; overflow-wrap: anywhere; }
+.partner-profile > p { color: #657187; font-size: 13px; }
+.partner-profile dl { margin: 24px 0; }
+.partner-profile dl > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding: 13px 0; border-bottom: 1px solid #e4e8ee; font-size: 14px; }
+.partner-profile dt { color: #657187; }
+.partner-profile dd { margin: 0; overflow-wrap: anywhere; }
+.partner-profile .partner-inbox__actions { display: grid; gap: 8px; }
+@media (max-width: 480px) { .partner-profile { padding: 18px; } .partner-profile dl > div { grid-template-columns: 85px minmax(0, 1fr); gap: 10px; } }

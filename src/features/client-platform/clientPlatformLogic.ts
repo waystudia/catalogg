@@ -1,3 +1,4 @@
+import { getBusinessTerms, type BusinessType } from '../../shared/businessTerminology';
 import type {
   ClientCartLine,
   ClientCartSummary,
@@ -269,12 +270,13 @@ export const calculateCartSummary = (
 
 export const getDeliveryProviderLabel = (
   deliveryProvider: ClientDeliveryProvider,
-  orderType: ClientOrderType = 'delivery'
+  orderType: ClientOrderType = 'delivery',
+  businessType?: BusinessType
 ) => {
   if (orderType === 'dine_in' || deliveryProvider === 'dine_in') return 'Заказ в зале';
   if (orderType === 'pickup' || deliveryProvider === 'pickup') return 'Самовывоз';
   if (deliveryProvider === 'platform') return 'Доставляет водитель платформы';
-  return 'Доставляет ресторан';
+  return `Доставляет ${getBusinessTerms(businessType).placeLower}`;
 };
 
 const resolveOrderStatus = (

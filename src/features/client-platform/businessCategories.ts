@@ -41,19 +41,19 @@ const BUSINESS_CATEGORY_SEEDS = [
     id: 'business-category-grocery',
     slug: 'grocery',
     name: 'Продукты',
-    description: 'Свежие продукты и магазины',
+    description: 'Свежие продукты',
     icon: 'basket',
     imageUrl: '/assets/mangal-demo/products/grilled-vegetables.webp',
     accentColor: '#20b65d',
     sortOrder: 20,
     isActive: true,
-    businessTypes: []
+    businessTypes: ['grocery']
   },
   {
     id: 'business-category-confectionery',
     slug: 'confectionery',
     name: 'Кондитерские',
-    description: 'Торты, десерты и выпечка',
+    description: 'Торты и десерты',
     icon: 'cake',
     imageUrl: '/assets/templates/confectionery/hero.webp',
     accentColor: '#eb3d89',
@@ -65,7 +65,7 @@ const BUSINESS_CATEGORY_SEEDS = [
     id: 'business-category-flowers',
     slug: 'flowers',
     name: 'Цветы',
-    description: 'Букеты и композиции на любой повод',
+    description: 'Букеты и композиции',
     icon: 'flower',
     imageUrl: '/assets/templates/confectionery/products/strawberry-chocolate-6.webp',
     accentColor: '#ef3f83',
@@ -77,7 +77,7 @@ const BUSINESS_CATEGORY_SEEDS = [
     id: 'business-category-household',
     slug: 'household',
     name: 'Для дома',
-    description: 'Товары для уюта и чистоты',
+    description: 'Уют и чистота',
     icon: 'home',
     imageUrl: '/assets/template-coffee-shop/hero.webp',
     accentColor: '#3977ee',
@@ -89,7 +89,7 @@ const BUSINESS_CATEGORY_SEEDS = [
     id: 'business-category-pharmacy',
     slug: 'pharmacy',
     name: 'Аптеки',
-    description: 'Лекарства и товары для здоровья',
+    description: 'Всё для здоровья',
     icon: 'pharmacy',
     imageUrl: '/assets/mangal-demo/products/still-water.webp',
     accentColor: '#1db878',
@@ -113,7 +113,7 @@ const BUSINESS_CATEGORY_SEEDS = [
     id: 'business-category-gifts',
     slug: 'gifts',
     name: 'Подарки',
-    description: 'Сувениры и подарки на любой случай',
+    description: 'Сувениры и подарки',
     icon: 'gift',
     imageUrl: '/assets/templates/confectionery/products/gift-set-for-her.webp',
     accentColor: '#8a5cea',
@@ -154,12 +154,11 @@ const matchesDiscoveryFilters = (
   const businessCategory = getBusinessCategoryForType(businessType);
   const normalizedQuery = normalizeText(filters.query ?? '');
   const hasMenuCategory = Boolean(filters.categorySlug && filters.categorySlug !== 'all');
-  const hasBusinessType = Boolean(filters.businessTypes?.length);
   const hasDelivery = restaurant.orderTypes.includes('delivery') &&
     restaurant.deliveryProvider !== 'pickup' && restaurant.deliveryProvider !== 'dine_in';
 
   if (hasMenuCategory && !restaurant.categorySlugs.includes(filters.categorySlug ?? '')) return false;
-  if (hasBusinessType && !filters.businessTypes?.includes(businessType)) return false;
+  if (filters.businessTypes && !filters.businessTypes.includes(businessType)) return false;
   if (filters.deliveryOnly && !hasDelivery) return false;
   if (filters.freeDeliveryOnly && (!hasDelivery || restaurant.freeDeliveryFrom <= 0)) return false;
   if (!normalizedQuery) return true;

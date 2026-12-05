@@ -55,6 +55,7 @@ export type RestaurantOrderItem = {
 
 export type RestaurantOrder = {
   id: string;
+  isTestOrder?: boolean;
   orderNumber: string;
   catalogId: string;
   clientName: string;
@@ -205,6 +206,7 @@ const defaultDeliverySettings: RestaurantDeliverySettings = {
 
 type OrderRow = {
   id: string;
+  is_test_order: boolean;
   catalog_id: string;
   customer_name: string;
   customer_phone: string;
@@ -380,6 +382,7 @@ const demoOrders: RestaurantOrder[] = [
 
 const orderSelect = `
   id,
+  is_test_order,
   catalog_id,
   customer_name,
   customer_phone,
@@ -455,6 +458,7 @@ const mapOrder = (row: OrderRow, restaurantNameOrSlug = ''): RestaurantOrder => 
   return {
     id: row.id,
     orderNumber: formatPublicOrderNumber(row.id, restaurantNameOrSlug),
+    isTestOrder: row.is_test_order === true,
     catalogId: row.catalog_id,
     clientName: row.customer_name,
     clientPhone: row.customer_phone,

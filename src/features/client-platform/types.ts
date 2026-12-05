@@ -102,6 +102,7 @@ export type ClientDish = {
   categorySlug: string;
   name: string;
   description: string;
+  oldPrice?: number;
   price: number;
   imageUrl: string;
   tags: string[];
@@ -121,6 +122,7 @@ export type MarketplaceItem = {
   title: string;
   subtitle: string;
   imageUrl: string;
+  oldPrice?: number;
   price: number;
   rating: number;
   estimatedTime: string;
@@ -175,8 +177,9 @@ export type ClientCheckoutDraft = {
   addressId: string;
   deliverySettlement: string;
   deliveryAddress: string;
-  deliveryLat: number;
-  deliveryLng: number;
+  catalogDeliveryAddressKey?: string;
+  deliveryLat: number | null;
+  deliveryLng: number | null;
   deliveryAccuracyM: number | null;
   deliveryEntrance: string;
   deliveryFloor: string;

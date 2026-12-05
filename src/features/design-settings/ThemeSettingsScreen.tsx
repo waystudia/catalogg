@@ -2,7 +2,8 @@ import { CloudUpload } from 'lucide-react';
 import type { ThemeSettings } from '../../entities/models';
 import { imageFileToDataUrl } from '../../shared/images';
 import { BackgroundSetting, ColorSetting } from './ThemeControls';
-import { darkThemePreset, lightThemePreset } from './themePresets';
+import { catalogPalettes } from './themePresets';
+import './theme-palettes.css';
 import { readableTextFor } from './themeUtils';
 
 export function ThemeSettingsScreen({ theme, onChange }: { theme: ThemeSettings; onChange: (patch: Partial<ThemeSettings>) => void }) {
@@ -22,36 +23,53 @@ export function ThemeSettingsScreen({ theme, onChange }: { theme: ThemeSettings;
   return (
     <main className="settings-screen">
       <section className="settings-form-card">
-        <h2>Тема</h2>
-        <div className="choice-grid">
-          <button className={theme.background_color === lightThemePreset.background_color ? 'choice-card is-active' : 'choice-card'} type="button" onClick={() => onChange(lightThemePreset)}>Светлая</button>
-          <button className={theme.background_color !== lightThemePreset.background_color ? 'choice-card is-active' : 'choice-card'} type="button" onClick={() => onChange(darkThemePreset)}>Тёмная</button>
+        <h2>Палитры</h2>
+        <div className="theme-palettes">
+          {catalogPalettes.map(({ name, patch, swatches }) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={Object.entries(patch).every(([key, value]) => theme[key as keyof ThemeSettings] === value)}
+              onClick={() => onChange(patch)}
+            >
+              <span className="theme-palettes__swatches" aria-hidden="true">
+                {swatches.map(color => <i key={color} style={{ backgroundColor: color }} />)}
+              </span>
+              {name}
+            </button>
+          ))}
         </div>
-        <label className="media-upload media-upload--cover">
-          <input type="file" accept="image/*" onChange={(event) => void updateBackgroundImage(event.target.files?.[0])} />
-          {theme.background_image_url ? <img src={theme.background_image_url} alt="" /> : <CloudUpload />}
-          <span><strong>Фоновое изображение</strong><small>Выбрать из медиатеки</small></span>
-        </label>
-        {theme.background_image_url && <button className="ghost-wide" type="button" onClick={() => onChange({ background_image_url: '', background_type: 'color' })}>Убрать фоновое изображение</button>}
-        <BackgroundSetting theme={theme} palette={backgroundColors} onChange={onChange} />
-        <ColorSetting label="Основной цвет" value={theme.accent_color} palette={primaryColors} onChange={(color) => onChange({ accent_color: color })} />
-        <ColorSetting label="Цвет акцента" value={theme.accent_secondary} palette={accentColors} onChange={(color) => onChange({ accent_secondary: color })} />
-        <ColorSetting label="Цвет карточек" value={theme.card_color} palette={cardColors} onChange={(color) => onChange({ card_color: color })} />
-        <ColorSetting label="Цвет текста" value={theme.text_primary} palette={textColors} onChange={(color) => onChange({ text_primary: color })} />
-        <ColorSetting label="Вторичный текст" value={theme.text_secondary} palette={mutedColors} onChange={(color) => onChange({ text_secondary: color })} />
-        <ColorSetting label="Карточки блюд" value={theme.product_card_color ?? theme.card_color} palette={cardColors} onChange={(color) => onChange({ product_card_color: color, product_card_text_color: readableTextFor(color) })} />
-        <ColorSetting label="Текст карточек блюд" value={theme.product_card_text_color ?? theme.text_primary} palette={textColors} onChange={(color) => onChange({ product_card_text_color: color })} />
-        <ColorSetting label="Карточки настроек" value={theme.settings_card_color ?? theme.card_color} palette={cardColors} onChange={(color) => onChange({ settings_card_color: color, settings_card_text_color: readableTextFor(color) })} />
-        <ColorSetting label="Текст карточек настроек" value={theme.settings_card_text_color ?? theme.text_primary} palette={textColors} onChange={(color) => onChange({ settings_card_text_color: color })} />
-        <ColorSetting label="Панель корзины" value={theme.cart_panel_color ?? '#111111'} palette={cardColors} onChange={(color) => onChange({ cart_panel_color: color, cart_panel_text_color: readableTextFor(color) })} />
-        <ColorSetting label="Текст панели корзины" value={theme.cart_panel_text_color ?? theme.text_primary} palette={textColors} onChange={(color) => onChange({ cart_panel_text_color: color })} />
-        <ColorSetting label="Названия категорий" value={theme.category_title_color ?? theme.text_primary} palette={titleColors} onChange={(color) => onChange({ category_title_color: color })} />
-        <label className="range-field">
-          <span>Скругление <b>{theme.card_radius}px</b></span>
-          <input type="range" min="0" max="24" value={Math.min(theme.card_radius, 24)} onChange={(event) => onChange({ card_radius: Number(event.target.value), button_radius: Math.max(8, Number(event.target.value) - 2) })} />
-        </label>
-        <button className="primary-wide" type="button">Сохранить изменения</button>
       </section>
+      <details className="theme-customize">
+        <summary>Ручная настройка</summary>
+        <div className="settings-form-card">
+          <label className="media-upload media-upload--cover">
+            <input type="file" accept="image/*" onChange={(event) => void updateBackgroundImage(event.target.files?.[0])} />
+            {theme.background_image_url ? <img src={theme.background_image_url} alt="" /> : <CloudUpload />}
+            <span><strong>Фоновое изображение</strong><small>Выбрать из медиатеки</small></span>
+          </label>
+          {theme.background_image_url && <button className="ghost-wide" type="button" onClick={() => onChange({ background_image_url: '', background_type: 'color' })}>Убрать фоновое изображение</button>}
+          <BackgroundSetting theme={theme} palette={backgroundColors} onChange={onChange} />
+          <ColorSetting label="Основной цвет" value={theme.accent_color} palette={primaryColors} onChange={(color) => onChange({ accent_color: color })} />
+          <ColorSetting label="Цвет акцента" value={theme.accent_secondary} palette={accentColors} onChange={(color) => onChange({ accent_secondary: color })} />
+          <ColorSetting label="Цвет карточек" value={theme.card_color} palette={cardColors} onChange={(color) => onChange({ card_color: color })} />
+          <ColorSetting label="Цвет текста" value={theme.text_primary} palette={textColors} onChange={(color) => onChange({ text_primary: color })} />
+          <ColorSetting label="Вторичный текст" value={theme.text_secondary} palette={mutedColors} onChange={(color) => onChange({ text_secondary: color })} />
+          <ColorSetting label="Карточки блюд" value={theme.product_card_color ?? theme.card_color} palette={cardColors} onChange={(color) => onChange({ product_card_color: color, product_card_text_color: readableTextFor(color) })} />
+          <ColorSetting label="Текст карточек блюд" value={theme.product_card_text_color ?? theme.text_primary} palette={textColors} onChange={(color) => onChange({ product_card_text_color: color })} />
+          <ColorSetting label="Карточки настроек" value={theme.settings_card_color ?? theme.card_color} palette={cardColors} onChange={(color) => onChange({ settings_card_color: color, settings_card_text_color: readableTextFor(color) })} />
+          <ColorSetting label="Текст карточек настроек" value={theme.settings_card_text_color ?? theme.text_primary} palette={textColors} onChange={(color) => onChange({ settings_card_text_color: color })} />
+          <ColorSetting label="Панель корзины" value={theme.cart_panel_color ?? '#111111'} palette={cardColors} onChange={(color) => onChange({ cart_panel_color: color, cart_panel_text_color: readableTextFor(color) })} />
+          <ColorSetting label="Текст панели корзины" value={theme.cart_panel_text_color ?? theme.text_primary} palette={textColors} onChange={(color) => onChange({ cart_panel_text_color: color })} />
+          <ColorSetting label="Названия блюд" value={theme.product_title_color ?? theme.text_primary} palette={titleColors} onChange={(color) => onChange({ product_title_color: color })} />
+          <ColorSetting label="Названия категорий" value={theme.category_title_color ?? theme.text_primary} palette={titleColors} onChange={(color) => onChange({ category_title_color: color })} />
+          <label className="range-field">
+            <span>Скругление <b>{theme.card_radius}px</b></span>
+            <input type="range" min="0" max="24" value={Math.min(theme.card_radius, 24)} onChange={(event) => onChange({ card_radius: Number(event.target.value), button_radius: Math.max(8, Number(event.target.value) - 2) })} />
+          </label>
+          <p className="settings-info">Изменения темы сохраняются автоматически.</p>
+        </div>
+      </details>
     </main>
   );
 }

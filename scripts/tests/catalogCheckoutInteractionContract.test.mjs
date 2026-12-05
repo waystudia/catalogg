@@ -145,7 +145,7 @@ test('order submission requires contacts and consents only for a new client sess
   );
   assert.match(
     checkoutSource,
-    /disabled=\{isSubmittingOrder \|\| !isCheckoutContactValid \|\| !isCheckoutAccountValid \|\| !hasRequiredOrderConsent\}/
+    /disabled=\{!intake\.accepting \|\| isSubmittingOrder \|\| !isCheckoutContactValid \|\| !isCheckoutAccountValid \|\| !hasRequiredOrderConsent\}/
   );
   assert.match(checkoutSource, /if \(!validateCheckoutContact\(\)\) return/);
   assert.match(checkoutSource, /const hasRequiredOrderConsent = !showCheckoutConsent \|\| \(acceptedOrderData && acceptedOrderTransfer\)/);

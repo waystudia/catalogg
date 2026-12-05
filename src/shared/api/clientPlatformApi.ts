@@ -71,6 +71,7 @@ type CategoryRow = {
 };
 
 type ProductRow = {
+  old_price?: number | null;
   id: string;
   catalog_id: string;
   category_id: string | null;
@@ -794,7 +795,7 @@ export async function getClientPlatformSnapshot(): Promise<ClientPlatformSnapsho
         .order('sort_order'),
       supabase
         .from('products')
-        .select('id, catalog_id, category_id, title, status, price, description, weight, stock_count, is_popular')
+        .select('id, catalog_id, category_id, title, status, price, old_price, description, weight, stock_count, is_popular')
         .in('catalog_id', catalogIds)
         .in('status', ['active', 'sold_out'])
         .order('sort_order'),
@@ -1066,6 +1067,7 @@ export async function getClientPlatformSnapshot(): Promise<ClientPlatformSnapsho
       name: product.title,
       description: product.description,
       price: product.price,
+      oldPrice: product.old_price ?? undefined,
       imageUrl: firstImageByProductId.get(product.id) ?? '',
       tags: product.status === 'sold_out' ? ['Нет в наличии'] : product.is_popular ? ['Популярное'] : [],
       isPopular: product.is_popular,

@@ -15,6 +15,7 @@ import type {
 } from './types';
 
 type ClientPlatformStore = {
+  catalogFilters: string;
   selectedCityId: string;
   recentCityIds: string[];
   profile: ClientProfile;
@@ -121,6 +122,7 @@ const isPersistedClientStore = (value: unknown): value is Partial<ClientPlatform
 export const useClientPlatformStore = create<ClientPlatformStore>()(
   persist(
     (set) => ({
+      catalogFilters: '',
       selectedCityId: '',
       recentCityIds: [],
       profile: { name: '', phone: '' },
@@ -364,6 +366,7 @@ export const useClientPlatformStore = create<ClientPlatformStore>()(
         return nextState as ClientPlatformStore;
       },
       partialize: (state) => ({
+        catalogFilters: state.catalogFilters,
         selectedCityId: state.selectedCityId,
         recentCityIds: state.recentCityIds,
         profile: state.profile,

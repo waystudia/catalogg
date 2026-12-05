@@ -1,3 +1,5 @@
+import { isLiveOrder } from '../../features/restaurant-admin/restaurantFinance';
+import { TestOrderBadge } from '../../features/restaurant-admin/TestOrderBadge';
 import { SafeImage } from '../../shared/SafeImage';
 import { useHistoryViewState, useEntrySnapshotState, useNavigationPrincipal } from '../../shared/ExactBackNavigation';
 import {
@@ -372,7 +374,7 @@ export function RestaurantAdminShell({
       });
       const knownIds = knownOrderIdsRef.current;
       const newOrders = hasLoadedOrdersRef.current
-        ? restaurantOrders.filter((order) => order.status === 'new' && !knownIds.has(order.id))
+        ? restaurantOrders.filter((order) => order.status === 'new' && !order.isTestOrder && !knownIds.has(order.id))
         : [];
       const newOrderIds = newOrders.map((order) => order.id);
       if (newOrderIds.length > 0) {
@@ -484,7 +486,8 @@ export function RestaurantAdminShell({
     localStorage.setItem(paymentStatusStorageKey(slug), JSON.stringify(paymentStatuses));
   }, [paymentStatuses, slug]);
 
-  const today = useMemo(() => todayOrders(orders), [orders]);
+  const liveOrders = useMemo(() => orders.filter(isLiveOrder), [orders]);
+  const today = useMemo(() => todayOrders(liveOrders), [liveOrders]);
   const revenue = today.reduce((sum, order) => sum + order.total, 0);
   const visibleProducts = catalogData.products.filter((product) => !product.is_hidden);
   const popularProducts = visibleProducts.filter((product) => product.is_popular || product.is_hit).slice(0, 5);
@@ -594,7 +597,7 @@ export function RestaurantAdminShell({
   };
 
   const persistCatalogChange = (payload: Parameters<typeof replaceCatalogInSupabase>[0], message = 'Настройки сохранены') => {
-    void replaceCatalogInSupabase(payload)
+    void replaceCatalogInSupabase(payload, slug)
       .then(() => toast.success(message))
       .catch((error) => toast.error(error instanceof Error ? error.message : 'Не удалось сохранить настройки'));
   };
@@ -754,7 +757,7 @@ export function RestaurantAdminShell({
               restaurant={catalogData.restaurant}
               products={catalogData.products}
               categories={catalogData.categories}
-              orders={orders}
+              orders={liveOrders}
               revenue={revenue}
               popularProducts={popularProducts}
               onNavigate={goTo}
@@ -1149,6 +1152,7 @@ function OrderDetails({
         <div>
           <small>Заказ</small>
           <h2>#{order.orderNumber}</h2>
+          {order.isTestOrder && <TestOrderBadge />}
         </div>
         <em data-tone={orderStatusTones[order.status]}>{orderStatusLabels[order.status]}</em>
       </header>

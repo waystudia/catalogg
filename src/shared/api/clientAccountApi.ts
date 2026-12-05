@@ -33,6 +33,8 @@ const mapSession = (value: unknown): ClientAccountSession | null => {
 
 const getRpcErrorMessage = (error: { message?: string } | null) => {
   const message = error?.message ?? '';
+  if (message.includes('client_current_password_invalid')) return 'Текущий пароль указан неверно.';
+  if (message.includes('client_new_password_invalid')) return 'Новый пароль — от 8 символов, не более 72 байт.';
   if (message.includes('client_phone_registered')) return 'Аккаунт с этим номером уже существует. Нажмите «Войти».';
   if (message.includes('client_credentials_invalid')) return 'Неверный номер телефона или пароль.';
   if (message.includes('client_name_invalid')) return 'Введите имя — минимум 2 символа.';
@@ -108,6 +110,16 @@ export async function loginClientAccount(input: { phone: string; password: strin
     client_phone: input.phone.trim(),
     client_password: input.password
   });
+  return storeLoginResult(data, error);
+}
+
+export async function loginCurrentAuthClientAccount() {
+  if (!supabase) throw new Error('Сервис аккаунтов не настроен.');
+  const { data, error } = await supabase.rpc('login_current_auth_client_account');
+  return storeLoginResult(data, error);
+}
+
+function storeLoginResult(data: unknown, error: { message?: string } | null) {
   if (error) throw new Error(getRpcErrorMessage(error));
   const session = mapSession(data);
   const token = (data as ClientAccountRpcRow | null)?.session_token;
@@ -143,6 +155,20 @@ export async function updateClientAccountName(name: string) {
   const { data, error } = await supabase.rpc('update_client_account_name', {
     client_session_token: token, client_name: name.trim()
   });
+  if (error) throw new Error(getRpcErrorMessage(error));
+  const session = mapSession(data);
+  if (!session) throw new Error('Сессия истекла. Войдите в аккаунт заново.');
+  return session;
+}
+
+export async function updateClientAccountDetails(input: { name: string; phone: string; currentPassword?: string; newPassword?: string }) {
+  const token = getStoredClientSessionToken();
+  if (!token || !supabase) throw new Error('Войдите в аккаунт заново.');
+  const { data, error } = await supabase.rpc('update_client_account_details', {
+    client_session_token: token, client_name: input.name.trim(), client_phone: input.phone.trim(),
+    current_password: input.currentPassword ?? '', new_password: input.newPassword ?? ''
+  });
+  if (error?.message?.includes('client_phone_registered')) throw new Error('Этот номер уже используется другим аккаунтом.');
   if (error) throw new Error(getRpcErrorMessage(error));
   const session = mapSession(data);
   if (!session) throw new Error('Сессия истекла. Войдите в аккаунт заново.');

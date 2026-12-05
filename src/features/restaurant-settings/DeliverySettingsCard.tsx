@@ -355,7 +355,7 @@ export function DeliverySettingsCard({
         <button type="button" onClick={() => setSection('couriers')}><Users /><span>Курьеры и платформа</span></button>
         <button type="button" onClick={() => setSection('parameters')}><Settings /><span>Параметры доставки</span></button>
         <button type="button" onClick={() => setSection('zones')}><MapPin /><span>Зоны и города</span></button>
-        <button type="button" onClick={() => setSection('qr')}><QrCode /><span>QR-подтверждение</span></button>
+        <button type="button" onClick={() => setSection('qr')}><QrCode /><span>QR-<wbr />подтверждение</span></button>
       </div>
 
       <div className="delivery-settings-backup">

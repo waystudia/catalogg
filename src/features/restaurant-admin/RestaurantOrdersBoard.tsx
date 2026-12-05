@@ -1,3 +1,4 @@
+import { TestOrderBadge } from './TestOrderBadge';
 import type { RestaurantOrder } from '../../shared/api/restaurantOrdersApi';
 import { formatOrderTime } from '../../shared/orderListGroups';
 import {
@@ -50,7 +51,7 @@ export function RestaurantOrdersBoard({
                 <button
                   className="ra-order-board-card"
                   type="button"
-                  aria-label={`Заказ №${order.orderNumber}`}
+                  aria-label={`Заказ №${order.orderNumber}${order.isTestOrder ? ', тестовый' : ''}`}
                   data-active={selectedOrderId === order.id}
                   data-highlighted={recentOrderIds.has(order.id)}
                   key={order.id}
@@ -60,6 +61,7 @@ export function RestaurantOrdersBoard({
                     <strong>#{order.orderNumber}</strong>
                     <time dateTime={order.createdAt}>{formatOrderTime(order.createdAt)}</time>
                   </span>
+                  {order.isTestOrder && <TestOrderBadge />}
                   <span className="ra-order-board-card__meta">
                     {fulfillmentLabels[order.fulfillmentType]} • {getAdminOrderItemsCount(order)} поз.
                   </span>

@@ -1,3 +1,11 @@
+import { ClientAccountDetailsPage } from './ClientAccountDetailsPage';
+import { compactStreetAddress, resolveDeliveryPoint } from '../../shared/resolveDeliveryPoint';
+import { useOrderIntake } from '../../shared/api/useOrderIntake';
+import { isOrderIntakePausedError, orderIntakePausedMessage } from '../../shared/orderIntake';
+import { useDeliveryHousePoint } from '../../features/client-platform/useDeliveryHousePoint';
+import { DeliveryAddressInput, readCatalogDeliveryAddress } from '../../features/client-platform/DeliveryAddressInput';
+import { searchGarAddresses, type GarAddressSuggestion } from '../../features/client-platform/garAddressSearch';
+import { getMyPartnerDemo } from '../../shared/api/partnerDemoApi';
 import { PlaceInput } from '../../shared/PlaceInput';
 import { useCartSheetDrag } from '../../features/checkout/useCartSheetDrag';
 import { resolveDeliveryPricing } from '../../shared/deliveryPricing';
@@ -5,10 +13,13 @@ import { SafeImage } from '../../shared/SafeImage';
 import { getNavigationScope } from '../../shared/navigationScope';
 import { useExactBack, useEntrySnapshotState, useHistoryViewState, useBackAction } from '../../shared/ExactBackNavigation';
 import { getOrderPlaceName } from '../../features/order/orderDetailPresentation';
+import { serviceAreas } from '../../features/client-platform/serviceAreas';
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import { legalDocuments } from '../../shared/legalDocuments';
 import {
   ArrowLeft,
+  Flame,
+  Tag,
   ArrowRight,
   Banknote,
   Bell,
@@ -47,7 +58,7 @@ import type { CSSProperties, FormEvent } from 'react';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { buildOrderAfterClientPaymentNotice, buildRestaurantPublicPath, buildSupportWhatsappUrl, buildYandexMapsUrl, calculateCartSummary, filterRestaurants, filterRestaurantsWithCityFallback, getDeliveryProviderLabel, mergeClientOrderRealtimePatch, requireSavedRestaurantOrderId, resolveCheckoutSettlement, resolveClientOrderRealtimeStatus, selectClientOrderForStatus } from '../../features/client-platform/clientPlatformLogic';
+import { buildOrderAfterClientPaymentNotice, buildRestaurantPublicPath, buildSupportWhatsappUrl, buildYandexMapsUrl, calculateCartSummary, filterRestaurantsWithCityFallback, getDeliveryProviderLabel, mergeClientOrderRealtimePatch, requireSavedRestaurantOrderId, resolveCheckoutSettlement, resolveClientOrderRealtimeStatus, selectClientOrderForStatus } from '../../features/client-platform/clientPlatformLogic';
 import { fallbackPaymentSettings } from '../../features/client-platform/mockData';
 import {
   CLIENT_ORDER_CONSENT_VERSION,
@@ -91,7 +102,6 @@ import {
   logoutClientAccount,
   registerClientAccount,
   restoreClientAccountSession,
-  updateClientAccountName
 } from '../../shared/api/clientAccountApi';
 import type { ClientAccountSession } from '../../shared/api/clientAccountApi';
 import { getClientOrderConversation, sendClientOrderConversation, type OrderConversationMessage } from '../../shared/api/deliveryChatApi';
@@ -231,18 +241,6 @@ const getCityIdFromSearch = (snapshot: ClientPlatformSnapshot, citySlug: string 
 const getPromoDetailPath = (banner: PlatformBanner) => `/promo/${encodeURIComponent(banner.id)}`;
 
 const isVideoMediaUrl = (url: string) => /\.(mp4|webm|ogg|mov)(?:[?#].*)?$/i.test(url.trim());
-
-const countRestaurantsForCity = (snapshot: ClientPlatformSnapshot, cityId: string) =>
-  filterRestaurants(snapshot.restaurants, { cityId, categorySlug: 'all', query: '' }).length;
-
-const formatAvailablePlaces = (count: number) => {
-  const lastTwoDigits = count % 100;
-  const lastDigit = count % 10;
-  if (lastTwoDigits >= 11 && lastTwoDigits <= 14) return `${count} заведений доступно`;
-  if (lastDigit === 1) return `${count} заведение доступно`;
-  if (lastDigit >= 2 && lastDigit <= 4) return `${count} заведения доступны`;
-  return `${count} заведений доступно`;
-};
 
 const getDeliveryPricing = (restaurant: ClientRestaurant, draft: ClientCheckoutDraft, summary: { subtotal: number }) =>
   resolveDeliveryPricing({ isDelivery: draft.orderType === 'delivery', subtotal: summary.subtotal, freeDeliveryFrom: restaurant.freeDeliveryFrom, deliveryPricingMode: restaurant.deliveryPricingMode });
@@ -499,9 +497,11 @@ function ClientPlatformContent() {
 
   if (location.pathname === '/city') {
     return (
-      <PlatformLayout active="home">
-        <CityPage snapshot={snapshot} />
-      </PlatformLayout>
+      <div className="client-platform platform-theme">
+        <main className="platform-page catalog-filter-page">
+          <CityPage snapshot={snapshot} />
+        </main>
+      </div>
     );
   }
 
@@ -691,8 +691,21 @@ function HomePage({ snapshot, isLoading, isError, onRetry }: { snapshot: ClientP
   const [locationMessage, setLocationMessage] = useState('');
   const city = snapshot.cities.find((item) => item.id === selectedCityId);
   const effectiveCityId = city?.id ?? selectedCityId;
-  const allItems = useMemo(() => selectMarketplaceFeed(snapshot, { cityId: effectiveCityId, businessType: 'all' }), [effectiveCityId, snapshot]);
-  const marketplaceItems = useMemo(() => businessFilter === 'all' ? allItems : selectMarketplaceFeed(snapshot, { cityId: effectiveCityId, businessType: businessFilter }), [allItems, businessFilter, effectiveCityId, snapshot]);
+  const savedFilters = useClientPlatformStore(state => state.catalogFilters);
+  const params = new URLSearchParams(savedFilters);
+  const place = params.get('place') ?? '';
+  const deals = params.get('deals') === '1';
+  const popular = params.get('popular') === '1';
+  const allItems = useMemo(() => {
+    const ids = new Set(snapshot.cities.filter(c => !place || placeMatches(c.name, place)).map(c => c.id));
+    const restaurants = place ? snapshot.restaurants.filter(restaurant =>
+      ids.has(restaurant.cityId) || (restaurant.orderTypes.includes('delivery') &&
+        restaurant.serviceCityIds?.some(id => ids.has(id)))
+    ) : snapshot.restaurants;
+    return selectMarketplaceFeed({ ...snapshot, restaurants }, { cityId: place ? '' : effectiveCityId, businessType: 'all' })
+      .filter(item => (!deals || (item.oldPrice ?? 0) > item.price) && (!popular || item.isPopular));
+  }, [snapshot, place, deals, popular, effectiveCityId]);
+  const marketplaceItems = allItems.filter(item => businessFilter === 'all' || item.businessType === businessFilter);
   const businessTypes = useMemo(() => Array.from(new Set(allItems.map((item) => item.businessType))), [allItems]);
   const marketplacePage = getMarketplacePage(marketplaceItems, visibleCount);
   const banners = snapshot.banners.filter((item) => item.isActive);
@@ -707,9 +720,9 @@ function HomePage({ snapshot, isLoading, isError, onRetry }: { snapshot: ClientP
   }, [businessFilter, effectiveCityId, setVisibleCount]);
 
   useEffect(() => {
-    if (selectedCityId) replaceLocationPrompt(false);
+    if (savedFilters || selectedCityId) replaceLocationPrompt(false);
     else if (!locationPromptDismissed && snapshot.cities.length > 0) setShowLocationPrompt(true);
-  }, [selectedCityId, snapshot.cities.length, locationPromptDismissed, setShowLocationPrompt, replaceLocationPrompt]);
+  }, [savedFilters, selectedCityId, snapshot.cities.length, locationPromptDismissed, setShowLocationPrompt, replaceLocationPrompt]);
 
   useEffect(() => stopLocationWatch, [stopLocationWatch]);
 
@@ -753,14 +766,16 @@ function HomePage({ snapshot, isLoading, isError, onRetry }: { snapshot: ClientP
       setIsLocating(false);
     };
     locationWatch.current = navigator.geolocation.watchPosition(
-      () => {
+      ({ coords }) => {
         if (generation !== locationRequestGeneration.current) return;
-        const nearestCity = snapshot.cities
-          .slice()
-          .sort((left, right) => countRestaurantsForCity(snapshot, right.id) - countRestaurantsForCity(snapshot, left.id))
-          .find((candidate) => countRestaurantsForCity(snapshot, candidate.id) > 0);
-        if (nearestCity) {
-          setSelectedCity(nearestCity.id);
+        const distance = (lat: number, lng: number) => (lat - coords.latitude) ** 2 +
+          ((lng - coords.longitude) * Math.cos(coords.latitude * Math.PI / 180)) ** 2;
+        const nearest = snapshot.restaurants.flatMap(r =>
+          r.lat !== null && r.lng !== null && (r.lat !== 0 || r.lng !== 0) && snapshot.cities.some(c => c.id === r.cityId)
+            ? [{ cityId: r.cityId, distance: distance(r.lat, r.lng) }] : []
+        ).sort((a, b) => a.distance - b.distance)[0];
+        if (nearest) {
+          setSelectedCity(nearest.cityId);
           setShowLocationPrompt(false);
           finish();
           return;
@@ -792,7 +807,7 @@ function HomePage({ snapshot, isLoading, isError, onRetry }: { snapshot: ClientP
       <header className="home-topbar">
         <Link className="city-pill" to="/city">
           <MapPin />
-          <span>{city?.name ?? 'Выбрать город'}</span>
+          <span>{place || city?.name || 'Выбрать место'}</span>
           <ChevronDown />
         </Link>
         <Link className="icon-button notification-button has-unread" to="/notifications" aria-label="Уведомления">
@@ -800,7 +815,7 @@ function HomePage({ snapshot, isLoading, isError, onRetry }: { snapshot: ClientP
         </Link>
       </header>
 
-      <Link className="platform-search platform-search--home" to="/restaurants?focus=1">
+      <Link className="platform-search platform-search--home" to="/restaurants">
         <Search />
         <span>Что хотите заказать?</span>
       </Link>
@@ -813,13 +828,13 @@ function HomePage({ snapshot, isLoading, isError, onRetry }: { snapshot: ClientP
           <button className={businessFilter === 'all' ? 'is-active' : ''} type="button" onClick={() => setBusinessFilter('all')}>Всё</button>
           {businessTypes.map((type) => (
             <button className={businessFilter === type ? 'is-active' : ''} type="button" onClick={() => setBusinessFilter(type)} key={type}>
-              {type === 'coffee_shop' ? '☕ Кофейни' : type === 'confectionery' ? '🍰 Кондитерские' : '🍽 Рестораны'}
+              {type === 'coffee_shop' ? '☕ Кофейни' : type === 'confectionery' ? '🍰 Кондитерские' : type === 'grocery' ? '🛒 Продукты' : '🍽 Рестораны'}
             </button>
           ))}
         </div>
       )}
 
-      <div className="marketplace-section-heading"><h2>Рядом с вами</h2>{!isLoading && !isError && <p>{marketplaceItems.length} позиций</p>}</div>
+      <div className="marketplace-section-heading"><h2>{deals ? 'Со скидкой' : popular ? 'Популярное' : place || 'Рядом с вами'}</h2>{!isLoading && !isError && <p>{marketplaceItems.length} позиций</p>}</div>
       {isLoading ? <MarketplaceFeedSkeleton /> : isError ? (
         <section className="empty-state empty-state--compact"><Store /><strong>Не удалось загрузить товары</strong><button className="marketplace-load-more" type="button" onClick={onRetry}>Повторить</button></section>
       ) : marketplaceItems.length > 0 ? (
@@ -1142,30 +1157,135 @@ function ContentPageScreen({
   );
 }
 
+const areasByName = new Map(serviceAreas.map(area => [area.name, area]));
+const placeKey = (name: string) => name.trim().toLowerCase().replace(/ё/g, 'е');
+function placeMatches(name: string, value: string, partial = false) {
+  return [name, areasByName.get(name)?.district ?? ''].some(part =>
+    partial ? placeKey(part).includes(placeKey(value)) : placeKey(part) === placeKey(value));
+}
+
+function compactPlaceLabel(name: string) {
+  return name.replace(/ район(?=\)|$)/gi, ' р-н');
+}
+
+function compactAddressLabel(settlement: string, detail: string) {
+  return [compactPlaceLabel(settlement), compactStreetAddress(detail || '').replace(/пр-кт/gi, 'пр-т')].filter(Boolean).join(', ');
+}
+
 function CityPage({ snapshot }: { snapshot: ClientPlatformSnapshot }) {
   const navigate = useNavigate();
   const selectedCityId = useClientPlatformStore((state) => state.selectedCityId);
-  const recentCityIds = useClientPlatformStore((state) => state.recentCityIds);
-  const setSelectedCity = useClientPlatformStore((state) => state.setSelectedCity);
-  const [query, setQuery] = useState('');
+  const savedFilters = useClientPlatformStore(state => state.catalogFilters);
+  const params = new URLSearchParams(savedFilters);
+  const [place, setPlace] = useState(params.get('place') ?? snapshot.cities.find(c => c.id === selectedCityId)?.name ?? '');
+  const [deals, setDeals] = useState(params.get('deals') === '1');
+  const [popular, setPopular] = useState(params.get('popular') === '1');
+  const [address, setAddress] = useState(params.get('address') ?? '');
+  const [query, setQuery] = useState(() => compactAddressLabel(place, address));
+  const [showSuggestions, setShowSuggestions] = useState(!place);
+  const [settledQuery, setSettledQuery] = useState<string | null>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [addressResults, setAddressResults] = useState<GarAddressSuggestion[]>([]);
+  const [addressMessage, setAddressMessage] = useState('');
+  const [searching, setSearching] = useState(false);
   const [otherSettlement, setOtherSettlement] = useState('');
   const [requestMessage, setRequestMessage] = useState('');
   const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
-  const citiesWithRestaurantsFirst = snapshot.cities
-    .slice()
-    .sort((left, right) => countRestaurantsForCity(snapshot, right.id) - countRestaurantsForCity(snapshot, left.id));
-  const nearestCityId = citiesWithRestaurantsFirst.find((city) => countRestaurantsForCity(snapshot, city.id) > 0)?.id ??
-    citiesWithRestaurantsFirst[0]?.id ??
-    '';
-  const filteredCities = citiesWithRestaurantsFirst.filter((city) =>
-    `${city.name} ${city.region}`.toLocaleLowerCase('ru-RU').includes(query.toLocaleLowerCase('ru-RU').trim())
-  );
-  const recentCities = recentCityIds
-    .map((cityId) => snapshot.cities.find((city) => city.id === cityId))
-    .filter((city): city is NonNullable<typeof city> => Boolean(city));
+  const names = Array.from(new Set([...snapshot.cities.map(c => c.name), ...serviceAreas.map(p => p.name)]));
+  const matches = showSuggestions
+    ? !query.trim() ? names : settledQuery === query ? names.filter(name => placeMatches(name, query, true)) : []
+    : [];
+  const waitingForPause = showSuggestions && Boolean(query.trim()) && settledQuery !== query;
+  useEffect(() => {
+    const term = query.trim();
+    if (!showSuggestions || !term) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setSettledQuery(query);
+      if (term.length < 3) return;
+      setSearching(true);
+      try {
+        const results = await searchGarAddresses(term.replace(/пр-т\s+/gi, 'пр-кт '), place, controller.signal);
+        if (!controller.signal.aborted) setAddressResults(results);
+      } catch {
+        if (!controller.signal.aborted) setAddressMessage('Подсказки адресов временно недоступны.');
+      } finally {
+        if (!controller.signal.aborted) setSearching(false);
+      }
+    }, 650);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, place, showSuggestions]);
 
-  const chooseCity = (cityId: string) => {
-    setSelectedCity(cityId);
+  const updateQuery = (value: string) => {
+    setQuery(value);
+    setSettledQuery(null);
+    setSearching(false);
+    setAddressResults([]);
+    setAddressMessage('');
+  };
+
+  const [mapOpen,setMapOpen] = useState(false);
+  const [point,setPoint] = useState(readCatalogDeliveryAddress(savedFilters)?.point ?? null);
+  const [guide,setGuide] = useState<{lat:number;lng:number}|null>(null);
+  const [mapMessage,setMapMessage] = useState('');
+  const mapRequest = useRef(0);
+  const {locateHouse,cancelPointLookup,mapGuide} = useDeliveryHousePoint();
+  useEffect(() => () => { mapRequest.current++; }, []);
+  const pick = (settlement: string, detail = '', coords: {lat:number;lng:number}|null = null) => {
+    mapRequest.current++;
+    cancelPointLookup();
+    setGuide(null);
+    setPoint(coords);
+    const saved = new URLSearchParams(useClientPlatformStore.getState().catalogFilters);
+    for (const key of ['place','address','lat','lng']) saved.delete(key);
+    if (settlement) saved.set('place',settlement);
+    if (detail) saved.set('address',detail);
+    if (coords) { saved.set('lat',String(coords.lat)); saved.set('lng',String(coords.lng)); }
+    saved.set('applied','1');
+    useClientPlatformStore.getState().setSelectedCity(snapshot.cities.find(c=>c.name===settlement)?.id ?? '');
+    useClientPlatformStore.setState({catalogFilters:saved.toString()});
+    setPlace(settlement);
+    setAddress(detail);
+    setShowSuggestions(!settlement);
+    updateQuery(compactAddressLabel(settlement, detail));
+    const input = searchInput.current;
+    input?.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+      if (input && document.activeElement === input) input.setSelectionRange(input.value.length, input.value.length);
+    });
+  };
+
+  const [gpsAccuracy,setGpsAccuracy] = useState<number|null>(null);
+  const [gpsPending,setGpsPending] = useState(false);
+  const stopGps = useRef<() => void>(() => {});
+  useEffect(() => () => stopGps.current(), []);
+  const choosePoint = async (coords:{lat:number;lng:number}, accuracy:number|null = null) => {
+    stopGps.current(); setGpsPending(false); setGpsAccuracy(accuracy);
+    cancelPointLookup();
+    const version=++mapRequest.current;
+    setGuide(coords);
+    setMapMessage('Определяем адрес…');
+    try {
+      const result=await resolveDeliveryPoint(coords);
+      if(version!==mapRequest.current)return;
+      pick(result.settlement,result.address,coords);
+      setMapMessage(result.hasHouse?'Адрес и точка сохранены.':'Точка сохранена. Номер дома можно уточнить при оформлении.');
+    } catch {if(version===mapRequest.current)setMapMessage('Адрес точки не определён. Выберите адрес через поиск.');}
+  };
+  const apply = () => {
+    const filters = new URLSearchParams();
+    if(point && place){filters.set('lat',String(point.lat));filters.set('lng',String(point.lng));}
+    if (place) filters.set('place', place);
+    if (place && address) filters.set('address', address);
+    if (deals) filters.set('deals', '1');
+    if (popular) filters.set('popular', '1');
+    const city = snapshot.cities.find(c => c.name === place);
+    useClientPlatformStore.getState().setSelectedCity(city?.id ?? '');
+    filters.set('applied', '1');
+    useClientPlatformStore.setState({ catalogFilters: filters.toString() });
     navigate('/');
   };
 
@@ -1188,64 +1308,81 @@ function CityPage({ snapshot }: { snapshot: ClientPlatformSnapshot }) {
 
   return (
     <>
-      <PageHeader title="Выбор города" />
+      <PageHeader title="Фильтры каталога" action={<span aria-hidden="true" />} />
+      <section className="city-filter-card"><h2>Адрес доставки</h2>
       <label className="platform-search">
         <Search />
-        <input
-          aria-label="Поиск города или села"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Поиск города или села"
-          type="search"
-        />
+        <input ref={searchInput} type="search" aria-label="Город, район, село или адрес" placeholder="Город, район, село или адрес" value={query} onChange={event => {
+          const value = event.target.value;
+          mapRequest.current++; cancelPointLookup(); setPoint(null); setGuide(null);
+          const selectedPrefix = compactPlaceLabel(place);
+          if (!selectedPrefix || !placeKey(value).startsWith(placeKey(selectedPrefix))) setPlace('');
+          setAddress('');
+          setShowSuggestions(true);
+          updateQuery(value);
+        }} />
       </label>
-      <button className="wide-action" type="button" disabled={!nearestCityId} onClick={() => chooseCity(nearestCityId)}>
-        <LocateFixed />
-        Показать ближайшие заведения
-      </button>
-      {recentCities.length > 0 && (
-        <section className="plain-section">
-          <h2>Недавние</h2>
-          <div className="chip-row">
-            {recentCities.map((city) => (
-              <button
-                className={city.id === selectedCityId ? 'filter-chip is-active' : 'filter-chip'}
-                type="button"
-                onClick={() => chooseCity(city.id)}
-                key={city.id}
-              >
-                {city.name}
-                <small>{formatAvailablePlaces(countRestaurantsForCity(snapshot, city.id))}</small>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-      <section className="plain-section">
-        <h2>Все города и сёла</h2>
-        {filteredCities.length > 0 ? (
-          <div className="city-list">
-            {filteredCities.map((city) => (
-              <button className="city-row" type="button" onClick={() => chooseCity(city.id)} key={city.id}>
-                <span>
-                  <strong>{city.name}</strong>
-                  <small>
-                    {countRestaurantsForCity(snapshot, city.id) > 0
-                      ? formatAvailablePlaces(countRestaurantsForCity(snapshot, city.id))
-                      : 'Пока нет заведений'}
-                    {city.region ? ` · ${city.region}` : ''}
-                  </small>
-                </span>
-                {city.id === selectedCityId ? <Check /> : <ChevronRight />}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <p className="city-list-empty">Населённые пункты не найдены.</p>
-        )}
+      {addressMessage && <small role="status">{addressMessage}</small>}
+      {showSuggestions && !waitingForPause && <div className="city-list catalog-filter-places" aria-label="Населённые пункты">
+        {addressResults.filter(result => result.kind !== 'place' || !matches.some(name =>
+          placeKey(name) === placeKey(result.settlement))).map(result => (
+          <button type="button" className="city-row gar-address-row" key={result.object_id} onClick={() => {
+            const settlement = names.find(name => placeKey(name) === placeKey(result.settlement)) ?? result.settlement;
+            pick(settlement, result.kind === 'place' ? '' : result.detail);
+          }}><strong>{compactAddressLabel(result.settlement, result.detail)}</strong></button>
+        ))}
+        {matches.map(name => (
+          <button type="button" key={name} className="city-row" aria-pressed={place === name} onClick={() => pick(place === name ? '' : name)}>
+            <strong>{compactPlaceLabel(name)}</strong>
+            <span className="catalog-filter-choice" aria-hidden="true">{place === name && <Check />}</span>
+          </button>
+        ))}
+        {!matches.length && !addressResults.length && <p className="city-list-empty">{searching ? 'Ищем адреса…' : query.trim().length >= 3 ? 'Уточните адрес' : 'Введите хотя бы 3 символа'}</p>}
+      </div>}
+      <button type="button" className="city-map-trigger" aria-expanded={mapOpen} onClick={()=>{
+        if(mapOpen){stopGps.current();setGpsPending(false);mapRequest.current++;}
+        setMapOpen(!mapOpen);
+        if (!mapOpen && place && !point) void locateHouse(place,address,setGuide);
+      }}><span className="city-map-icon"><MapPin /></span><strong>{mapOpen?'Скрыть карту':'Выбрать на карте'}</strong><ChevronDown className="city-map-chevron" /></button>
+      {mapOpen && <DeliveryMapPicker lat={guide?.lat ?? point?.lat ?? mapGuide?.center?.lat ?? 43.3184} lng={guide?.lng ?? point?.lng ?? mapGuide?.center?.lng ?? 45.6927} initialZoom={mapGuide?.zoom} needsPoint={!point && !guide} accuracyM={gpsAccuracy} isLocating={gpsPending} onChange={choosePoint} onLocate={()=>{
+        stopGps.current();
+        if (!navigator.geolocation) {setMapMessage('Геолокация недоступна. Нажмите на карту.');return;}
+        const version=++mapRequest.current;
+        cancelPointLookup();
+        setGpsAccuracy(null);
+        setGpsPending(true);
+        setMapMessage('Уточняем местоположение…');
+        let best:DeliveryCoordinates|null=null;
+        let watch:number|undefined;
+        const finish=()=>{
+          stopGps.current(); setGpsPending(false);
+          if(version!==mapRequest.current)return;
+          if(best) void choosePoint({lat:best.latitude,lng:best.longitude},Math.ceil(best.accuracy));
+          else setMapMessage('Не удалось определить местоположение. Укажите точку на карте.');
+        };
+        const timeout=window.setTimeout(finish,DELIVERY_LOCATION_TIMEOUT_MS);
+        stopGps.current=()=>{window.clearTimeout(timeout);if(watch!==undefined)navigator.geolocation.clearWatch(watch);stopGps.current=()=>{};};
+        watch=navigator.geolocation.watchPosition(pos=>{
+          if(version!==mapRequest.current)return;
+          const previous=best;
+          best=chooseMoreAccuratePosition(best,pos.coords);
+          if(best!==previous){
+            setGuide({lat:best.latitude,lng:best.longitude});
+            setGpsAccuracy(Math.ceil(best.accuracy));
+          }
+          if(deliveryPositionIsAccurateEnough(best,DELIVERY_TARGET_ACCURACY_M))finish();
+          else setMapMessage('Уточняем местоположение. Пока точность около '+Math.ceil(best.accuracy)+' м.');
+        },finish,DELIVERY_GEOLOCATION_OPTIONS);
+      }}/>}
+      {mapOpen && mapMessage && <small role="status">{mapMessage}</small>}
       </section>
-      <section className="plain-section city-other-section">
-        <h2>Другие села</h2>
+      <section className="city-filter-card"><h2>Предложения</h2>
+      <div className="chip-row" aria-label="Предложения">
+        <button type="button" className={'filter-chip' + (deals ? ' is-active' : '')} aria-pressed={deals} onClick={() => setDeals(!deals)}><Tag aria-hidden="true" />Со скидкой</button>
+        <button type="button" className={'filter-chip' + (popular ? ' is-active' : '')} aria-pressed={popular} onClick={() => setPopular(!popular)}><Flame aria-hidden="true" />Популярное</button>
+      </div>
+      </section>
+      {showSuggestions && !waitingForPause && !searching && query.trim().length >= 3 && !matches.length && !addressResults.length && <section className="plain-section city-other-section">
         <p>Не нашли свой населённый пункт? Напишите его, и суперадмин добавит его в справочник.</p>
         <form className="other-settlement-form" onSubmit={(event) => void submitOtherSettlement(event)}>
           <PlaceInput
@@ -1259,7 +1396,15 @@ function CityPage({ snapshot }: { snapshot: ClientPlatformSnapshot }) {
           </button>
         </form>
         {requestMessage && <p className="form-message">{requestMessage}</p>}
-      </section>
+      </section>}
+      <div className="catalog-filter-actions">
+        <button type="button" className="wide-action" onClick={apply}>Показать предложения</button>
+        <button type="button" className="catalog-filter-reset" onClick={() => {
+          pick('');
+          setDeals(false);
+          setPopular(false);
+        }}>Сбросить</button>
+      </div>
     </>
   );
 }
@@ -1285,7 +1430,6 @@ function RestaurantsPage({ snapshot }: { snapshot: ClientPlatformSnapshot }) {
   const businessCategory = getBusinessCategoryBySlug(searchParams.get('businessCategory'));
   const queryParam = searchParams.get('query') ?? '';
   const [query, setQuery] = useState(queryParam);
-  const searchInputRef = useRef<HTMLInputElement>(null);
   const normalizedQuery = query.trim().toLocaleLowerCase('ru-RU');
   const matchingDishRestaurantSlugs = useMemo(() => new Set(
     snapshot.dishes
@@ -1300,6 +1444,13 @@ function RestaurantsPage({ snapshot }: { snapshot: ClientPlatformSnapshot }) {
         businessTypes: businessCategory.businessTypes
       })
     : filterRestaurantsWithCityFallback(snapshot.restaurants, { cityId, categorySlug, query: '' });
+  const matchingCategorySlugs = new Set(snapshot.restaurants
+    .filter((restaurant) => !businessCategory || businessCategory.businessTypes.includes(restaurant.businessType ?? 'restaurant'))
+    .flatMap((restaurant) => restaurant.categorySlugs));
+  const discoveryCategories = businessCategory
+    ? snapshot.categories.filter((category) => matchingCategorySlugs.has(category.slug))
+    : snapshot.categories;
+  const searchLabel = businessCategory?.slug === 'grocery' ? 'Поиск магазинов' : 'Поиск заведений';
   const restaurants = unfilteredRestaurants.filter((restaurant) =>
     normalizedQuery.length === 0 ||
     `${restaurant.name} ${restaurant.description}`.toLocaleLowerCase('ru-RU').includes(normalizedQuery) ||
@@ -1309,12 +1460,6 @@ function RestaurantsPage({ snapshot }: { snapshot: ClientPlatformSnapshot }) {
   useEffect(() => {
     setQuery(queryParam);
   }, [queryParam]);
-
-  useEffect(() => {
-    if (searchParams.get('focus') !== '1') return;
-    const frame = window.requestAnimationFrame(() => searchInputRef.current?.focus());
-    return () => window.cancelAnimationFrame(frame);
-  }, [searchParams]);
 
   const setCategory = (slug: string) => {
     const next = new URLSearchParams(searchParams);
@@ -1328,12 +1473,11 @@ function RestaurantsPage({ snapshot }: { snapshot: ClientPlatformSnapshot }) {
 
   return (
     <>
-      <PageHeader title="Заведения" />
-      <label className="platform-search">
+      <PageHeader title={businessCategory?.name ?? "Заведения"} />
+      <label className="platform-search platform-search--restaurants">
         <Search />
         <input
-          aria-label="Поиск заведений"
-          ref={searchInputRef}
+          aria-label={searchLabel}
           value={query}
           onChange={(event) => {
             const nextQuery = event.target.value;
@@ -1344,7 +1488,7 @@ function RestaurantsPage({ snapshot }: { snapshot: ClientPlatformSnapshot }) {
             else next.delete('query');
             setSearchParams(next, { replace: true });
           }}
-          placeholder="Поиск заведений"
+          placeholder={searchLabel}
           type="search"
         />
       </label>
@@ -1352,7 +1496,7 @@ function RestaurantsPage({ snapshot }: { snapshot: ClientPlatformSnapshot }) {
         <button className={categorySlug === 'all' ? 'filter-chip is-active' : 'filter-chip'} type="button" onClick={() => setCategory('all')}>
           Все
         </button>
-        {snapshot.categories.map((category) => (
+        {discoveryCategories.map((category) => (
           <button
             className={categorySlug === category.slug ? 'filter-chip is-active' : 'filter-chip'}
             type="button"
@@ -1391,6 +1535,7 @@ function RestaurantCard({
     .map((category) => category.name)
     .slice(0, 3)
     .join(' · ');
+  const isShop = restaurant.businessType === 'grocery';
   const hasDelivery = restaurant.orderTypes.includes('delivery') &&
     (restaurant.deliveryProvider === 'platform' || restaurant.deliveryProvider === 'restaurant');
   const favoriteRestaurantIds = useClientPlatformStore((state) => state.favoriteRestaurantIds);
@@ -1406,12 +1551,12 @@ function RestaurantCard({
         <span className="restaurant-card__body">
           <span className="restaurant-card__title">
             <strong>{restaurant.name}</strong>
-            <small>
-              <Star /> {restaurant.rating.toFixed(1)}
-            </small>
+            {(!isShop || restaurant.reviewCount > 0) && <small><Star /> {restaurant.rating.toFixed(1)}</small>}
           </span>
           {categoryNames && <small>{categoryNames}</small>}
-          <b>{restaurant.deliveryTimeFrom}-{restaurant.deliveryTimeTo} мин · от {formatPrice(restaurant.minOrderAmount)}</b>
+          {isShop && !hasDelivery
+            ? <small>{restaurant.addressLine || 'Магазин'}</small>
+            : <b>{restaurant.deliveryTimeFrom}-{restaurant.deliveryTimeTo} мин · от {formatPrice(restaurant.minOrderAmount)}</b>}
           {hasDelivery && restaurant.freeDeliveryFrom > 0 && (
             <em>Бесплатно от {Math.round(restaurant.freeDeliveryFrom).toLocaleString('ru-RU').replace(/\s/g, '')}р</em>
           )}
@@ -1437,6 +1582,8 @@ function RestaurantListItem({
   restaurant: ClientRestaurant;
   categories: ClientPlatformCategory[];
 }) {
+  const isShop = restaurant.businessType === 'grocery';
+  const showStoreAddress = isShop && (!restaurant.orderTypes.includes('delivery') || !['restaurant', 'platform'].includes(restaurant.deliveryProvider));
   const ProviderIcon = providerIcons[restaurant.deliveryProvider];
   const categoryNames = categories
     .filter((category) => restaurant.categorySlugs.includes(category.slug))
@@ -1447,18 +1594,22 @@ function RestaurantListItem({
   return (
     <Link className="restaurant-list-item" to={buildRestaurantPublicPath(restaurant)}>
       <img src={restaurant.coverUrl} alt="" />
-      <span>
-        <strong>{restaurant.name}</strong>
-        <small>{categoryNames}</small>
-        <small>от {formatPrice(restaurant.minOrderAmount)} · {restaurant.deliveryTimeFrom}-{restaurant.deliveryTimeTo} мин</small>
+      <span className="restaurant-list-item__details">
+        <span className="restaurant-list-item__heading">
+          <strong>{restaurant.name}</strong>
+          {(!isShop || restaurant.reviewCount > 0) && <b className="restaurant-list-item__rating" aria-label={`Рейтинг ${restaurant.rating}`}>
+            <Star aria-hidden="true" /> {restaurant.rating}
+          </b>}
+        </span>
+        {categoryNames && <small>{categoryNames}</small>}
+        {showStoreAddress
+          ? <small>{restaurant.addressLine}</small>
+          : <small>{restaurant.deliveryTimeFrom}–{restaurant.deliveryTimeTo} мин · от {formatPrice(restaurant.minOrderAmount)}</small>}
         <em>
-          <ProviderIcon />
-          {getDeliveryProviderLabel(restaurant.deliveryProvider)}
+          {showStoreAddress ? <Store aria-hidden="true" /> : <ProviderIcon aria-hidden="true" />}
+          {showStoreAddress ? 'Магазин' : getDeliveryProviderLabel(restaurant.deliveryProvider, undefined, restaurant.businessType)}
         </em>
       </span>
-      <b>
-        <Star /> {restaurant.rating}
-      </b>
     </Link>
   );
 }
@@ -1472,6 +1623,8 @@ function RestaurantArea({
 }) {
   const restaurant = getRestaurantBySlug(snapshot, slug);
   const location = useLocation();
+
+  const intake = useOrderIntake(restaurant?.slug ?? '');
 
   if (!restaurant) {
     return (
@@ -1493,7 +1646,15 @@ function RestaurantArea({
 
   return (
     <div className="restaurant-client" style={restaurantCssVars(restaurant)}>
-      {section === 'cart' ? (
+      {['checkout', 'address', 'payment'].includes(section) && !intake.accepting ? (
+        <>
+          <RestaurantTopbar restaurant={restaurant} title="Оформление" />
+          <main className="restaurant-flow">
+            <p role="status">{intake.notice}</p>
+            <Link className="restaurant-primary-button" to={`/r/${restaurant.slug}/cart`}>В корзину</Link>
+          </main>
+        </>
+      ) : section === 'cart' ? (
         <CartPage snapshot={snapshot} restaurant={restaurant} />
       ) : section === 'checkout' ? (
         <CheckoutPage snapshot={snapshot} restaurant={restaurant} />
@@ -1610,7 +1771,7 @@ function RestaurantCatalogPage({
             <span>от {formatPrice(restaurant.minOrderAmount)}</span>
             <span>
               <ProviderIcon />
-              {getDeliveryProviderLabel(restaurant.deliveryProvider)}
+              {getDeliveryProviderLabel(restaurant.deliveryProvider, undefined, restaurant.businessType)}
             </span>
           </div>
         </div>
@@ -1748,6 +1909,7 @@ function CartPage({
   const cartSummary = calculateCartSummary(lines, dishes, 0);
   const currentDraft = selectCheckoutDraft(useClientPlatformStore((state) => state.checkoutDrafts), restaurant.slug);
   const summary = { ...cartSummary, requiresQuote: getDeliveryPricing(restaurant, currentDraft, cartSummary).requiresQuote };
+  const intake = useOrderIntake(restaurant.slug);
   const checkoutPath = `/r/${restaurant.slug}/checkout`;
   const checkoutTarget = hasStoredClientSession()
     ? checkoutPath
@@ -1763,9 +1925,10 @@ function CartPage({
           <>
             <CartLineList lines={lines} dishes={dishes} restaurantSlug={restaurant.slug} onIncrement={increment} onDecrement={decrement} />
             <CartTotal summary={summary} />
-            <Link className="restaurant-primary-button" to={checkoutTarget}>
+            {intake.notice && <p role="status">{intake.notice}</p>}
+            {intake.accepting && <Link className="restaurant-primary-button" to={checkoutTarget}>
               {hasStoredClientSession() ? 'Оформить заказ' : 'Войти или зарегистрироваться'}
-            </Link>
+            </Link>}
           </>
         )}
       </main>
@@ -1853,7 +2016,12 @@ function CheckoutPage({
   const setOrderType = useClientPlatformStore((state) => state.setDraftOrderType);
   const draft = selectCheckoutDraft(drafts, restaurant.slug);
   const selectedCity = snapshot.cities.find((city) => city.id === selectedCityId);
-  const checkoutSettlement = resolveCheckoutSettlement(selectedCity?.name ?? '', draft.deliverySettlement);
+  const savedCatalogFilters = useClientPlatformStore(state => state.catalogFilters);
+  const filters = new URLSearchParams(savedCatalogFilters);
+  const pickedDelivery = readCatalogDeliveryAddress(savedCatalogFilters);
+  const destination = filters.get('place') ?? '';
+  const settlement = areasByName.get(destination)?.type !== 'district' ? destination : '';
+  const checkoutSettlement = pickedDelivery && pickedDelivery.key !== draft.catalogDeliveryAddressKey ? pickedDelivery.settlement : resolveCheckoutSettlement(settlement || selectedCity?.name || '', draft.deliverySettlement);
   const [settlementInput, setSettlementInput] = useState(checkoutSettlement);
   const supportedOrderTypes = restaurant.orderTypes;
   const activeOrderType = supportedOrderTypes.includes(draft.orderType)
@@ -1903,7 +2071,27 @@ function CheckoutPage({
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    updateDraft(restaurant.slug, { orderType: activeOrderType, deliverySettlement: settlementInput.trim() });
+    const usePickedAddress = activeOrderType === 'delivery' && pickedDelivery &&
+      pickedDelivery.key !== draft.catalogDeliveryAddressKey &&
+      placeKey(settlementInput) === placeKey(pickedDelivery.settlement);
+    updateDraft(restaurant.slug, {
+      orderType: activeOrderType,
+      deliverySettlement: settlementInput.trim(),
+      ...(usePickedAddress ? {
+        catalogDeliveryAddressKey: pickedDelivery.key,
+        deliveryAddress: pickedDelivery.address,
+        addressId: '',
+        deliveryLat: pickedDelivery.point?.lat ?? null,
+        deliveryLng: pickedDelivery.point?.lng ?? null,
+        deliveryAccuracyM: null,
+        deliveryEntrance: '',
+        deliveryFloor: '',
+        deliveryApartment: '',
+        deliveryIntercomCode: '',
+        deliveryLandmark: '',
+        deliveryComment: ''
+      } : {})
+    });
     saveProfile({ name: draft.clientName || profile.name, phone: draft.clientPhone || profile.phone });
     navigate(activeOrderType === 'delivery' ? `/r/${restaurant.slug}/address` : `/r/${restaurant.slug}/payment`);
   };
@@ -2014,6 +2202,22 @@ function AddressPage({ restaurant }: { restaurant: ClientRestaurant }) {
   const [tab, setTab] = useState<'address' | 'map'>('address');
   const [newAddress, setNewAddress] = useState('');
   const [geoError, setGeoError] = useState('');
+  const { locateHouse, cancelPointLookup, pointMessage, mapGuide } = useDeliveryHousePoint();
+  useEffect(() => {
+    if (mapGuide) setTab('map');
+  }, [mapGuide]);
+  const catalogFilters = useClientPlatformStore(state => state.catalogFilters);
+  const checkedPrefill = useRef('');
+  useEffect(() => {
+    const picked = readCatalogDeliveryAddress(catalogFilters);
+    if (!picked || checkedPrefill.current === picked.key || picked.key !== draft.catalogDeliveryAddressKey ||
+        draft.deliveryAddress !== picked.address || draft.deliveryLat !== null) return;
+    checkedPrefill.current = picked.key;
+    void locateHouse(picked.settlement, picked.address, ({ lat, lng }) =>
+      updateDraft(restaurant.slug, { deliveryLat: lat, deliveryLng: lng, deliveryAccuracyM: null }));
+  }, [catalogFilters, draft.catalogDeliveryAddressKey, draft.deliveryAddress, draft.deliveryLat, locateHouse, restaurant.slug, updateDraft]);
+  const [liveFix,setLiveFix] = useState<DeliveryCoordinates|null>(null);
+  const [addressHint,setAddressHint] = useState('');
   const [isLocating, setIsLocating] = useState(false);
   const locationSessionRef = useRef<{ watchId: number | null; timeoutId: number | null }>({
     watchId: null,
@@ -2031,6 +2235,16 @@ function AddressPage({ restaurant }: { restaurant: ClientRestaurant }) {
     locationSessionRef.current = { watchId: null, timeoutId: null };
   }, []);
 
+  const fillPointAddress = useCallback(async (lat:number,lng:number,initial:string) => {
+    try {
+      const result=await resolveDeliveryPoint({lat,lng});
+      const current=useClientPlatformStore.getState().checkoutDrafts[restaurant.slug];
+      if(current?.deliveryLat!==lat || current.deliveryLng!==lng || current.deliveryAddress!==initial)return;
+      setAddressHint(result.hasHouse ? '' : 'Карта не указала номер дома. Допишите его в поле адреса.');
+      const patch={deliverySettlement:result.settlement,deliveryAddress:result.address || result.settlement};
+      updateDraft(restaurant.slug,patch);
+    } catch { /* The selected coordinates remain usable without an address match. */ }
+  }, [restaurant.slug,updateDraft]);
   const applyClientCoordinates = useCallback(
     (coordinates: DeliveryCoordinates) => {
       const { lat, lng, accuracyM } = normalizeDeliveryCoordinates(coordinates);
@@ -2040,6 +2254,7 @@ function AddressPage({ restaurant }: { restaurant: ClientRestaurant }) {
         deliveryAccuracyM: accuracyM,
         deliveryAddress: draft.deliveryAddress || `${lat}, ${lng}`
       });
+      void fillPointAddress(lat,lng,draft.deliveryAddress || `${lat}, ${lng}`);
       setTab('map');
 
       if (accuracyM > DELIVERY_TARGET_ACCURACY_M) {
@@ -2050,12 +2265,15 @@ function AddressPage({ restaurant }: { restaurant: ClientRestaurant }) {
   );
 
   const locateClient = () => {
+    cancelPointLookup();
     if (!navigator.geolocation) {
       setGeoError('Геолокация недоступна в этом браузере.');
       return;
     }
 
     clearLocationSession();
+    setLiveFix(null);
+    setAddressHint('');
     setIsLocating(true);
     setGeoError('');
 
@@ -2078,6 +2296,7 @@ function AddressPage({ restaurant }: { restaurant: ClientRestaurant }) {
 
     const handlePosition = (position: GeolocationPosition) => {
       bestCoordinates = chooseMoreAccuratePosition(bestCoordinates, position.coords);
+      setLiveFix(bestCoordinates);
 
       if (deliveryPositionIsAccurateEnough(bestCoordinates, DELIVERY_TARGET_ACCURACY_M)) {
         finish(bestCoordinates);
@@ -2111,6 +2330,9 @@ function AddressPage({ restaurant }: { restaurant: ClientRestaurant }) {
   useEffect(() => clearLocationSession, [clearLocationSession]);
 
   const selectMapPoint = ({ lat, lng }: { lat: number; lng: number }) => {
+    cancelPointLookup();
+    clearLocationSession();
+    setIsLocating(false);
     const nextLat = Number(lat.toFixed(7));
     const nextLng = Number(lng.toFixed(7));
     setGeoError('');
@@ -2120,6 +2342,7 @@ function AddressPage({ restaurant }: { restaurant: ClientRestaurant }) {
       deliveryAccuracyM: null,
       deliveryAddress: draft.deliveryAddress || `${nextLat}, ${nextLng}`
     });
+      void fillPointAddress(nextLat,nextLng,draft.deliveryAddress || `${nextLat}, ${nextLng}`);
   };
 
   const selectSearchedMapPoint = (result: DeliveryLocationSearchResult) => {
@@ -2128,6 +2351,10 @@ function AddressPage({ restaurant }: { restaurant: ClientRestaurant }) {
 
   const saveNewAddress = () => {
     if (!newAddress.trim()) return;
+    if (draft.deliveryLat === null || draft.deliveryLng === null) {
+      setGeoError('Укажите точку на карте, чтобы сохранить адрес.');
+      return;
+    }
     const address: ClientAddress = {
       id: `address-${Date.now().toString(36)}`,
       title: 'Новый адрес',
@@ -2158,12 +2385,13 @@ function AddressPage({ restaurant }: { restaurant: ClientRestaurant }) {
             {isLocating ? 'Определяем...' : 'Определить моё местоположение'}
           </button>
           <small className="location-hint">
-            {draft.deliveryLat.toFixed(7)}, {draft.deliveryLng.toFixed(7)}
+            {draft.deliveryLat !== null && draft.deliveryLng !== null ? `${draft.deliveryLat.toFixed(7)}, ${draft.deliveryLng.toFixed(7)}` : 'Точка доставки не выбрана'}
             {draft.deliveryAccuracyM ? ` · точность ${draft.deliveryAccuracyM} м` : ''}
           </small>
           {draft.deliveryAccuracyM && draft.deliveryAccuracyM > 100 && (
             <p className="geo-warning">Точность слабая. Проверьте точку и адрес перед оплатой.</p>
           )}
+          {pointMessage && <p role="status">{pointMessage}</p>}
           {geoError && <p className="geo-warning">{geoError}</p>}
         </section>
 
@@ -2183,7 +2411,7 @@ function AddressPage({ restaurant }: { restaurant: ClientRestaurant }) {
                 <button
                   className={draft.addressId === address.id ? 'address-card is-active' : 'address-card'}
                   type="button"
-                  onClick={() => selectAddress(restaurant.slug, address)}
+                  onClick={() => { cancelPointLookup(); selectAddress(restaurant.slug, address); }}
                   key={address.id}
                 >
                   <span>
@@ -2228,9 +2456,12 @@ function AddressPage({ restaurant }: { restaurant: ClientRestaurant }) {
         ) : (
           <section className="map-panel">
             <DeliveryMapPicker
-              lat={draft.deliveryLat}
-              lng={draft.deliveryLng}
-              accuracyM={draft.deliveryAccuracyM}
+              lat={(isLocating ? liveFix?.latitude : null) ?? draft.deliveryLat ?? mapGuide?.center?.lat ?? restaurant.lat ?? 43.3184}
+              lng={(isLocating ? liveFix?.longitude : null) ?? draft.deliveryLng ?? mapGuide?.center?.lng ?? restaurant.lng ?? 45.6927}
+              initialZoom={mapGuide?.zoom}
+              needsPoint={!(isLocating && liveFix) && Boolean(mapGuide) && draft.deliveryLat === null}
+              guideLabel={mapGuide?.label}
+              accuracyM={isLocating ? liveFix?.accuracy ?? null : draft.deliveryAccuracyM}
               isLocating={isLocating}
               error={geoError}
               onLocate={locateClient}
@@ -2240,15 +2471,31 @@ function AddressPage({ restaurant }: { restaurant: ClientRestaurant }) {
           </section>
         )}
 
-        <label className="field-label">
+        <div className="field-label">
           <span>Адрес</span>
-          <input
-            required
+          {addressHint && <small role="status">{addressHint}</small>}
+              <DeliveryAddressInput
             value={draft.deliveryAddress}
-            onChange={(event) => updateDraft(restaurant.slug, { deliveryAddress: event.target.value })}
-            placeholder="Улица, дом, квартира"
+            settlement={draft.deliverySettlement}
+            onChange={address => {
+                  setAddressHint('');
+              cancelPointLookup();
+              updateDraft(restaurant.slug, { deliveryAddress: address });
+            }}
+            onPick={result => {
+              clearLocationSession();
+              setIsLocating(false);
+              updateDraft(restaurant.slug, {
+                deliverySettlement: result.settlement,
+                deliveryAddress: result.detail,
+                ...(result.detail !== draft.deliveryAddress || result.settlement !== draft.deliverySettlement
+                  ? { addressId: '', deliveryLat: null, deliveryLng: null, deliveryAccuracyM: null } : {})
+              });
+              void locateHouse(result.settlement, result.detail, ({ lat, lng }) =>
+                updateDraft(restaurant.slug, { deliveryLat: lat, deliveryLng: lng, deliveryAccuracyM: null }));
+            }}
           />
-        </label>
+        </div>
 
         <label className="field-label">
           <span>Комментарий курьеру</span>
@@ -2412,7 +2659,7 @@ function PaymentConfirmPage({
       orderId = requireSavedRestaurantOrderId(remoteOrderId);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'неизвестная ошибка';
-      setOrderError(`Заказ не создан в системе ресторана. Supabase: ${message}`);
+      setOrderError(isOrderIntakePausedError(error) ? orderIntakePausedMessage : `Заказ не создан в системе ресторана. Supabase: ${message}`);
       return;
     } finally {
       submitLockRef.current = false;
@@ -2596,7 +2843,7 @@ function OrderStatusPage({
           <h2>Информация о заказе</h2>
           <span>
             <strong>Кто доставляет</strong>
-            <small>{getDeliveryProviderLabel(order.deliveryProvider, order.orderType)}</small>
+            <small>{getDeliveryProviderLabel(order.deliveryProvider, order.orderType, restaurant.businessType)}</small>
           </span>
           {order.driverName && (
             <span>
@@ -2725,6 +2972,12 @@ function OrderProgress({ status }: { status: ClientOrderStatus }) {
 function ProfileArea({ snapshot }: { snapshot: ClientPlatformSnapshot }) {
   const location = useLocation();
 
+  if (location.pathname === '/profile/account' || location.pathname.startsWith('/profile/account/')) {
+    const field = location.pathname.slice('/profile/account/'.length);
+    const title = field === 'name' ? 'Имя' : field === 'phone' ? 'Номер телефона' : field === 'password' ? 'Пароль' : 'Личные данные';
+    return <div className="client-platform platform-theme"><main className="platform-page account-details-page"><PageHeader title={title} backTo={location.pathname === '/profile/account' ? '/profile' : '/profile/account'} action={<span />} /><ClientAccountDetailsPage /></main></div>;
+  }
+
   if (location.pathname === '/profile/orders') {
     return (
       <PlatformLayout active="orders">
@@ -2816,7 +3069,7 @@ function PartnerEntryPage() {
           <ChevronRight />
         </Link>
       </nav>
-      <p className="profile-partner-note">Заявка сохраняется в WayYaam. После проверки мы свяжемся с вами и откроем рабочий кабинет.</p>
+      <p className="profile-partner-note">После регистрации сразу откроется демо-кабинет. Работа с реальными заказами станет доступна после одобрения WayYaam.</p>
     </>
   );
 }
@@ -2879,10 +3132,10 @@ function SupportPage({ snapshot }: { snapshot: ClientPlatformSnapshot }) {
 }
 
 export function ProfilePage() {
+  const partnerDemo = useQuery({ queryKey: ['my-partner-demo'], queryFn: getMyPartnerDemo, staleTime: 0, refetchOnMount: 'always', retry: false });
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const profile = useClientPlatformStore((state) => state.profile);
-  const addresses = useClientPlatformStore((state) => state.addresses);
   const saveProfile = useClientPlatformStore((state) => state.saveProfile);
   const [clientName, setClientName] = useState(profile.name);
   const [accountIdentifier, setAccountIdentifier] = useState(profile.phone);
@@ -2898,12 +3151,12 @@ export function ProfilePage() {
   const [clientMessage, setClientMessage] = useState('');
   const [clientError, setClientError] = useState('');
   const [accountOpen, setAccountOpen] = useState(clientAuthRequested || loginRequested);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [isSavingClient, setIsSavingClient] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [clientSession, setClientSession] = useState<ClientAccountSession | null>(null);
   const [isClientSessionChecking, setIsClientSessionChecking] = useState(true);
   const items = [
+    ...(partnerDemo.data ? [{ to: '/partner-demo', label: 'Мой кабинет', Icon: Building2 }] : []),
     { to: '/profile/orders', label: 'Мои заказы', Icon: ReceiptText },
     { to: '/profile/addresses', label: 'Адреса доставки', Icon: MapPin },
     { to: '/profile/favorites', label: 'Избранное', Icon: Heart },
@@ -2913,7 +3166,6 @@ export function ProfilePage() {
   ];
   const displayName = profile.name || 'Гость WayYaam';
   const displayPhone = profile.phone || 'Телефон не указан';
-  const displayAddress = addresses.find((address) => address.isDefault)?.addressLine ?? addresses[0]?.addressLine ?? '';
   const returnToValue = searchParams.get('returnTo') ?? '';
   const clientReturnTo = returnToValue.startsWith('/') && !returnToValue.startsWith('//')
     ? returnToValue
@@ -3000,25 +3252,6 @@ export function ProfilePage() {
     }
   };
 
-  const saveAccountName = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setClientError('');
-    setClientMessage('');
-    setIsSavingClient(true);
-    try {
-      const session = await updateClientAccountName(clientName);
-      setClientSession(session);
-      saveProfile({ name: session.name, phone: session.phone });
-      setClientName(session.name);
-      setClientMessage('Имя сохранено');
-      setProfileOpen(false);
-    } catch (error) {
-      setClientError(error instanceof Error ? error.message : 'Не удалось сохранить имя.');
-    } finally {
-      setIsSavingClient(false);
-    }
-  };
-
   const logout = async () => {
     setIsSigningOut(true);
     clearPwaResumePath();
@@ -3036,45 +3269,23 @@ export function ProfilePage() {
     navigate('/profile', { replace: true });
   };
 
+  if (clientAuthRequested || loginRequested) return <Navigate replace to={`${clientAuthRequested ? '/register' : '/login'}?returnTo=${encodeURIComponent(clientReturnTo)}`} />;
+
   return (
     <>
       <PageHeader title="Профиль" />
-      <section className="profile-card profile-card--unified">
-        <span className="avatar"><CircleUserRound /></span>
-        <span>
-          <strong>{displayName}</strong>
-          {clientSession && <small>{displayPhone}</small>}
-          <small className={clientSession ? 'profile-card__consent' : undefined}>
-            {isClientSessionChecking
-              ? 'Проверяем вход…'
-              : clientSession
-                ? 'Аккаунт защищён паролем'
-                : 'Войдите, чтобы видеть заказы и сохранять адреса'}
-          </small>
-          {displayAddress && <small className="profile-card__address"><MapPin /> {displayAddress}</small>}
-        </span>
-        {!clientSession && (
-          <button className="profile-signin-button" type="button" aria-expanded={accountOpen} onClick={() => setAccountOpen((value) => !value)}>
-            {accountOpen ? 'Скрыть вход и регистрацию' : 'Войти или зарегистрироваться'}
-          </button>
-        )}
-        {clientSession && (
-          <>
-            <button className="profile-cabinet-button profile-cabinet-button--inside" type="button" aria-expanded={profileOpen} onClick={() => { setProfileOpen((value) => !value); setClientError(''); }}>
-              <span><strong>Личный кабинет</strong><small>Изменить имя</small></span><ChevronRight />
-            </button>
-            {profileOpen && <form className="profile-inline-form profile-name-form" onSubmit={saveAccountName}>
-              <label className="field-label"><span>Имя</span><input value={clientName} onChange={(event) => setClientName(event.target.value)} autoComplete="name" minLength={2} maxLength={80} required /></label>
-              {clientError && <p role="alert">{clientError}</p>}
-              <button className="profile-signin-button" type="submit" disabled={isSavingClient}>{isSavingClient ? 'Сохраняем…' : 'Сохранить имя'}</button>
-            </form>}
-            {clientMessage && !profileOpen && <small className="profile-name-message" role="status">{clientMessage}</small>}
-          </>
-        )}
+      {clientSession && (
+      <section className="profile-identity">
+        <Link className="profile-identity__summary" to="/profile/account" aria-label="Открыть личные данные">
+          <span className="profile-identity__avatar" aria-hidden="true">{displayName.trim().charAt(0).toLocaleUpperCase('ru') || 'W'}</span>
+          <span className="profile-identity__details"><strong>{displayName}</strong><small>{displayPhone}</small></span>
+        </Link>
       </section>
+      )}
 
       {!clientSession && accountOpen && (
         <section className="profile-account-panel">
+          <button className="profile-account-close" type="button" onClick={() => setAccountOpen(false)}>Закрыть форму</button>
           <form className="profile-inline-form" onSubmit={submitAccount}>
             <div className="segment-control">
               <button
@@ -3170,6 +3381,9 @@ export function ProfilePage() {
       )}
 
       <nav className="profile-menu">
+        {!clientSession && <button className="profile-menu__signin" type="button" disabled={isClientSessionChecking} onClick={() => navigate('/login')}>
+          <CircleUserRound aria-hidden="true" /><span>{isClientSessionChecking ? 'Проверяем вход…' : 'Войти в аккаунт'}</span><ChevronRight aria-hidden="true" />
+        </button>}
         {items.map(({ to, label, Icon }) => (
           <Link to={to} key={to}>
             <Icon />

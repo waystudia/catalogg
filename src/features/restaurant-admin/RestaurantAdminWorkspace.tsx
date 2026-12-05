@@ -28,9 +28,11 @@ import {
 import { buildRestaurantAdminTabPath, type RestaurantAdminTab } from '../../shared/pwaSession';
 import { BrandLogo } from '../../shared/BrandLogo';
 import { SafeImage } from '../../shared/SafeImage';
+import { OrderIntakeSwitch } from './OrderIntakeSwitch';
 import { OrderDetailsPanel } from './OrderDetailsPanel';
 import { getCurrentRestaurantBillingTariff } from '../../shared/api/subscriptionsApi';
-import { calculateRestaurantFinance } from './restaurantFinance';
+import { TestOrderBadge } from './TestOrderBadge';
+import { calculateRestaurantFinance, isLiveOrder } from './restaurantFinance';
 import { getBusinessTerms } from '../../shared/businessTerminology';
 import { confirmRoleSignOut } from '../../shared/roleSessionSafety';
 import {
@@ -114,11 +116,12 @@ export function RestaurantAdminWorkspace({
   const logout = useAuthStore((state) => state.logout);
   const today = new Date().toDateString();
   const currentMonth = new Date();
-  const todayOrders = orders.filter((order) => new Date(order.createdAt).toDateString() === today);
+  const liveOrders = useMemo(() => orders.filter(isLiveOrder), [orders]);
+  const todayOrders = liveOrders.filter((order) => new Date(order.createdAt).toDateString() === today);
   const todayRevenue = todayOrders
     .filter((order) => !['cancelled'].includes(order.status))
     .reduce((total, order) => total + order.total, 0);
-  const monthOrders = orders.filter((order) => {
+  const monthOrders = liveOrders.filter((order) => {
     const created = new Date(order.createdAt);
     return created.getFullYear() === currentMonth.getFullYear() && created.getMonth() === currentMonth.getMonth();
   });
@@ -149,11 +152,11 @@ export function RestaurantAdminWorkspace({
       if (customEnd && !Number.isNaN(customEnd.getTime())) end = customEnd;
     }
     if (financePeriod !== 'today' && financePeriod !== 'custom') start.setHours(0, 0, 0, 0);
-    return orders.filter((order) => {
+    return liveOrders.filter((order) => {
       const createdAt = new Date(order.createdAt);
       return createdAt >= start && (!end || createdAt <= end);
     });
-  }, [financePeriod, financeRangeEnd, financeRangeStart, orders]);
+  }, [financePeriod, financeRangeEnd, financeRangeStart, liveOrders]);
   const finance = useMemo(() => calculateRestaurantFinance(financeOrders, billingTariff), [billingTariff, financeOrders]);
   const orderBoardColumns = useMemo(() => getRestaurantOrderBoardColumns(), []);
   const orderBoard = useMemo(
@@ -167,7 +170,7 @@ export function RestaurantAdminWorkspace({
     const match = order.clientName.match(/^Гость\s*№\s*(\d+)$/i);
     return match ? Math.max(highest, Number(match[1])) : highest;
   }, 0) + 1, [orders]);
-  const activeOrders = orders.filter((order) => !['completed', 'delivered', 'cancelled', 'canceled'].includes(order.status));
+  const activeOrders = liveOrders.filter((order) => !['completed', 'delivered', 'cancelled', 'canceled'].includes(order.status));
   const openTab = (nextTab: RestaurantAdminTab) => {
     setTab(nextTab);
     if (nextTab !== 'settings') setSettingsView('home');
@@ -272,7 +275,7 @@ export function RestaurantAdminWorkspace({
   useEffect(() => {
     const knownIds = knownOrderIdsRef.current;
     const newOrderIds = hasLoadedOrdersRef.current
-      ? orders.filter((order) => order.status === 'new' && !knownIds.has(order.id)).map((order) => order.id)
+      ? orders.filter((order) => order.status === 'new' && !order.isTestOrder && !knownIds.has(order.id)).map((order) => order.id)
       : [];
 
     if (newOrderIds.length > 0) {
@@ -306,28 +309,28 @@ export function RestaurantAdminWorkspace({
       <aside className="restaurant-admin-sidebar">
         <BrandLogo compact />
         <nav aria-label="Разделы админки">
-          <button className={tab === 'home' ? 'is-active' : ''} type="button" onClick={() => openTab('home')}><Home />Главная</button>
-          <button className={tab === 'dishes' ? 'is-active' : ''} type="button" onClick={() => openTab('dishes')}><Utensils />Каталог</button>
-          <button className={tab === 'orders' ? 'is-active' : ''} type="button" onClick={() => openTab('orders')}><ClipboardList />Заказы</button>
-          <button className={tab === 'scanner' ? 'is-active' : ''} type="button" onClick={() => openTab('scanner')}><QrCode />Сканер</button>
-          <button className={tab === 'settings' ? 'is-active' : ''} type="button" onClick={() => openTab('settings')}><Settings />Настройки</button>
+          <button className={tab === 'home' ? 'is-active' : ''} aria-current={tab === 'home' ? 'page' : undefined} type="button" onClick={() => openTab('home')}><Home />Главная</button>
+          <button className={tab === 'dishes' ? 'is-active' : ''} aria-current={tab === 'dishes' ? 'page' : undefined} type="button" onClick={() => openTab('dishes')}><Utensils />Каталог</button>
+          <button className={tab === 'orders' ? 'is-active' : ''} aria-current={tab === 'orders' ? 'page' : undefined} type="button" onClick={() => openTab('orders')}><ClipboardList />Заказы</button>
+          <button className={tab === 'scanner' ? 'is-active' : ''} aria-current={tab === 'scanner' ? 'page' : undefined} type="button" onClick={() => openTab('scanner')}><QrCode />Сканер</button>
+          <button className={tab === 'settings' ? 'is-active' : ''} aria-current={tab === 'settings' ? 'page' : undefined} type="button" onClick={() => openTab('settings')}><Settings />Настройки</button>
         </nav>
       </aside>
 
       <div className="restaurant-admin__workspace">
         <section className={tab === 'pos' ? 'restaurant-admin__hero restaurant-admin__hero--compact' : 'restaurant-admin__hero'}>
-          <div>
+          <div className="restaurant-admin__logo" aria-hidden="true">
+            {restaurant.logo_url ? <img src={restaurant.logo_url} alt="" /> : <Store />}
+          </div>
+          <div className="restaurant-admin__identity">
             <span>Панель: {terms.placeLower}</span>
             <h1>{restaurant.name || terms.place}</h1>
-            <p>{restaurant.subtitle || 'Управляйте меню, заказами и доставкой'}</p>
+            {restaurant.subtitle && <p>{restaurant.subtitle}</p>}
           </div>
           <div className="restaurant-admin__hero-actions">
-            <div className="restaurant-admin__logo">
-              {restaurant.logo_url ? <img src={restaurant.logo_url} alt="" /> : <Store />}
-            </div>
-            <button className="restaurant-admin__notification-button" type="button" onClick={onRefreshOrders}>
+            <button className="restaurant-admin__notification-button" type="button" onClick={onRefreshOrders} aria-label="Обновить" title="Обновить">
               <RefreshCcw />
-              Обновить
+              <span className="restaurant-admin__refresh-label">Обновить</span>
             </button>
             {notificationPermission === 'default' && (
               <button
@@ -340,6 +343,7 @@ export function RestaurantAdminWorkspace({
                 <Bell />
               </button>
             )}
+            <OrderIntakeSwitch catalogSlug={catalogSlug} />
           </div>
         </section>
 
@@ -478,10 +482,9 @@ export function RestaurantAdminWorkspace({
                 />
               )}
               <section className="admin-order-board" aria-label="Воронка заказов">
-                <header className="admin-order-board__header">
-                  <div><span>Все заказы</span><strong>{orders.length}</strong></div>
-                  <small>Карточка переходит в следующий этап после действия.</small>
-                </header>
+                <h2 className="admin-order-board__heading">
+                  Все заказы <span>{orders.length}</span>
+                </h2>
                 {orders.length === 0 && (
                   <section className="admin-empty-orders">
                     <ClipboardList />
@@ -507,6 +510,7 @@ export function RestaurantAdminWorkspace({
                                 <strong>#{order.orderNumber}</strong>
                                 <time dateTime={order.createdAt}>{formatOrderTime(order.createdAt)}</time>
                               </span>
+                              {order.isTestOrder && <TestOrderBadge />}
                               <span className="admin-order-card__meta">
                                 {fulfillmentLabels[order.fulfillmentType]} · {getAdminOrderItemsCount(order)} поз.
                               </span>
@@ -603,11 +607,11 @@ export function RestaurantAdminWorkspace({
       </div>
 
       <nav className="restaurant-admin-nav" aria-label={`Панель заведения: ${terms.place}`}>
-        <button className={tab === 'home' ? 'is-active' : ''} type="button" onClick={() => openTab('home')}><Home />Главная</button>
-        <button className={tab === 'dishes' ? 'is-active' : ''} type="button" onClick={() => openTab('dishes')}><Utensils />Каталог</button>
-        <button className={tab === 'orders' ? 'is-active' : ''} type="button" onClick={() => openTab('orders')}><ClipboardList />Заказы</button>
-        <button className={tab === 'scanner' ? 'is-active' : ''} type="button" onClick={() => openTab('scanner')}><QrCode />Сканер</button>
-        <button className={tab === 'settings' ? 'is-active' : ''} type="button" onClick={() => openTab('settings')}><Settings />Настройки</button>
+        <button className={tab === 'home' ? 'is-active' : ''} aria-current={tab === 'home' ? 'page' : undefined} type="button" onClick={() => openTab('home')}><Home />Главная</button>
+        <button className={tab === 'dishes' ? 'is-active' : ''} aria-current={tab === 'dishes' ? 'page' : undefined} type="button" onClick={() => openTab('dishes')}><Utensils />Каталог</button>
+        <button className={tab === 'orders' ? 'is-active' : ''} aria-current={tab === 'orders' ? 'page' : undefined} type="button" onClick={() => openTab('orders')}><ClipboardList />Заказы</button>
+        <button className={tab === 'scanner' ? 'is-active' : ''} aria-current={tab === 'scanner' ? 'page' : undefined} type="button" onClick={() => openTab('scanner')}><QrCode />Сканер</button>
+        <button className={tab === 'settings' ? 'is-active' : ''} aria-current={tab === 'settings' ? 'page' : undefined} type="button" onClick={() => openTab('settings')}><Settings />Настройки</button>
       </nav>
     </main>
   );

@@ -1,0 +1,31 @@
+.order-contact-actions {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.order-contact-actions__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.order-contact-actions__row > :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid #dedbf3;
+  border-radius: 12px;
+  background: white;
+  color: #4831b9;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.order-contact-actions__row svg { width: 17px; height: 17px; flex: none; }
+.order-contact-actions__row button[aria-expanded="true"] { background: #efecff; }
+.order-contact-actions__row button:disabled { color: #737889; background: #f6f7fa; cursor: default; }

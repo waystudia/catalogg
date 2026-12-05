@@ -1,0 +1,43 @@
+.restaurant-admin__intake {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  border: 1px solid #d8dee9;
+  border-radius: 12px;
+  background: white;
+  color: #344054;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+.restaurant-admin__intake-track {
+  width: 30px;
+  height: 18px;
+  flex: none;
+  border-radius: 12px;
+  background: #667085;
+  padding: 3px;
+}
+.restaurant-admin__intake-track::after {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+}
+.restaurant-admin__intake[aria-checked='true'] .restaurant-admin__intake-track { background: #067647; }
+.restaurant-admin__intake[aria-checked='true'] .restaurant-admin__intake-track::after { transform: translateX(12px); }
+.restaurant-admin__intake:disabled { opacity: .65; }
+
+@media (max-width: 767px) {
+  .restaurant-admin__hero-actions:has(.restaurant-admin__intake) {
+    flex-wrap: wrap;
+  }
+  .restaurant-admin__intake {
+    flex: 1 0 100%;
+  }
+}

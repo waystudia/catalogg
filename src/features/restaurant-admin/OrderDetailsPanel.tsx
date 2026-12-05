@@ -1,3 +1,6 @@
+import { useBackAction, useHistoryViewState } from '../../shared/ExactBackNavigation';
+import './OrderContactActions.css';
+import { TestOrderBadge } from './TestOrderBadge';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeft,
@@ -10,7 +13,7 @@ import {
   Truck,
   User
 } from 'lucide-react';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
   assignRestaurantOrderDriver,
@@ -45,7 +48,14 @@ import {
   paymentStatusLabels
 } from './orderPresentation';
 import { calculateDriverCashHandover } from '../order/orderLifecycle';
-import { getRestaurantOrderConversation, sendRestaurantOrderConversation, type OrderConversationMessage } from '../../shared/api/deliveryChatApi';
+import { MerchantClientChat } from './MerchantClientChat';
+
+const positionForms = { one: 'позиция', few: 'позиции', many: 'позиций' };
+const positionRules = new Intl.PluralRules('ru');
+function formatPositionCount(count: number) {
+  const form = positionRules.select(count);
+  return `${count} ${form === 'one' || form === 'few' ? positionForms[form] : positionForms.many}`;
+}
 
 const formatPrice = (value: number) => `${new Intl.NumberFormat('ru-RU').format(value)} ₽`;
 
@@ -234,7 +244,7 @@ export function OrderDetailsPanel({
         <header className="admin-order-work-card__header">
           <button type="button" onClick={onClose} aria-label="Назад к списку заказов"><ArrowLeft /></button>
           <div>
-            <span>Заказ #{order.orderNumber}</span>
+            <span>Заказ #{order.orderNumber} {order.isTestOrder && <TestOrderBadge />}</span>
             <strong>{adminOrderStatusLabels[order.status]}</strong>
             <i data-tone={adminOrderStatusTones[order.status]}>
               <span aria-hidden="true" />
@@ -243,7 +253,7 @@ export function OrderDetailsPanel({
           </div>
           <div className="admin-order-work-card__total">
             <strong>{formatPrice(order.total)}</strong>
-            <small>{orderItemsCount} позиций</small>
+            <small>{formatPositionCount(orderItemsCount)}</small>
           </div>
           <details className="admin-order-more">
             <summary aria-label="Дополнительные действия"><MoreHorizontal /></summary>
@@ -296,7 +306,7 @@ export function OrderDetailsPanel({
             <summary>
               <span className="admin-order-person-card__avatar"><User /></span>
               <span>
-                <small>Данные клиента</small>
+                <small>Клиент</small>
                 <strong>{order.clientName || 'Клиент'}</strong>
                 <small>{order.clientPhone || 'Телефон не указан'}</small>
               </span>
@@ -319,7 +329,7 @@ export function OrderDetailsPanel({
                   {order.driverPhotoUrl ? <img src={order.driverPhotoUrl} alt="" /> : <Truck />}
                 </span>
                 <span>
-                  <small>Данные водителя</small>
+                  <small>Водитель</small>
                   <strong>{order.driverName}</strong>
                   <small>
                     {[order.driverVehicleInfo, order.driverCarNumber].filter(Boolean).join(' · ') || 'Автомобиль не указан'}
@@ -343,7 +353,7 @@ export function OrderDetailsPanel({
             <article className="admin-order-person-card admin-order-person-card--empty">
               <span className="admin-order-person-card__avatar"><Truck /></span>
               <span>
-                <small>Данные водителя</small>
+                <small>Водитель</small>
                 <strong>Водитель не назначен</strong>
                 <small>Карточка появится после принятия заказа</small>
               </span>
@@ -352,7 +362,7 @@ export function OrderDetailsPanel({
         </section>
 
         {visibleComment && <p className="admin-order-comment">{visibleComment}</p>}
-        <RestaurantOrderConversation orderId={order.id} />
+        <OrderContactActions key={order.id} orderId={order.id} clientName={order.clientName || 'Клиент'} clientPhone={phoneHref} driverPhone={order.driverName ? driverPhoneHref : undefined} />
 
         {order.fulfillmentType === 'delivery' && (
           <section className="admin-order-delivery-route" aria-label="Этап доставки">
@@ -554,20 +564,36 @@ export function OrderDetailsPanel({
   );
 }
 
-function RestaurantOrderConversation({ orderId }: { orderId: string }) {
-  const [messages, setMessages] = useState<OrderConversationMessage[]>([]);
-  const [body, setBody] = useState('');
-  const [error, setError] = useState('');
-  const load = useCallback(() => {
-    void getRestaurantOrderConversation(orderId)
-      .then((items) => { setMessages(items); setError(''); })
-      .catch(() => setError('Чат пока недоступен.'));
-  }, [orderId]);
-  useEffect(() => {
-    load();
-    const timer = window.setInterval(load, 10_000);
-    return () => window.clearInterval(timer);
-  }, [load]);
-  const send = async (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (!body.trim()) return; try { await sendRestaurantOrderConversation(orderId, body); setBody(''); load(); } catch { setError('Не удалось отправить сообщение.'); } };
-  return <section className="admin-order-chat" aria-label="Чат по заказу"><header><MessageCircle /><span><strong>Чат по заказу</strong><small>Клиент и курьер увидят сообщения здесь</small></span></header><div>{messages.map((message) => <p data-own={message.senderRole === 'restaurant'} key={message.id}><b>{message.senderRole === 'restaurant' ? 'Вы' : message.senderRole === 'client' ? 'Клиент' : 'Курьер'}: </b>{message.body}</p>)}</div>{error && <small className="form-error">{error}</small>}<form onSubmit={send}><input value={body} onChange={(event) => setBody(event.target.value)} maxLength={1000} placeholder="Сообщение"/><button type="submit" disabled={!body.trim()}>Отправить</button></form></section>;
+function OrderContactActions({ orderId, clientName, clientPhone, driverPhone }: {
+  orderId: string;
+  clientName: string;
+  clientPhone?: string | null;
+  driverPhone?: string | null;
+}) {
+  const [panel, setPanel] = useState<'call' | null>(null);
+  const [chatOpen, openChat, replaceChat] = useHistoryViewState('merchant.clientChat.' + orderId, false, { preserveScroll: true });
+  const closeChat = useBackAction(() => replaceChat(false));
+  const singlePhone = clientPhone || driverPhone;
+  return (
+    <section className="order-contact-actions" aria-label="Связь по заказу">
+      <div className="order-contact-actions__row">
+        {singlePhone && !(clientPhone && driverPhone) ? (
+          <a href={singlePhone} aria-label={clientPhone ? 'Позвонить клиенту' : 'Позвонить водителю'}><Phone />Позвонить</a>
+        ) : (
+          <button type="button" disabled={!singlePhone} aria-expanded={panel === 'call'}
+            onClick={() => setPanel(panel === 'call' ? null : 'call')}><Phone />Позвонить</button>
+        )}
+        <button type="button" aria-haspopup="dialog" onClick={() => openChat(true)}>
+          <MessageCircle />Написать
+        </button>
+      </div>
+      {panel === 'call' && clientPhone && driverPhone && (
+        <div className="order-contact-actions__row" aria-label="Кому позвонить">
+          <a href={clientPhone}>Клиенту</a>
+          <a href={driverPhone}>Водителю</a>
+        </div>
+      )}
+      {chatOpen && <MerchantClientChat orderId={orderId} clientName={clientName} onClose={closeChat} />}
+    </section>
+  );
 }

@@ -26,9 +26,9 @@ describe('partner application intake', () => {
 
   it('submits the live form to Supabase and renders a real application number', () => {
     assert.match(apiSource, /supabase\.rpc\('submit_partner_application'/);
-    assert.match(flowSource, /Заявка отправлена/);
-    assert.match(flowSource, /applicationId\.slice/);
+    assert.match(flowSource, /registerPartnerDemo/);
+    assert.match(flowSource, /navigate\('\/partner-demo'/);
     assert.doesNotMatch(flowSource, /Демо-режим/);
-    assert.doesNotMatch(flowSource, /name="password"/);
+    assert.match(flowSource, /name="password"/);
   });
 });

@@ -37,6 +37,7 @@ type AdminStore = {
 type OrderStore = {
   mode: OrderMode;
   cabinId: string;
+  catalogDeliveryAddressKey?: string;
   deliveryCity: string;
   deliverySettlement: string;
   deliveryAddress: string;

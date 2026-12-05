@@ -5,7 +5,7 @@ import {
   supabase
 } from '../supabase';
 import { copySupabaseSessionToScope, getSupabaseAuthScope } from '../supabaseAuthScope';
-import { loginClientAccount } from './clientAccountApi';
+import { loginClientAccount, loginCurrentAuthClientAccount } from './clientAccountApi';
 import { normalizeLoginPhone } from '../loginIdentifier';
 
 export type StaffLoginRole = 'restaurant' | 'driver';
@@ -19,7 +19,7 @@ const isRestaurantRedirect = (redirect: string) =>
   /^\/[^/]+\/dashboard(?:\/|$)/.test(redirect);
 
 export const assertExpectedLoginRole = (redirect: string, expectedRole?: StaffLoginRole) => {
-  if (!expectedRole) return;
+  if (!expectedRole || redirect === '/partner-demo') return;
 
   if (expectedRole === 'driver') {
     if (redirect === '/driver') return;
@@ -164,6 +164,9 @@ export async function resolveLoginRedirect(
   const { data, error } = await signInWithPasswordResilient(identifier, password);
   if (error) {
     const message = error.message.toLowerCase();
+    if (("code" in error && error.code === "email_not_confirmed") || message.includes("email not confirmed")) {
+      throw new Error("Почта не подтверждена. Откройте письмо с подтверждением или обратитесь в поддержку WayYaam.");
+    }
     if (message.includes('invalid login credentials')) {
       throw new Error('Неверный телефон, email или пароль.');
     }
@@ -199,6 +202,7 @@ export async function resolveUnifiedLogin(identifier: string, password: string) 
 
   try {
     const redirect = await resolveLoginRedirect(normalizedIdentifier, password);
+    if (redirect === '/profile') await loginCurrentAuthClientAccount();
     if (redirect && redirect !== '/') return redirect;
   } catch (error) {
     if (usesEmail || !isCredentialError(error)) throw error;

@@ -48,6 +48,7 @@ import {
   changeDriverPassword,
   completeDeliveryProgress,
   confirmDriverDeliveryHandoff,
+  confirmDriverRestaurantCash,
   confirmDriverPickup,
   demoDriverId,
   getAuthenticatedDriverId,
@@ -213,29 +214,30 @@ const deliveryStatusProgress: Record<DeliveryStatus, number> = {
 const latestDeliveryStatus = (first: DeliveryStatus, second: DeliveryStatus) =>
   deliveryStatusProgress[second] > deliveryStatusProgress[first] ? second : first;
 
-function DriverCashPaymentHandover({
-  deliveryId,
-  clientTotal,
-  courierPayout,
-  businessType
-}: {
-  deliveryId: string;
-  clientTotal: number;
-  courierPayout: number;
-  businessType: DeliveryOffer['businessType'];
-}) {
-  const terms = getBusinessTerms(businessType);
-  const storageKey = `driver-cash-handed-over:${deliveryId}`;
-  const [moneyHandedOver, setMoneyHandedOver] = useState(false);
-  const restaurantCashAmount = calculateDriverCashHandover({ clientTotal, courierPayout });
+function driverRestaurantCashAmount(delivery: DeliveryOffer) {
+  return delivery.restaurantCashAmount ?? calculateDriverCashHandover({
+    clientTotal: delivery.orderTotal,
+    courierPayout: delivery.deliveryFee
+  });
+}
 
-  useEffect(() => {
-    setMoneyHandedOver(window.sessionStorage.getItem(storageKey) === 'true');
-  }, [storageKey]);
+function DriverCashPaymentHandover({ delivery }: { delivery: DeliveryOffer }) {
+  const terms = getBusinessTerms(delivery.businessType);
+  const [receipt, setReceipt] = useState('');
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const moneyHandedOver = delivery.driverCashConfirmedAt || receipt;
 
-  const confirmMoneyHandedOver = () => {
-    window.sessionStorage.setItem(storageKey, 'true');
-    setMoneyHandedOver(true);
+  const confirmMoneyHandedOver = async () => {
+    setPending(true);
+    setError('');
+    try {
+      setReceipt(await confirmDriverRestaurantCash(delivery.deliveryId));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Не удалось подтвердить передачу денег.');
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
@@ -243,18 +245,19 @@ function DriverCashPaymentHandover({
       <p>
         {moneyHandedOver
           ? `Деньги переданы. Ожидайте подтверждения оплаты ${terms.placeInstrumental}.`
-          : `Передайте ${terms.placeDative} ${formatPrice(restaurantCashAmount)}. Ваши ${formatPrice(courierPayout)} уже удержаны из суммы ${terms.placeGenitive}.`}
+          : `Передайте ${terms.placeDative} ${formatPrice(driverRestaurantCashAmount(delivery))}.`}
       </p>
       {moneyHandedOver ? (
         <p className="driver-cash-handover__confirmed">Деньги переданы ✓</p>
       ) : (
         <DriverSwipeAction
-          disabled={false}
-          isLoading={false}
+          disabled={pending}
+          isLoading={pending}
           label="Я передал деньги"
           onConfirm={confirmMoneyHandedOver}
         />
       )}
+      {error && <p role="alert">{error}</p>}
       <small>После подтверждения {terms.placeInstrumental} появится QR, затем станет доступна кнопка «Забрал заказ».</small>
     </section>
   );
@@ -1574,7 +1577,7 @@ export function DriverActiveScreen({ delivery }: { delivery: DeliveryOffer | nul
           <span><small>Тип оплаты</small><strong>{currentDelivery.paymentMethod === 'cash' ? 'Наличными' : 'Переводом'}</strong></span>
           {currentDelivery.paymentMethod === 'cash' && <>
             <span><small>Получить от клиента</small><strong>{formatPrice(currentDelivery.orderTotal)}</strong></span>
-            <span><small>Передать заведению</small><strong>{formatPrice(calculateDriverCashHandover({ clientTotal: currentDelivery.orderTotal, courierPayout: currentDelivery.deliveryFee }))}</strong></span>
+            <span><small>Передать заведению</small><strong>{formatPrice(driverRestaurantCashAmount(currentDelivery))}</strong></span>
           </>}
         </div>
         <div className="driver-active-order-card__contact-tabs" role="tablist" aria-label="Контакты заказа">
@@ -1595,10 +1598,8 @@ export function DriverActiveScreen({ delivery }: { delivery: DeliveryOffer | nul
         {waitingForQr && <Link className="driver-active-order-card__qr" to="/driver/qr"><QrCode />Показать QR ресторану</Link>}
         {waitingForCashConfirmation && (
           <DriverCashPaymentHandover
-            businessType={currentDelivery.businessType}
-            deliveryId={currentDelivery.deliveryId}
-            clientTotal={currentDelivery.orderTotal}
-            courierPayout={currentDelivery.deliveryFee}
+            key={currentDelivery.deliveryId}
+            delivery={currentDelivery}
           />
         )}
         {!waitingForCashConfirmation && waitingForQr && (

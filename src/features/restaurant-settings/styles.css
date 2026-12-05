@@ -531,3 +531,81 @@
 .delivery-settings-point-label strong {
   color: #101828;
 }
+
+@media (max-width: 420px) {
+  .restaurant-settings-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .restaurant-settings-tiles button,
+  .delivery-settings-tiles button {
+    min-height: 84px;
+    gap: 6px;
+    padding: 8px;
+    font-size: 13px;
+  }
+
+  .delivery-settings-detail,
+  .delivery-settings-switches,
+  .restaurant-courier-linker,
+  .restaurant-courier-linker > label {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .delivery-settings-switches :is(input:not([type='checkbox']), select) {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .delivery-settings-grid,
+  .delivery-settings-backup > div,
+  .restaurant-courier-list article .restaurant-courier-classifier {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-screen .background-mode {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .settings-screen .background-mode button {
+    flex: 1 0 auto;
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+
+  .category-settings-screen .tag-edit-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .category-settings-screen .tag-edit-field--name {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-shell--settings .settings-header {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 6px;
+  }
+
+  .app-shell--settings .settings-header .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .app-shell--settings .settings-header h1 {
+    font-size: clamp(20px, 6.4vw, 24px);
+    overflow-wrap: normal;
+    word-break: normal;
+    text-wrap: balance;
+  }
+
+  .delivery-settings-tiles--details button {
+    padding-inline: 4px;
+    overflow-wrap: normal;
+  }
+}

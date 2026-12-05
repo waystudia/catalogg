@@ -1,3 +1,5 @@
+import { getMerchantClientChat, sendMerchantClientChat } from '../../shared/api/merchantClientChatApi';
+import { getClientOrderHandoffState, confirmClientOrderReceipt, type ClientOrderHandoffState } from '../../shared/api/clientPlatformApi';
 import { useExactBack, useHistoryViewState } from '../../shared/ExactBackNavigation';
 import { OrderDetailActions } from './OrderDetailActions';
 import { getOrderStage, getOrderPlaceName } from './orderDetailPresentation';
@@ -7,7 +9,7 @@ import type { Product } from '../../entities/models';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { buildClientAuthPath, getStoredClientSessionToken } from '../../shared/api/clientAccountApi';
-import { getClientDeliveryChat, sendClientDeliveryChat, getClientOrderConversation, sendClientOrderConversation, type DeliveryChatMessage, type OrderConversationMessage } from '../../shared/api/deliveryChatApi';
+import { getClientDeliveryChat, sendClientDeliveryChat, type DeliveryChatMessage, type OrderConversationMessage } from '../../shared/api/deliveryChatApi';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Check, Phone, MessageCircle, Store, UserRound, ChefHat, Truck, PackageCheck, Clock3, WifiOff, X } from 'lucide-react';
 import { useClientPlatformStore } from '../client-platform/store';
@@ -166,6 +168,54 @@ export function PublicOrderStatusScreen({
   );
 }
 
+function ClientReceipt({ orderId }: { orderId: string }) {
+  const [handoff, setHandoff] = useState<ClientOrderHandoffState | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const received = Boolean(handoff?.clientReceivedAt);
+
+  useEffect(() => {
+    if (received) return;
+    let active = true;
+    let timer: number | undefined;
+    const poll = async () => {
+      try {
+        const state = await getClientOrderHandoffState(orderId);
+        if (active) setHandoff(current => current?.clientReceivedAt ? current : state);
+      } finally {
+        if (active) timer = window.setTimeout(poll, 4000);
+      }
+    };
+    void poll();
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [orderId, received]);
+
+  if (received) return <p role="status">Получение подтверждено</p>;
+  if (!handoff?.driverHandedToClientAt) return null;
+  const confirm = async () => {
+    if (pending) return;
+    setPending(true);
+    setError('');
+    try {
+      const confirmed = await confirmClientOrderReceipt(orderId);
+      if (!confirmed.clientReceivedAt) throw new Error('Не удалось подтвердить получение. Попробуйте ещё раз.');
+      setHandoff(confirmed);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Не удалось подтвердить получение. Попробуйте ещё раз.');
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return <section aria-label="Получение заказа">
+    <p>Водитель отметил передачу заказа.</p>
+    <button type="button" className="restaurant-primary-button" disabled={pending} onClick={() => void confirm()}>
+      {pending ? 'Подтверждаем…' : 'Получил заказ'}
+    </button>
+    {error && <p role="alert">{error}</p>}
+  </section>;
+}
+
 type LiveDetailItem = { id: string; name: string; imageUrl?: string; quantity: number; price: number; total: number };
 function OrderLiveDetail({ name, total, orderType, address, status, items, savedOrder, restaurantId, businessType, products, restaurantAddress, restaurantLat, restaurantLng, stale = false, refreshing, onRefresh, catalogSlug, orderId, restaurantWhatsapp, driverName, driverPhone, isDelivery }: {
   name: string; total: number; orderType: string; address: string; status: RestaurantOrderStatus | null;
@@ -189,6 +239,7 @@ function OrderLiveDetail({ name, total, orderType, address, status, items, saved
     <article className="live-order__card">
       <div className="live-order__restaurant"><span><strong>{placeName}</strong><small>{orderType}{address ? ` · ${address}` : ''}</small></span><b>{formatPrice(total)}</b></div>
       <div className="live-order__status"><div className="live-order__status-title"><strong>{stale ? `Последний известный статус: ${statusText}` : statusText}</strong><button type="button" disabled={refreshing} onClick={onRefresh}>{refreshing ? 'Обновляем…' : 'Обновить статус'}</button></div>{!cancelled && <ol className="live-order__steps" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-label="Этапы заказа">{steps.map((label, index) => <li key={label} aria-current={index === progress ? 'step' : undefined}><i className={index <= progress ? 'is-active' : ''} /><small>{label}</small></li>)}</ol>}</div>
+      {isDelivery && !cancelled && status !== 'completed' && status !== 'delivered' && getStoredClientSessionToken() && <ClientReceipt key={orderId} orderId={orderId} />}
       <div className="live-order__items-heading"><h3>Состав заказа · {items.length} {items.length === 1 ? 'позиция' : items.length >= 2 && items.length <= 4 ? 'позиции' : 'позиций'}</h3>{items.length > 2 && <button type="button" aria-expanded={showAllItems} onClick={() => setShowAllItems(!showAllItems)}>{showAllItems ? 'Свернуть' : 'Показать все'}</button>}</div>
       {(showAllItems ? items : items.slice(0, 2)).map((item) => <div className="live-order__item" key={item.id}><SafeImage preview src={item.imageUrl || ''} alt="" width={100} height={80} /><span><strong>{item.name}</strong><small>{item.quantity} × {formatPrice(item.price)}</small></span><b>{formatPrice(item.total)}</b></div>)}
       <OrderContacts catalogSlug={catalogSlug} restaurantName={placeName} restaurantTypeLabel={getOrderPlaceName('', businessType).trim()} orderId={orderId} restaurantWhatsapp={restaurantWhatsapp} courierAssigned={courierAssigned} driverName={driverName} driverPhone={driverPhone} />
@@ -246,7 +297,7 @@ function RestaurantOrderChatScreen({ orderId, restaurantName, onBack }: { orderI
       setError('Войдите в аккаунт, чтобы написать заведению.');
       return;
     }
-    void getClientOrderConversation(token, orderId)
+    void getMerchantClientChat(orderId, token)
       .then((result) => { setMessages(result); setError(''); })
       .catch((cause) => setError(cause instanceof Error ? cause.message : 'Не удалось открыть чат.'));
   }, [orderId, token]);
@@ -256,6 +307,6 @@ function RestaurantOrderChatScreen({ orderId, restaurantName, onBack }: { orderI
     return () => window.clearInterval(timer);
   }, [load]);
   useEffect(() => { lastMessageRef.current?.scrollIntoView({ block: 'end' }); }, [messages]);
-  const send = async (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (!token || !body.trim()) return; try { await sendClientOrderConversation(token, orderId, body); setBody(''); load(); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Не удалось отправить сообщение.'); } };
-  return <main className="order-chat-screen"><header className="order-chat-screen__header"><button type="button" aria-label="Назад к заказу" onClick={onBack}>‹</button><div><strong>{restaurantName}</strong><small>Чат по заказу</small></div></header><section className="order-chat-screen__messages" aria-label={`Переписка с ${restaurantName}`}>{messages.length ? messages.map((message) => <p data-role={message.senderRole} key={message.id}><b>{message.senderRole === 'client' ? 'Вы' : message.senderRole === 'restaurant' ? restaurantName : 'Курьер'}: </b>{message.body}</p>) : <p className="order-chat-screen__empty">Начните переписку с заведением.</p>}{error && <p className="order-chat-screen__error" role="alert">{error}</p>}<div ref={lastMessageRef} /></section><form className="order-chat-screen__composer" onSubmit={send}><input aria-label="Сообщение заведению" value={body} onChange={(event) => setBody(event.target.value)} maxLength={1000} placeholder="Сообщение" autoFocus/><button type="submit" disabled={!body.trim() || !token}>Отправить</button></form></main>;
+  const send = async (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (!token || !body.trim()) return; try { await sendMerchantClientChat(orderId, body, token); setBody(''); load(); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Не удалось отправить сообщение.'); } };
+  return <main className="order-chat-screen"><header className="order-chat-screen__header"><button type="button" aria-label="Назад к заказу" onClick={onBack}>‹</button><div><strong>{restaurantName}</strong><small>Личный чат</small></div></header><section className="order-chat-screen__messages" aria-label={`Переписка с ${restaurantName}`}>{messages.length ? messages.map((message) => <p data-role={message.senderRole} key={message.id}><b>{message.senderRole === 'client' ? 'Вы' : message.senderRole === 'restaurant' ? restaurantName : 'Курьер'}: </b>{message.body}</p>) : <p className="order-chat-screen__empty">Начните переписку с заведением.</p>}{error && <p className="order-chat-screen__error" role="alert">{error}</p>}<div ref={lastMessageRef} /></section><form className="order-chat-screen__composer" onSubmit={send}><input aria-label="Сообщение заведению" value={body} onChange={(event) => setBody(event.target.value)} maxLength={1000} placeholder="Сообщение" autoFocus/><button type="submit" disabled={!body.trim() || !token}>Отправить</button></form></main>;
 }

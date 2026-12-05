@@ -46,6 +46,8 @@ export type DeliveryOffer = DriverDeliveryView & {
   readonly routeEtaMin: number;
   readonly paymentMethod: 'cash' | 'bank_transfer';
   readonly restaurantPaymentConfirmed: boolean;
+  readonly driverCashConfirmedAt?: string | null;
+  readonly restaurantCashAmount?: number;
   readonly pickupQrConfirmed: boolean;
   readonly pickupQrExpiresAt?: string;
   readonly driverHandedToClientAt?: string | null;
@@ -92,6 +94,9 @@ type DeliveryRow = {
   pickup_qr_token: string | null;
   pickup_qr_expires_at: string | null;
   pickup_qr_confirmed_at?: string | null;
+  driver_restaurant_order_payment_confirmed_at?: string | null;
+  driver_restaurant_order_payment_amount?: number | null;
+  restaurant_funds_delivery?: boolean;
   driver_handed_to_client_at?: string | null;
   client_received_at?: string | null;
   assigned_at: string | null;
@@ -592,6 +597,10 @@ const rowToOffer = (
     routeEtaMin: row.estimated_time_min ?? 20,
     paymentMethod: order.payment_method === 'cash' ? 'cash' : 'bank_transfer',
     restaurantPaymentConfirmed: Boolean(order.restaurant_payment_confirmed_at),
+    driverCashConfirmedAt: row.driver_restaurant_order_payment_confirmed_at ?? null,
+    restaurantCashAmount: row.driver_restaurant_order_payment_amount ?? Math.max(0,
+      Number(order.total ?? order.total_amount ?? 0) - (row.restaurant_funds_delivery ? 0 : Number(row.offered_fee ?? 0))
+    ),
     pickupQrConfirmed: Boolean(row.pickup_qr_confirmed_at),
     pickupQrExpiresAt: row.pickup_qr_expires_at ?? undefined,
     driverHandedToClientAt: row.driver_handed_to_client_at ?? null,
@@ -1104,6 +1113,19 @@ export async function completeDeliveryProgress(deliveryId: string) {
     throw new Error('Завершение доступно после подтверждения получения клиентом.');
   }
   throw error;
+}
+
+export async function confirmDriverRestaurantCash(deliveryId: string): Promise<string> {
+  if (!supabase) throw new Error('Для подтверждения требуется подключение к серверу.');
+  const { data, error } = await withDriverRequestTimeout(
+    supabase.rpc('confirm_current_driver_restaurant_order_payment', { target_delivery_id: deliveryId }),
+    'Не удалось получить подтверждение. Проверьте связь и повторите.',
+    15_000
+  );
+  if (error || !data || typeof data.confirmed_at !== 'string' || !data.confirmed_at) {
+    throw new Error('Сервер не подтвердил передачу денег. Обновите заказ и повторите.');
+  }
+  return data.confirmed_at;
 }
 
 export async function confirmDriverDeliveryHandoff(deliveryId: string) {

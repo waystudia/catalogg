@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BUSINESS_TYPES } from '../businessTerminology';
 
 const transliteration: Record<string, string> = {
   а: 'a',
@@ -59,6 +60,10 @@ export function isStrongPassword(value: string) {
   );
 }
 
+export function isBusinessPassword(value: string) {
+  return value.length >= 8 && value.length <= 72;
+}
+
 const pickSecureChar = (characters: string) => {
   const bytes = new Uint32Array(1);
   crypto.getRandomValues(bytes);
@@ -105,10 +110,10 @@ export const createClientSchema = z.object({
   phone: z.string().trim().max(30, 'Максимум 30 символов').optional(),
   primaryCity: z.string().trim().max(120, 'Максимум 120 символов').optional(),
   serviceSettlementsText: z.string().trim().max(1500, 'Слишком длинный список').optional(),
-  password: z.string().refine(isStrongPassword, 'Минимум 10 символов: A-z, цифра и спецсимвол'),
+  password: z.string().refine(isBusinessPassword, 'От 8 до 72 символов, без обязательных спецсимволов'),
   templateVersionId: z.string().uuid('Выберите шаблон'),
-  businessType: z.enum(['restaurant', 'coffee_shop', 'confectionery']),
-  templateType: z.enum(['restaurant', 'coffee_shop', 'confectionery']),
+  businessType: z.enum(BUSINESS_TYPES),
+  templateType: z.enum(BUSINESS_TYPES),
   seedDemoMenu: z.boolean().default(false),
   planId: z.string().optional(),
   subscriptionEndsAt: z.string().optional(),

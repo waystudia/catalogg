@@ -17,6 +17,7 @@ const toMarketplaceItem = (dish: ClientDish, restaurant: ClientRestaurant): Mark
   subtitle: dish.description,
   imageUrl: dish.imageUrl,
   price: dish.price,
+  oldPrice: dish.oldPrice,
   rating: restaurant.rating,
   estimatedTime: `${restaurant.deliveryTimeFrom}–${restaurant.deliveryTimeTo} мин`,
   categoryId: dish.categorySlug,

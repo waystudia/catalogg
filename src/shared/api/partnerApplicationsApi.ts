@@ -10,6 +10,7 @@ export type PartnerApplication = {
   details: Record<string, unknown>;
   status: 'pending' | 'reviewing' | 'approved' | 'rejected';
   created_at: string;
+  demo_user_id?: string | null;
 };
 
 export const partnerApplicationsPageSize = 25;
@@ -24,7 +25,7 @@ export async function getPartnerApplications(page: number): Promise<{ items: Par
   if (!supabase) throw new Error('База заявок недоступна.');
   const offset = (page - 1) * partnerApplicationsPageSize;
   const { data, count, error } = await supabase.from('partner_applications')
-    .select('id, application_kind, applicant_name, applicant_phone, applicant_email, details, status, created_at', { count: 'exact' })
+    .select('id, application_kind, applicant_name, applicant_phone, applicant_email, details, status, created_at, demo_user_id', { count: 'exact' })
     .order('created_at', { ascending: false }).order('id', { ascending: false })
     .range(offset, offset + partnerApplicationsPageSize - 1);
   if (error) throw error;

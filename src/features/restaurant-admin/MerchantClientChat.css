@@ -1,0 +1,26 @@
+.merchant-client-chat[open] {
+  position: fixed; inset: 0; margin: auto; padding: 0; box-sizing: border-box;
+  width: min(100%, 650px); height: 100dvh; max-width: 100%; max-height: 100dvh;
+  border: 0; background: #f7f7fb; color: #172033;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.merchant-client-chat::backdrop { background: #18203965; }
+.merchant-client-chat > header, .merchant-client-chat > form {
+  display: flex; align-items: center; flex: none; gap: 10px; padding: 8px 12px; background: white;
+}
+.merchant-client-chat > header { border-bottom: 1px solid #e4e6ef; padding-top: max(8px,env(safe-area-inset-top)); }
+.merchant-client-chat > header div { display: grid; min-width: 0; }
+.merchant-client-chat > header strong { overflow-wrap: anywhere; font-size: 17px; }
+.merchant-client-chat small, .merchant-client-chat time { color: #626b80; }
+.merchant-client-chat button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; cursor: pointer; }
+.merchant-client-chat header button { color: inherit; background: white; border: 1px solid #dfe3ef; }
+.merchant-client-chat svg { width: 20px; height: 20px; }
+.merchant-client-chat__feed { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 7px; padding: 14px 12px; }
+.merchant-client-chat__feed > small { margin: auto; }
+.merchant-client-chat__feed > p { align-self: flex-start; max-width: 84%; padding: 8px 12px; margin: 0; background: white; border-radius: 14px 14px 14px 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.merchant-client-chat__feed > p[data-own="true"] { align-self: flex-end; background: #ede9ff; border-radius: 14px 14px 4px 14px; }
+.merchant-client-chat time { display: block; text-align: end; font-size: 11px; }
+.merchant-client-chat > form { border-top: 1px solid #e4e6ef; padding-bottom: max(8px,env(safe-area-inset-bottom)); }
+.merchant-client-chat input { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; border: 1px solid #d9dceb; border-radius: 14px; font: inherit; font-size: 16px; padding: 0 12px; }
+.merchant-client-chat form button { border: 0; background: #5b3df4; color: white; }
+.merchant-client-chat form button:disabled { opacity: .45; }

@@ -879,7 +879,8 @@ export function CatalogScreen({
     ...realSections
   ];
   const isFlowCategory = Boolean(flowAction?.categoryId && realSections.some((section) => section.id === flowAction.categoryId));
-  const preparationLabel = deliverySettings?.default_preparation_minutes
+  const isGroceryStore = restaurant?.business_type === 'grocery';
+  const preparationLabel = (!isGroceryStore || deliverySettings?.enable_delivery) && deliverySettings?.default_preparation_minutes
     ? `${Math.max(10, deliverySettings.default_preparation_minutes)}-${Math.min(60, Math.max(10, deliverySettings.default_preparation_minutes) + 20)} мин`
     : '';
   const freeDeliveryLabel = deliverySettings?.free_delivery_from
@@ -989,13 +990,16 @@ export function CatalogScreen({
               <div>
                 <h1>{restaurant.name}</h1>
                 {restaurant.subtitle && <p>{restaurant.subtitle}</p>}
+                {isGroceryStore && restaurant.address && <p>{restaurant.mapLink?.startsWith('https://')
+                  ? <a href={restaurant.mapLink} target="_blank" rel="noreferrer">{restaurant.address}</a>
+                  : restaurant.address}</p>}
               </div>
             </section>
-            {(preparationLabel || freeDeliveryLabel) && (
+            {(preparationLabel || freeDeliveryLabel || (isGroceryStore && reviewCount > 0)) && (
               <section className="restaurant-menu-highlights" aria-label={`Информация о заведении: ${terms.place}`}>
-                <button type="button" onClick={onReviews} aria-label={`Открыть отзывы: ${reviewRating.toFixed(1)}, ${formatReviewCount(reviewCount)}`}>
+                {(!isGroceryStore || reviewCount > 0) && <button type="button" onClick={onReviews} aria-label={`Открыть отзывы: ${reviewRating.toFixed(1)}, ${formatReviewCount(reviewCount)}`}>
                   <Star /> <strong>{reviewRating.toFixed(1)}</strong>
-                </button>
+                </button>}
                 {preparationLabel && <span title={`Готовка ${preparationLabel}`}><Timer /> <strong>{preparationLabel}</strong></span>}
                 {freeDeliveryLabel && <span title={`Бесплатная доставка ${freeDeliveryLabel}`}><Truck /> <strong>{freeDeliveryLabel}</strong></span>}
               </section>
@@ -1127,7 +1131,7 @@ export function CatalogScreen({
             </div>
           </section>
         ))}
-        {sections.length === 0 && <p className="catalog-empty">По вашему запросу ничего не найдено.</p>}
+        {sections.length === 0 && <p className="catalog-empty">{isGroceryStore && !normalizedQuery ? 'Каталог товаров пока не заполнен.' : 'По вашему запросу ничего не найдено.'}</p>}
       </div>
       {isFlowCategory && flowAction?.selectedId && (
         <button className="flow-continue-bar" type="button" onClick={flowAction.onContinue}>
@@ -1696,7 +1700,7 @@ function AppContent({
   const navigate = useNavigate();
   const location = useLocation();
   const restoringNavigation = useIsHistoryRestoration();
-  const backFromLocalScreen = useExactBack(() => replaceScreen('home'));
+  const backFromLocalScreen = useExactBack(() => replaceScreen(routeSection === 'dishes' ? 'admin-home' : 'home'));
   const returnFromProduct = useExactBack(() => fallbackFromProduct());
   const backFromOrder = useExactBack(() => returnFromPublicOrder(navigate, location.state, catalogSlug));
   const backToPlatform = useExactBack('/');
@@ -1767,18 +1771,19 @@ function AppContent({
   const restaurantReviewSummary = summarizeRestaurantReviews(restaurantReviews);
   const themeStore = useThemeStore((state) => state.theme);
   const updateTheme = useThemeStore((state) => state.updateTheme);
+  const pendingThemeEdit = useRef<{ slug: string; theme: ThemeSettings } | null>(null);
   const isAdmin = useAuthStore((state) => state.isAdmin);
   const setAdmin = useAuthStore((state) => state.setAdmin);
   const [adminSessionChecked, setAdminSessionChecked] = useState(false);
   const [adminEditor, setAdminEditor] = useHistoryViewState<'dish' | 'categories' | 'design' | 'settings' | null>('catalog.editor', null);
-  const [screen, setScreen, replaceScreen] = useHistoryViewState<Screen>('catalog.screen', () => routeSection === 'checkout' ? 'checkout' : routeSection === 'payments' ? 'settings-payments' : ['dashboard', 'orders', 'finance', 'settings', 'scanner', 'pos'].includes(routeSection ?? '') ? 'admin-home' : routeSection === 'dishes' ? 'catalog' : 'home');
+  const [screen, setScreen, replaceScreen] = useHistoryViewState<Screen>('catalog.screen', () => routeSection === 'checkout' ? 'checkout' : routeSection === 'payments' ? 'settings-payments' : ['dashboard', 'orders', 'dishes', 'finance', 'settings', 'scanner', 'pos'].includes(routeSection ?? '') ? 'admin-home' : 'home');
   const catalogScrollPositionRef = useRef(0);
   const [catalogCategory, setCatalogCategory] = useState('all');
   const [drinkCategory, setDrinkCategory] = useState('all');
   const [selectedProduct, setSelectedProduct, replaceSelectedProduct] = useHistoryViewState<Product | null>('catalog.selectedProduct', null);
   const [editingProduct, setEditingProduct] = useHistoryViewState<Product | null>('catalog.editingProduct', null);
   const [isCartOpen, setIsCartOpen, replaceCartOpen] = useHistoryViewState('catalog.cart', false);
-  const { openCheckout, goBackFromCheckout, closeCart, collapseCartToCatalog } = useCheckoutNavigation(catalogSlug, screen, replaceScreen, replaceCartOpen, isCartOpen);
+  const { openCheckout, openSubmittedOrder, goBackFromCheckout, closeCart, collapseCartToCatalog } = useCheckoutNavigation(catalogSlug, screen, replaceScreen, replaceCartOpen, isCartOpen);
   const backFromCart = useExactBack(closeCart);
   const [showAfterOrderPanel, setShowAfterOrderPanel] = useState(false);
   const [orderFlow, setOrderFlow] = useState<OrderFlowState>({ step: 'done', selectedByCategory: {} });
@@ -1969,15 +1974,17 @@ function AppContent({
     }
   }, [cartCount]);
 
+  const syncedRoute = useRef<{ slug: string; section: typeof routeSection; admin: boolean } | null>(null);
   useEffect(() => {
-    if (restoringNavigation) return;
+    const previous = syncedRoute.current;
+    syncedRoute.current = { slug: catalogSlug, section: routeSection, admin: isAdmin };
+    // A local screen also pushes history on the current route. Keep the selected
+    // screen when coming out of a Back restoration on that same route.
+    if (restoringNavigation || (
+      previous?.slug === catalogSlug && previous.section === routeSection && previous.admin === isAdmin
+    )) return;
     if (routeSection === 'checkout' && !isAdmin) {
       replaceScreen('checkout');
-      return;
-    }
-    if (routeSection === 'dishes' && isAdmin) {
-      setCatalogCategory('all');
-      replaceScreen('catalog');
       return;
     }
     if (routeSection === 'dashboard' || routeSection === 'orders' || routeSection === 'dishes' || routeSection === 'finance' || routeSection === 'settings' || routeSection === 'scanner') {
@@ -1986,7 +1993,7 @@ function AppContent({
     if (routeSection === 'payments') {
       replaceScreen('settings-payments');
     }
-  }, [isAdmin, routeSection, restoringNavigation, replaceScreen]);
+  }, [catalogSlug, isAdmin, routeSection, restoringNavigation, replaceScreen]);
 
   useEffect(() => {
     setLoadingGraceExpired(false);
@@ -1999,7 +2006,7 @@ function AppContent({
   }, [catalogSlug, data, isPlaceholderData]);
 
   useEffect(() => {
-    if (data?.theme) {
+    if (data?.theme && pendingThemeEdit.current?.slug !== catalogSlug) {
       updateTheme(data.theme);
     }
     if (data?.photoQuality) {
@@ -2260,9 +2267,21 @@ function AppContent({
   };
 
   const saveTheme = (patch: Partial<ThemeSettings>) => {
-    const next = { ...themeStore, ...patch };
+    const next = { ...useThemeStore.getState().theme, ...patch };
+    const edit = { slug: catalogSlug, theme: next };
+    pendingThemeEdit.current = edit;
     updateTheme(patch);
-    persist(saveThemeToSupabase(next));
+    persist(saveThemeToSupabase(next, catalogSlug).then(() => {
+      if (pendingThemeEdit.current !== edit) return;
+      queryClient.setQueryData<CatalogSnapshot>(catalogQueryKey, current => {
+        if (!current) return current;
+        const updated = Object.assign({}, current, { theme: next });
+        writeCatalogCache(catalogSlug, updated);
+        return updated;
+      });
+    }).finally(() => {
+      if (pendingThemeEdit.current === edit) pendingThemeEdit.current = null;
+    }));
   };
 
   const savePhotoQuality = async (settings: PhotoQualitySettings) => {
@@ -2402,7 +2421,7 @@ function AppContent({
       button_radius: 14,
       header_style: 'centered'
     });
-    persist(replaceCatalogInSupabase({ restaurant: emptyRestaurant, categories: [], cabins: [], tags: [], products: [] }));
+    persist(replaceCatalogInSupabase({ restaurant: emptyRestaurant, categories: [], cabins: [], tags: [], products: [] }, catalogSlug));
     openRestaurantSettingsHub();
   };
 
@@ -2542,7 +2561,7 @@ function AppContent({
                 tags: payload.tags,
                 restaurant: payload.restaurant,
                 theme: payload.theme
-              })
+              }, catalogSlug)
             );
             if (payload.design) {
               saveTheme({
@@ -2586,7 +2605,13 @@ function AppContent({
       paymentSettings={paymentSettings}
       deliverySettings={deliverySettings}
       moduleAccess={restaurantModuleAccessQuery.data ?? disabledModuleAccess}
-      onOpenScreen={setScreen}
+      onOpenScreen={(nextScreen) => {
+        if (nextScreen === 'settings-categories') {
+          setSettingsCatalogTab('categories');
+          setCategoryEditor({ mode: 'list' });
+        }
+        setScreen(nextScreen);
+      }}
       onOpenSeating={() => {
         setSettingsCatalogTab('cabins');
         setCategoryEditor({ mode: 'list' });
@@ -2596,9 +2621,6 @@ function AppContent({
       onOpenCatalog={() => {
         setCatalogCategory('all');
         setScreen('catalog');
-        const targetPath = `/${catalogSlug}/dishes`;
-        rememberPwaResumePath(targetPath);
-        navigate(targetPath);
       }}
       onAddDish={() => setAdminEditor('dish')}
       onOrderStatus={changeOrderStatus}
@@ -2685,8 +2707,8 @@ function AppContent({
                 backFromReviews();
                 return;
               }
-              if (routeSection === 'dishes') {
-                openRestaurantAdminPath('admin-home');
+              if (routeSection === 'dishes' && screen === 'catalog') {
+                backFromLocalScreen();
                 return;
               }
               if (screen === 'product') {
@@ -2798,8 +2820,7 @@ function AppContent({
               onSubmitOrder={(orderId, whatsappHref) => {
                 setShowAfterOrderPanel(true);
                 setOrderFlow({ step: 'done', selectedByCategory: {} });
-                setScreen('home');
-                navigate(`/${catalogSlug}/order/${orderId}`, { replace: true, state: { confirmationOrderId: orderId, whatsappHref, redirectAt: Date.now() + 15000 } });
+                openSubmittedOrder(orderId, whatsappHref);
               }}
             />
           )}
@@ -2901,6 +2922,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AppContent
+        key={slug}
         catalogSlug={slug}
         routeSection={routeSection}
         routeOrderId={routeOrderId}

@@ -5,7 +5,6 @@ import {
   Building2,
   Check,
   ChevronRight,
-  CircleCheckBig,
   MapPin,
   Store,
   UserRound
@@ -14,22 +13,25 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PlaceInput } from '../../shared/PlaceInput';
 import {
-  submitPartnerApplication,
   type PartnerApplicationKind
 } from '../../shared/api/partnerApplicationsApi';
+
+import { registerPartnerDemo } from '../../shared/api/partnerDemoApi';
 
 type AccountDraft = {
   applicantName: string;
   applicantPhone: string;
   applicantEmail: string;
   acceptedTerms: boolean;
+  password: string;
 };
 
 const emptyAccount: AccountDraft = {
   applicantName: '',
   applicantPhone: '',
   applicantEmail: '',
-  acceptedTerms: false
+  acceptedTerms: false,
+  password: ''
 };
 
 const workAreas = ['Грозный', 'Аргун', 'Шали', 'Гудермес'];
@@ -62,7 +64,6 @@ export function PartnerApplicationFlow({ kind }: { kind: PartnerApplicationKind 
   const [workAreaQuery, setWorkAreaQuery] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [applicationId, setApplicationId] = useState('');
 
   const back = useBackAction(() => {
     if (step > 1) {
@@ -81,7 +82,8 @@ export function PartnerApplicationFlow({ kind }: { kind: PartnerApplicationKind 
       applicantName: String(form.get('name') ?? '').trim(),
       applicantPhone: String(form.get('phone') ?? '').trim(),
       applicantEmail: String(form.get('email') ?? '').trim(),
-      acceptedTerms: form.get('acceptedTerms') === 'on'
+      acceptedTerms: form.get('acceptedTerms') === 'on',
+      password: String(form.get('password') ?? '')
     });
     setStep(2);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -91,16 +93,17 @@ export function PartnerApplicationFlow({ kind }: { kind: PartnerApplicationKind 
     setError('');
     setIsSubmitting(true);
     try {
-      const id = await submitPartnerApplication({
+      await registerPartnerDemo({
         kind,
         applicantName: account.applicantName,
         applicantPhone: account.applicantPhone,
         applicantEmail: account.applicantEmail,
         details: nextDetails,
-        acceptedTerms: account.acceptedTerms
+        acceptedTerms: account.acceptedTerms,
+        password: account.password
       });
       setDetails(nextDetails);
-      setApplicationId(id);
+      navigate('/partner-demo', { replace: true });
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : 'Не удалось отправить заявку.');
     } finally {
@@ -145,27 +148,16 @@ export function PartnerApplicationFlow({ kind }: { kind: PartnerApplicationKind 
     });
   };
 
-  if (applicationId) {
-    return (
-      <section className="partner-application__success" aria-live="polite">
-        <span><CircleCheckBig /></span>
-        <small>Заявка № {applicationId.slice(0, 8).toUpperCase()}</small>
-        <h1>Заявка отправлена</h1>
-        <p>WayYaam проверит данные и свяжется с вами. Доступ к кабинету появится после одобрения.</p>
-        <button className="partner-preview__primary" type="button" onClick={() => navigate('/profile')}>Вернуться в профиль</button>
-      </section>
-    );
-  }
-
   if (step === 1) {
     return (
       <form key="account" className="partner-application__screen" onSubmit={submitAccount}>
         <FlowHeader title={isCourier ? 'Данные курьера' : 'Контактные данные'} step={1} total={total} onBack={back} />
-        <section className="partner-application__intro"><UserRound /><span><strong>Расскажите о себе</strong><small>После проверки мы настроим доступ к рабочему кабинету.</small></span></section>
+        <section className="partner-application__intro"><UserRound /><span><strong>Расскажите о себе</strong><small>Сразу после регистрации откроется демо-кабинет. Реальная работа — после одобрения WayYaam.</small></span></section>
         <section className="partner-application__card">
           <label><span>Имя и фамилия</span><input name="name" defaultValue={account.applicantName} autoComplete="name" required /></label>
           <label><span>Телефон</span><input name="phone" defaultValue={account.applicantPhone} placeholder="+7" inputMode="tel" autoComplete="tel" required /></label>
           <label><span>Почта</span><input name="email" defaultValue={account.applicantEmail} placeholder="name@example.ru" type="email" autoComplete="email" required /></label>
+          <label><span>Пароль</span><input name="password" type="password" minLength={8} maxLength={72} defaultValue={account.password} autoComplete="new-password" required /></label>
         </section>
         <label className="partner-application__consent"><input name="acceptedTerms" type="checkbox" defaultChecked={account.acceptedTerms} required /><span><Check />Принимаю условия и согласие на обработку персональных данных</span></label>
         <footer className="partner-application__footer"><button className="partner-preview__primary" type="submit">Продолжить <ChevronRight /></button></footer>
@@ -184,7 +176,7 @@ export function PartnerApplicationFlow({ kind }: { kind: PartnerApplicationKind 
           <label><span>Населённый пункт бизнеса</span><PlaceInput name="city" value={String(details.city ?? '')} onValueChange={(city) => setDetails({ ...details, city })} required /></label>
         </section>
         {error && <p className="partner-application__error" role="alert">{error}</p>}
-        <footer className="partner-application__footer"><button className="partner-preview__primary" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Отправляем…' : 'Отправить заявку'} <ChevronRight /></button></footer>
+        <footer className="partner-application__footer"><button className="partner-preview__primary" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Отправляем…' : 'Создать аккаунт'} <ChevronRight /></button></footer>
       </form>
     );
   }
@@ -221,7 +213,7 @@ export function PartnerApplicationFlow({ kind }: { kind: PartnerApplicationKind 
         <div className="partner-application__plate-row"><label><span>Госномер</span><input name="carNumber" placeholder="А123ВС" maxLength={8} /></label><label><span>Регион</span><input name="carRegion" placeholder="95" inputMode="numeric" maxLength={3} /></label></div>
       </section>
       {error && <p className="partner-application__error" role="alert">{error}</p>}
-      <footer className="partner-application__footer"><button className="partner-preview__primary" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Отправляем…' : 'Отправить заявку'} <ChevronRight /></button></footer>
+      <footer className="partner-application__footer"><button className="partner-preview__primary" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Отправляем…' : 'Создать аккаунт'} <ChevronRight /></button></footer>
     </form>
   );
 }

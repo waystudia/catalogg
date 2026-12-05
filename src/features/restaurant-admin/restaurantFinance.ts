@@ -6,8 +6,10 @@ export type RestaurantBillingTariff = {
   tariffFixed: number;
 };
 
+export const isLiveOrder = (order: RestaurantOrder) => !order.isTestOrder;
+
 const isBillableOrder = (order: RestaurantOrder) =>
-  !['cancelled', 'canceled'].includes(order.status);
+  isLiveOrder(order) && !['cancelled', 'canceled'].includes(order.status);
 
 export const calculateRestaurantFinance = (
   orders: RestaurantOrder[],

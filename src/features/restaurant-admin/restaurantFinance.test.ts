@@ -72,6 +72,15 @@ describe('restaurant finance summary', () => {
     );
   });
 
+  it('counts only live orders in receipts, fees and courier payouts', () => {
+    assert.deepEqual(
+      calculateRestaurantFinance([order(), order({ isTestOrder: true, total: 10000 })], {
+        tariffType: 'fixed', tariffPercent: 0, tariffFixed: 30
+      }),
+      { grossRevenue: 690, platformDebt: 30, courierExpense: 200, netRevenue: 460 }
+    );
+  });
+
   it('does not count cancelled orders in revenue or platform debt', () => {
     assert.deepEqual(
       calculateRestaurantFinance([order({ status: 'cancelled' })], {

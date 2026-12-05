@@ -1,3 +1,4 @@
+import { isOrderIntakePausedError, orderIntakePausedMessage } from '../orderIntake';
 import type { CartItem, Product } from '../../entities/models';
 import { getSelectedModifierDetails } from '../../entities/productModifiers';
 import { normalizeSelectedWeight } from '../../entities/productPricing';
@@ -131,6 +132,7 @@ export const findRestaurantOrderStockIssues = (
 
 export const getRestaurantOrderCreationErrorMessage = (error: unknown) => {
   const text = errorText(error).toLowerCase();
+  if (isOrderIntakePausedError(error)) return orderIntakePausedMessage;
   if (text.includes('stock is not enough') || text.includes('insufficient stock')) {
     return 'Один из товаров уже закончился. Обновите корзину и попробуйте снова.';
   }
@@ -230,6 +232,7 @@ const joinCommentParts = (...parts: Array<string | undefined>) =>
   parts.map((part) => part?.trim()).filter(Boolean).join('\n');
 
 const throwSupabaseError = (error: unknown) => {
+  if (isOrderIntakePausedError(error)) throw new Error(orderIntakePausedMessage);
   if (error instanceof Error) throw error;
   throw new Error(typeof error === 'string' ? error : 'Supabase request failed');
 };

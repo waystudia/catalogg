@@ -1,4 +1,4 @@
-export const BUSINESS_TYPES = ['restaurant', 'coffee_shop', 'confectionery'] as const;
+export const BUSINESS_TYPES = ['restaurant', 'coffee_shop', 'confectionery', 'grocery'] as const;
 
 export type BusinessType = (typeof BUSINESS_TYPES)[number];
 
@@ -66,6 +66,26 @@ export const BUSINESS_TERMINOLOGY: Readonly<Record<BusinessType, BusinessTerms>>
     orderPrepared: 'Заказ приготовлен кофейней',
     paymentConfirmation: 'Кофейня получила заказ и проверяет оплату.'
   },
+  grocery: {
+    place: 'Магазин',
+    placeLower: 'магазин',
+    placeAccusative: 'магазин',
+    placePrepositional: 'магазине',
+    placeInstrumental: 'магазином',
+    placeGenitive: 'магазина',
+    placeDative: 'магазину',
+    item: 'Товар',
+    itemLower: 'товар',
+    items: 'Товары',
+    itemGenitive: 'товара',
+    addItem: 'Добавить товар',
+    driverRoute: 'Еду в магазин',
+    driverRouteAction: 'Поехать в магазин',
+    driverArrival: 'Я в магазине',
+    driverAtPlaceStatus: 'На месте в магазине',
+    orderPrepared: 'Заказ собран магазином',
+    paymentConfirmation: 'Магазин получил заказ и проверяет оплату.'
+  },
   confectionery: {
     place: 'Кондитерская',
     placeLower: 'кондитерская',
@@ -91,6 +111,7 @@ export const BUSINESS_TERMINOLOGY: Readonly<Record<BusinessType, BusinessTerms>>
 export const normalizeBusinessType = (value: unknown): BusinessType => {
   if (value === 'coffee_shop' || value === 'coffee') return 'coffee_shop';
   if (value === 'confectionery' || value === 'bakery') return 'confectionery';
+  if (value === 'grocery') return 'grocery';
   return DEFAULT_BUSINESS_TYPE;
 };
 

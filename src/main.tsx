@@ -53,6 +53,7 @@ const RestaurantActivationPage = lazy(() =>
     default: module.RestaurantActivationPage
   }))
 );
+const PartnerDemoPage = lazy(() => import('./features/partner-registration-preview/PartnerDemoPage').then((module) => ({ default: module.PartnerDemoPage })));
 const PartnerRegistrationPreview = lazy(() =>
   import('./features/partner-registration-preview/PartnerRegistrationPreview').then((module) => ({
     default: module.PartnerRegistrationPreview
@@ -93,8 +94,10 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
           <Route path="/pages/:pageSlug" element={<ClientPlatformApp />} />
           <Route path="/profile/*" element={<ClientPlatformApp />} />
           <Route path="/r/:slug/*" element={<RestaurantRouteRedirect />} />
-          <Route path="/login" element={<LoginPage />} />
+          <Route path="/login" element={<LoginPage key="login" />} />
+          <Route path="/register" element={<LoginPage key="register" />} />
           <Route path="/owner-login" element={<OwnerEmailLoginPage />} />
+          <Route path="/partner-demo" element={<PartnerDemoPage />} />
           <Route path="/registration-preview" element={<PartnerRegistrationPreview />} />
           <Route path="/restaurant/activation" element={<RestaurantActivationPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
