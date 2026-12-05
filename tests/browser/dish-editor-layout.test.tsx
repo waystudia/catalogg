@@ -268,3 +268,24 @@ test('optionally synchronizes dish variants into separate catalog cards without 
     useAdminStore.setState({ editor: null, isPanelOpen: false });
   }
 });
+
+test('desktop editor uses the modal width and scrolls fields between its header and actions', async () => {
+  await page.viewport(983, 604);
+  try {
+    await renderDishEditor(product);
+    const editor = document.querySelector<HTMLElement>('.design-editor--dish')!;
+    const header = editor.querySelector<HTMLElement>('.dish-editor-header')!;
+    const form = editor.querySelector<HTMLElement>('.dish-form')!;
+    const actions = editor.querySelector<HTMLElement>('.dish-actions')!;
+    expect(header.offsetWidth).toBeGreaterThan(700);
+    expect(actions.offsetWidth).toBe(header.offsetWidth);
+    const footerTop = actions.getBoundingClientRect().top;
+    expect(form.getBoundingClientRect().bottom).toBeLessThanOrEqual(footerTop + 1);
+    form.scrollTop = form.scrollHeight;
+    expect(form.scrollTop).toBeGreaterThan(0);
+    expect(actions.getBoundingClientRect().top).toBe(footerTop);
+    expect(actions.getBoundingClientRect().bottom).toBeLessThanOrEqual(604);
+  } finally {
+    await page.viewport(1280, 720);
+  }
+});

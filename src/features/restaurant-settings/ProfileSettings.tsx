@@ -146,7 +146,8 @@ export function ProfileSettings({
 
   return (
     <main className="settings-screen">
-      <form className="settings-form-card" onSubmit={submit}>
+      <form className="owner-profile-form" onSubmit={submit}>
+        <section className="settings-form-card owner-form-section"><h2>О заведении</h2>
         <div className="profile-field">
           <span>Название ресторана</span>
           <div className="profile-identity-field">
@@ -183,8 +184,8 @@ export function ProfileSettings({
           />
           <small>{draft.subtitle.length}/200</small>
         </label>
-        <div className="profile-field">
-          <span>Обложки ресторана</span>
+        </section>
+        <section className="settings-form-card owner-form-section"><h2>Обложки ресторана</h2>
           <div className="profile-cover-grid">
             {[0, 1, 2].map((index) => (
               <div className="profile-cover-slot" key={index}>
@@ -207,7 +208,8 @@ export function ProfileSettings({
             ))}
           </div>
           <small>До 3 изображений. На странице они листаются свайпом и меняются автоматически.</small>
-        </div>
+        </section>
+        <section className="settings-form-card owner-form-section owner-form-section--location"><h2>Контакты и адрес</h2>
         <label>
           WhatsApp
           <input
@@ -263,6 +265,7 @@ export function ProfileSettings({
         <small className="profile-location-note">
           Координаты используются в нашей карте и в маршруте до ресторана. Яндекс-ссылка нужна для внешней навигации.
         </small>
+        </section>
         {isRestaurantMapOpen && (
           <div className="modal-backdrop delivery-map-backdrop">
             <div className="delivery-map-sheet">

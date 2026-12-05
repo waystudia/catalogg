@@ -78,3 +78,47 @@
 @container settings-panel (min-width: 700px) {
   .settings-workspace.settings-workspace .category-list, .settings-workspace.settings-workspace .stock-card-list { grid-template-columns: repeat(2,minmax(0,1fr)); display: grid; gap: 16px; }
 }
+
+.owner-profile-form {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+.owner-profile-form > .owner-form-section,
+.owner-payment-form > .payment-settings-card,
+.owner-payment-form > .payment-client-preview {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+}
+.owner-profile-form .profile-cover-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(92px, 100%), 1fr));
+}
+.owner-profile-form .profile-cover-picker { min-height: 72px; }
+.owner-profile-form > .primary-wide,
+.owner-payment-form > .primary-wide { justify-self: start; min-height: 44px; }
+.settings-workspace .owner-seating-list .cabin-list-card {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 24px;
+  align-items: center;
+  text-align: left;
+}
+.settings-workspace .owner-seating-list .category-list-card__image { width: 52px; height: 52px; }
+@container settings-panel (min-width: 560px) {
+  .owner-profile-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .owner-profile-form > :is(.owner-form-section--location, .primary-wide, p) { grid-column: 1 / -1; }
+  .owner-form-section--location { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .owner-form-section--location > :is(h2,.profile-location-grid,.profile-location-note) { grid-column: 1 / -1; }
+  .settings-workspace .owner-payment-form {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(190px, 2fr);
+    align-items: start;
+  }
+  .owner-payment-form > :is(p,button) { grid-column: 1 / -1; }
+  .owner-payment-form .payment-client-preview { position: sticky; top: 16px; }
+  .settings-workspace .category-list.owner-seating-list {
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  }
+}

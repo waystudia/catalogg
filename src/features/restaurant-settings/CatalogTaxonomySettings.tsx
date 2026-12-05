@@ -231,7 +231,7 @@ export function CategoriesSettings({
             <Info />
             <span>Добавляйте и редактируйте столики и кабинки. Активные места сразу доступны при оформлении заказа в кассе.</span>
           </div>
-          <div className="category-list">
+          <div className="category-list owner-seating-list">
             {displayedCabins.map((cabin) => {
               const meta = parseCabinMeta(cabin.feature);
               return (

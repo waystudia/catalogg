@@ -35,7 +35,7 @@ export function PaymentSettingsCard({
   };
 
   return (
-    <main className="settings-screen payment-settings-screen">
+    <main className="settings-screen payment-settings-screen owner-payment-form">
       <section className="settings-form-card payment-settings-card">
         <h2>Реквизиты для перевода</h2>
         <label className="settings-toggle-row">
@@ -72,13 +72,14 @@ export function PaymentSettingsCard({
           {draft.qrUrl ? 'Заменить QR-код' : 'Загрузить QR-код'}
           <input type="file" accept="image/*" onChange={uploadQr} />
         </label>
-        <div className="payment-client-preview">
+        </section>
+      <section className="settings-form-card payment-client-preview">
           <h3>Как увидит клиент</h3>
           <strong>{draft.displayName || [draft.lastName, draft.firstName, draft.middleName].filter(Boolean).join(' ') || 'Получатель не указан'}</strong>
           <span>{draft.bankName || 'Банк не указан'} · {draft.transferNumber || 'Номер не указан'}</span>
           {draft.qrUrl ? <img src={draft.qrUrl} alt="QR-код для перевода" /> : <QrCode />}
           <small>{draft.comment}</small>
-        </div>
+      </section>
         {error && <p className="settings-error" role="alert">{error}</p>}
         <button
           disabled={saving}
@@ -93,7 +94,6 @@ export function PaymentSettingsCard({
         >
           {saving ? 'Сохраняем…' : 'Сохранить платежи'}
         </button>
-      </section>
     </main>
   );
 }
