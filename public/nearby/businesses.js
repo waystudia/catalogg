@@ -1,3 +1,4 @@
+let businessKind='';
 /* Public business map. Business text is inserted with textContent, never HTML. */
 const businessMarkers = new Map();
 let businessSearch = '', selectedBusiness = '', businessRequest = 0;
@@ -93,7 +94,7 @@ function fitBusinessMarkers() {
 }
 function renderBusinesses() {
  pins.clearLayers();businessMarkers.clear();
- const matches=businesses.filter(row=>`${row.name} ${row.address} ${row.subtype||''}`.toLowerCase().includes(businessSearch.toLowerCase()));
+ const matches=businesses.filter(row=>(!businessKind || row.type===businessKind) && `${row.name} ${row.address} ${row.subtype||''}`.toLowerCase().includes(businessSearch.toLowerCase()));
  const rows=wayGeo.ranked(origin,matches,el('sort').value,Number(el('radius').value));
  if(devicePosition){
   const stale=Date.now()-devicePosition.timestamp>60000;
@@ -120,6 +121,19 @@ async function loadBusinesses() {
   const response=await fetch('/api/rest/v1/rpc/nearby_businesses',{method:'POST',headers:{apikey:window.WAY_PUBLIC_KEY,'Content-Type':'application/json'},body:'{}',signal:abort.signal});
   if(!response.ok)throw Error();const rows=await response.json();if(id!==businessRequest)return;if(!Array.isArray(rows))throw Error();
   businesses=rows.filter(r=>typeof r.slug==='string'&&typeof r.name==='string'&&Number.isFinite(r.lat)&&Math.abs(r.lat)<=90&&Number.isFinite(r.lng)&&Math.abs(r.lng)<=180).map(r=>({...r,address:typeof r.address==='string'?r.address:'',description:typeof r.description==='string'?r.description.slice(0,280):'',price:r.price===null?null:Number(r.price),rating:r.rating===null?null:Number(r.rating),reviews:Number(r.reviews)||0}));
+  if(businesses.length){
+   const query=new URLSearchParams({select:'slug,business_type',slug:'in.('+businesses.map(r=>r.slug).join(',')+')'});
+   try {
+    const result=await fetch('/api/rest/v1/catalogs?'+query,{headers:{apikey:window.WAY_PUBLIC_KEY},signal:abort.signal});
+    if(result.ok){
+     const types=new Map((await result.json()).map(r=>[r.slug,r.business_type]));
+     for(const row of businesses){
+      const type=types.get(row.slug);
+      row.type=type==='pharmacy'?'pharmacy':['grocery','shop','store','retail','supermarket'].includes(type)?'grocery':['restaurant','cafe','coffee_shop','confectionery','bakery','fast_food'].includes(type)?'restaurant':type;
+     }
+    }
+   } catch {}
+  }
   try {
    const catalogResponse=await fetch('/nearby/demo/places.json',{signal:abort.signal});
    if(catalogResponse.ok){
@@ -151,6 +165,14 @@ function setupBusinessMap() {
   for(const option of select.options){const choice=document.createElement('label');const input=document.createElement('input');input.type='radio';input.name='map-choice-'+select.id;input.value=option.value;input.checked=option.selected;input.onchange=()=>{select.value=input.value;select.dispatchEvent(new Event('change',{bubbles:true}));};choice.append(input);text('span',option.textContent+(select.id==='radius'&&option.value&&option.textContent!=='Любой'?' км':''),choice);group.append(choice);}
   label.hidden=true;label.after(group);
  }
+ const kinds=document.createElement('fieldset');kinds.className='map-filter-options';text('legend','Тип заведения',kinds);
+ for(const [value,title] of [['','Все'],['restaurant','Общепит'],['grocery','Магазины'],['pharmacy','Аптеки']]){
+  const label=document.createElement('label'),input=document.createElement('input');
+  input.type='radio';input.name='business-kind';input.value=value;input.checked=value===businessKind;
+  input.onchange=()=>{businessKind=value;renderBusinesses();fitBusinessMarkers();};
+  label.append(input);text('span',title,label);kinds.append(label);
+ }
+ dialog.querySelector('.map-filter-options').before(kinds);
  text('p','Расстояние от выбранной точки на карте',dialog).className='map-filters__hint';
  const sharePoint=text('button','Скопировать ссылку на точку',dialog);sharePoint.type='button';sharePoint.className='map-filters__share';sharePoint.disabled=!origin;sharePoint.onclick=()=>{if(origin){const u=new URL('/nearby/index.html',location.origin);u.searchParams.set('lat',origin.lat.toFixed(7));u.searchParams.set('lng',origin.lng.toFixed(7));void copyMapLink(u.href);dialog.close();}};
  const shareBusiness=text('button','Скопировать ссылку на заведение',dialog);shareBusiness.type='button';shareBusiness.className='map-filters__share';shareBusiness.onclick=()=>{const row=businesses.find(b=>b.slug===selectedBusiness);if(row){void copyMapLink(sharedBusinessLink(row));dialog.close();}};
