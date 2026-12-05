@@ -78,3 +78,12 @@ test('owner settings sections fit desktop and phone, category edit saves real fi
   expect(save).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({name:'Новая кухня'})]));
   await page.viewport(1280,720);
 });
+
+test('a settings panel nested beside another sidebar keeps category cards readable', async () => {
+  await page.viewport(1100,800);
+  await render(<div style={{width:820,maxWidth:'100%'}}><SettingsWorkspace items={items} active="categories" onNavigate={vi.fn()}><main className="category-settings-screen"><div className="category-list"><button>Очень длинное название категории</button><button>Вторая категория</button></div></main></SettingsWorkspace></div>);
+  const grid=document.querySelector('.category-list')!;
+  expect(getComputedStyle(grid).gridTemplateColumns.split(' ').length).toBe(1);
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(1100);
+  await page.viewport(1280,720);
+});

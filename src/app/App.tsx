@@ -2435,7 +2435,8 @@ function AppContent({
         { id: 'settings-design', label: 'Дизайн и фотографии' },
         { id: 'settings-stock', label: 'Остатки' },
         { id: 'settings-payments', label: 'Платежи' },
-        { id: 'settings-backup', label: 'Импорт и экспорт' }
+        { id: 'settings-backup', label: 'Импорт и экспорт' },
+        { id: 'settings-delete', label: 'Удаление каталога' }
       ]}
       onNavigate={(id) => setScreen(id as SettingsScreen)}
     >
