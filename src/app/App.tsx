@@ -999,10 +999,10 @@ export function CatalogScreen({
             {(preparationLabel || freeDeliveryLabel || (isGroceryStore && reviewCount > 0)) && (
               <section className="restaurant-menu-highlights" aria-label={`Информация о заведении: ${terms.place}`}>
                 {(!isGroceryStore || reviewCount > 0) && <button type="button" onClick={onReviews} aria-label={`Открыть отзывы: ${reviewRating.toFixed(1)}, ${formatReviewCount(reviewCount)}`}>
-                  <Star /> <strong>{reviewRating.toFixed(1)}</strong>
+                  <Star /><small className="restaurant-metric-label">Рейтинг</small><strong>{reviewRating.toFixed(1)}</strong>
                 </button>}
-                {preparationLabel && <span title={`Готовка ${preparationLabel}`}><Timer /> <strong>{preparationLabel}</strong></span>}
-                {freeDeliveryLabel && <span title={`Бесплатная доставка ${freeDeliveryLabel}`}><Truck /> <strong>{freeDeliveryLabel}</strong></span>}
+                {preparationLabel && <span title={`Готовка ${preparationLabel}`}><Timer /><small className="restaurant-metric-label">Приготовление</small><strong>{preparationLabel}</strong></span>}
+                {freeDeliveryLabel && <span title={`Бесплатная доставка ${freeDeliveryLabel}`}><Truck /><small className="restaurant-metric-label">Доставка</small><strong>{freeDeliveryLabel}</strong></span>}
               </section>
             )}
           </div>
