@@ -1,3 +1,4 @@
+import { isVillagePreview } from './orderIntake';
 import { getEmailLoginTarget } from './emailLoginTarget';
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import { cabins, categories, products, restaurant, themeSettings } from '../data/catalog';
@@ -777,7 +778,7 @@ export async function loadCatalog(catalogSlug?: string) {
 
   if (!isLegacyCatalog(normalizedSlug)) {
     const fetchSnapshot = async () => {
-      const { data, error } = await supabase!.rpc('get_catalog_menu_snapshot', { catalog_slug: normalizedSlug });
+      const { data, error } = await supabase!.rpc(isVillagePreview(normalizedSlug) ? 'get_village_catalog_preview' : 'get_catalog_menu_snapshot', { catalog_slug: normalizedSlug });
       if (error) throw error;
       const value = data as Record<string, unknown> | null;
       if (value && Array.isArray(value.sections)) {

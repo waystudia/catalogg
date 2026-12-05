@@ -1,6 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Тестовая карта заведений · WayYaam</title><link rel="stylesheet" href="../vendor/leaflet.css"><link rel="stylesheet" href="demo.css"></head><body>
-<header><a href="/nearby/index.html">← Бизнесы рядом</a><strong>WayYaam</strong></header>
-<main><h1 id="title">Тестовая карта заведений</h1><p>Тестовый режим · Заказы отключены</p>
-<div id="directory"><nav aria-label="Фильтры"><select id="village" aria-label="Населённый пункт"><option value="">Все населённые пункты</option></select><select id="type" aria-label="Тип заведения"><option value="">Все заведения</option><option value="restaurant">Где поесть</option><option value="grocery">Магазины</option><option value="pharmacy">Аптеки</option></select></nav>
-<section class="split"><div id="map" aria-label="Карта заведений"></div><section id="list" aria-label="Список заведений"></section></section></div>
-<article id="catalog" hidden></article><p id="status" role="status"></p></main><script src="../vendor/leaflet.js"></script><script type="module" src="demo.js"></script></body></html>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WayYaam</title><a href="/nearby/index.html">На карту</a><script>
+const slug = new URLSearchParams(location.search).get('catalog') || '';
+location.replace(/^demo-(?:ya-\d+|gm-[a-f0-9]{12})$/.test(slug) ? '/?orders=main#/' + encodeURIComponent(slug) : '/nearby/index.html');
+</script></html>

@@ -12,7 +12,6 @@ function businessLogo(row, className = '') {
  return box;
 }
 function businessOpenLink(row) {
- if (row.testMode) return '/nearby/demo/index.html?catalog='+encodeURIComponent(row.slug);
  return '/?orders=main#/'+encodeURIComponent(row.slug); }
 function sharedBusinessLink(row) {
  const url=new URL('/nearby/index.html',location.origin);url.searchParams.set('business',row.slug);url.searchParams.set('lat',row.lat);url.searchParams.set('lng',row.lng);return url.href;
@@ -79,9 +78,9 @@ function renderBusinessSheet(row) {
  handle.onpointercancel=()=>{startY=null;};
  handle.onclick=()=>{if(!dragged)setSheetCollapsed(!sheetCollapsed);dragged=false;};
  const heading=document.createElement('div');heading.className='business-sheet__heading';heading.append(businessLogo(row));
- const identity=document.createElement('div');text('h2',row.name,identity);if(row.testMode)text('small','Тестовый режим',identity);if(row.address)text('p',row.address,identity);heading.append(identity);sheet.append(heading);
+ const identity=document.createElement('div');text('h2',row.name,identity);if(row.testMode)text('small','Тестовый',identity);if(row.address)text('p',row.address,identity);heading.append(identity);sheet.append(heading);
  if(row.description)text('p',row.description,sheet).className='business-sheet__description';
- const open=text('a',row.testMode?'Открыть тестовый каталог':'Открыть заведение',sheet);open.href=businessOpenLink(row);open.className='business-sheet__open';open.addEventListener('click',rememberBusinessMapView);
+ const open=text('a','Открыть заведение',sheet);open.href=businessOpenLink(row);open.className='business-sheet__open';open.addEventListener('click',rememberBusinessMapView);
  requestAnimationFrame(()=>map.invalidateSize({pan:false}));
 }
 function focusBusiness(row,pan=true) {
@@ -105,7 +104,7 @@ function renderBusinesses() {
  if(origin&&origin.source!=='gps')L.marker([origin.lat,origin.lng],{title:'Точка поиска выбрана вручную',icon:L.divIcon({className:'map-search-origin',html:mapIcon('locate'),iconSize:[30,30],iconAnchor:[15,15]})}).bindTooltip('Точка поиска выбрана вручную').addTo(pins);
  for(const row of rows){
   const label=document.createElement('div');label.className='business-marker-label';label.append(businessLogo(row));const caption=text('span',row.name,label);
-  if(row.testMode){const badge=text('small','Тестовый режим',caption);badge.className='business-test-label';}
+  if(row.testMode){const badge=text('small','Тестовый',caption);badge.className='business-test-label';}
   const marker=L.marker([row.lat,row.lng],{title:row.name,alt:row.name,icon:L.divIcon({className:'business-map-pin',html:label,iconSize:[150,44],iconAnchor:[22,22]})}).addTo(pins);
   marker.on('click',()=>{
     if(row.testMode){selectedBusiness=row.slug;rememberBusinessMapView();location.assign(businessOpenLink(row));}
