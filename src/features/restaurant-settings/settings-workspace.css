@@ -145,3 +145,8 @@
   .category-split--open .category-list-card { padding: 8px; gap: 6px; }
   .category-split--open .category-list-card__image { width: 42px; height: 42px; }
 }
+@media (min-width: 800px) {
+  .settings-workspace.settings-workspace .category-split--open > .category-settings-screen { overflow: auto; }
+  .settings-workspace.settings-workspace .category-split__editor .category-edit-card { grid-template-columns: minmax(0, 1fr); }
+  .category-split--open .category-tabs { display: none; }
+}
