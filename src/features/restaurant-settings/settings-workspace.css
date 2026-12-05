@@ -122,3 +122,26 @@
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   }
 }
+
+.category-split { min-width: 0; width: 100%; }
+.category-split--open > .category-settings-screen { display: none; }
+.category-list-card[aria-current="true"] { outline: 2px solid var(--accent, #7143ef); outline-offset: -2px; }
+@media (min-width: 800px) {
+  .category-split--open {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) minmax(300px, 3fr);
+    gap: 12px;
+    align-items: start;
+  }
+  .category-split--open > .category-settings-screen,
+  .category-split__editor {
+    display: block;
+    min-width: 0;
+    max-height: calc(100dvh - 100px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .category-split--open .category-settings-tabs { flex-wrap: wrap; }
+  .category-split--open .category-list-card { padding: 8px; gap: 6px; }
+  .category-split--open .category-list-card__image { width: 42px; height: 42px; }
+}

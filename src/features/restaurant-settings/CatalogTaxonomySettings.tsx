@@ -263,9 +263,9 @@ export function CategoriesSettings({
     );
   }
 
-  if (mode === 'add' || mode === 'edit') {
-    return (
+  const editor = mode === 'list' ? null : (
       <CategoryEditScreen
+        key={editingId ?? mode}
         category={mode === 'edit' ? editingCategory : undefined}
         categories={categories}
         mode={mode}
@@ -275,10 +275,10 @@ export function CategoriesSettings({
         onMove={mode === 'edit' && editingCategory ? (direction) => move(categories.findIndex((item) => item.id === editingCategory.id), direction) : undefined}
         onSave={saveCategory}
       />
-    );
-  }
+  );
 
   return (
+    <div className={editor ? "category-split category-split--open" : "category-split"}>
     <main className="settings-screen category-settings-screen">
       {renderTabs()}
       <section className="category-settings-card">
@@ -288,7 +288,7 @@ export function CategoriesSettings({
         </div>
         <div className="category-list">
           {categories.map((category) => (
-            <button className="category-list-card" type="button" key={category.id} onClick={() => onModeChange('edit', category.id)}>
+            <button aria-current={mode === 'edit' && category.id === editingId ? true : undefined} className="category-list-card" type="button" key={category.id} onClick={() => onModeChange('edit', category.id)}>
               <SafeImage src={category.image} alt={category.name} className="category-list-card__image" />
               <span className="category-list-card__content">
                 <strong>{category.name}</strong>
@@ -315,6 +315,8 @@ export function CategoriesSettings({
         </button>
       </section>
     </main>
+    {editor && <aside aria-label="Редактор категории" className="category-split__editor">{editor}</aside>}
+    </div>
   );
 }
 
