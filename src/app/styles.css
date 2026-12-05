@@ -4234,91 +4234,34 @@ a {
 
 .restaurant-menu-highlights {
   display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  padding: 2px;
   min-width: 0;
-  justify-content: space-between;
-  gap: 3px;
-  overflow: hidden;
-  padding-bottom: 2px;
-  scrollbar-width: none;
 }
 
-.restaurant-menu-highlights::-webkit-scrollbar {
-  display: none;
-}
-
-.restaurant-menu-highlights > span,
-.restaurant-menu-highlights > button {
-  display: inline-flex;
-  min-height: 34px;
-  min-width: 0;
-  flex: 1 1 0;
+.restaurant-menu-highlights > :is(button, span) {
+  display: grid;
+  grid-template-columns: 23px auto;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
+  column-gap: 8px;
+  row-gap: 3px;
+  min-height: 56px;
+  max-width: 100%;
+  padding: 8px 12px;
   border: 1px solid color-mix(in srgb, var(--text) 13%, transparent);
   border-radius: var(--button-radius);
-  padding: 0 4px;
-  background: transparent;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
   color: var(--text);
+  text-align: left;
   font: inherit;
 }
-
-.restaurant-menu-highlights > button:first-child,
-.restaurant-menu-highlights > span:first-child {
-  flex-grow: 0.5;
-  cursor: pointer;
-}
-
-.restaurant-menu-highlights > span:nth-child(2) {
-  flex-grow: 0.94;
-}
-
-.restaurant-menu-highlights > span:last-child {
-  flex-grow: 1.78;
-}
-
-.restaurant-menu-highlights svg {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  color: var(--accent);
-}
-
-.restaurant-menu-highlights strong {
-  min-width: 0;
-  font-size: 9px;
-  line-height: 1.1;
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-
-.restaurant-metric-label { display: none; }
-
-@media (min-width: 768px) {
-  .restaurant-menu-highlights {
-    justify-content: flex-start;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 2px;
-    overflow: visible;
-  }
-  .restaurant-menu-highlights > :is(button, span):nth-child(n) {
-    flex: 0 1 auto;
-    display: grid;
-    grid-template-columns: 24px auto;
-    grid-template-rows: auto auto;
-    column-gap: 10px;
-    row-gap: 3px;
-    min-height: 56px;
-    padding: 9px 16px;
-    text-align: left;
-    background: color-mix(in srgb, var(--text) 3%, transparent);
-  }
-  .restaurant-menu-highlights svg { grid-row: span 2; width: 23px; height: 23px; }
-  .restaurant-metric-label { display: block; font-size: 13px; line-height: 1.2; }
-  .restaurant-menu-highlights strong { font-size: 19px; line-height: 1.15; }
-  .restaurant-menu-highlights > button:hover { border-color: var(--accent); }
-}
+.restaurant-menu-highlights svg { grid-row: span 2; width: 23px; height: 23px; color: var(--accent); }
+.restaurant-metric-label { font-size: 13px; line-height: 1.2; }
+.restaurant-menu-highlights strong { font-size: 19px; line-height: 1.15; }
+.restaurant-menu-highlights > button { cursor: pointer; }
+.restaurant-menu-highlights > button:hover { border-color: var(--accent); }
 
 .catalog-reviews-screen {
   display: grid;
