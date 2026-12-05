@@ -1,5 +1,7 @@
 import {
   ArrowRight,
+  ArrowUp,
+  ArrowDown,
   Beef,
   ChefHat,
   CloudUpload,
@@ -7,7 +9,6 @@ import {
   Edit3,
   Fish,
   Flame,
-  GripVertical,
   Ham,
   Info,
   Link2,
@@ -288,7 +289,6 @@ export function CategoriesSettings({
         <div className="category-list">
           {categories.map((category) => (
             <button className="category-list-card" type="button" key={category.id} onClick={() => onModeChange('edit', category.id)}>
-              <GripVertical className="category-list-card__drag" />
               <SafeImage src={category.image} alt={category.name} className="category-list-card__image" />
               <span className="category-list-card__content">
                 <strong>{category.name}</strong>
@@ -359,7 +359,7 @@ export function TagsSettingsScreen({
       <section className="category-settings-card tag-settings-card">
         <div className="category-settings-tip">
           <Info />
-          <span>Метки помогают быстро выделять блюда и категории: хит, новинка, популярное или любой ваш статус.</span>
+          <span>Метки помогают быстро выделять блюда: хит, новинка, популярное или любой ваш статус.</span>
         </div>
 
         <div className="tag-edit-panel">
@@ -430,7 +430,6 @@ function CategoryEditScreen({
   category,
   categories,
   mode,
-  tags,
   sortIndex,
   onCancel,
   onMove,
@@ -451,7 +450,6 @@ function CategoryEditScreen({
     setDraft(category ?? createCategoryDraft(''));
   }, [category, mode]);
 
-  const selectedTags = tags.slice(0, mode === 'edit' ? 2 : 0);
   const activeAdditionalCategories = categories.filter((item) => item.showInOrderFlow === true);
   const selectedDrinkOrSauceCategories = activeAdditionalCategories.filter(isDrinkOrSauceCategory);
   const currentCategorySelected = draft.showInOrderFlow === true;
@@ -484,7 +482,7 @@ function CategoryEditScreen({
                 }}
               />
               <Plus />
-              <span>Загрузите изображение<br />или перетащите сюда</span>
+              <span>Выберите изображение</span>
             </label>
           )}
           <div className="category-edit-actions">
@@ -601,38 +599,17 @@ function CategoryEditScreen({
         </div>
 
         <div className="category-edit-field">
-          <strong>Метки</strong>
-          <div className="category-edit-tags">
-            {selectedTags.map((tag) => (
-              <span key={tag.id}>
-                {tag.name}
-                <X />
-              </span>
-            ))}
-            <button type="button">
-              <Plus />
-              Добавить метку
-            </button>
-          </div>
-        </div>
-
-        <div className="category-edit-field">
           <strong>Порядок сортировки</strong>
           <div className="category-sort-row">
-            <button type="button" onClick={() => onMove?.(-1)} disabled={!onMove}>
-              ↑
+            <button type="button" aria-label="Переместить выше" onClick={() => onMove?.(-1)} disabled={!onMove}>
+              <ArrowUp />
             </button>
-            <button type="button" onClick={() => onMove?.(1)} disabled={!onMove}>
-              ↓
+            <button type="button" aria-label="Переместить ниже" onClick={() => onMove?.(1)} disabled={!onMove}>
+              <ArrowDown />
             </button>
             <input value={sortIndex < 0 ? 0 : sortIndex} readOnly aria-label="Порядок сортировки" />
           </div>
         </div>
-
-        <label className="category-edit-field">
-          <strong>Описание</strong>
-          <textarea placeholder="Описание категории" />
-        </label>
 
         <button className="category-save-button" type="button" onClick={() => onSave(draft)}>
           {mode === 'add' ? 'Добавить категорию' : 'Сохранить изменения'}
@@ -700,7 +677,7 @@ function CabinEditScreen({
                 }}
               />
               <Plus />
-              <span>Загрузите изображение<br />или перетащите сюда</span>
+              <span>Выберите изображение</span>
             </label>
           )}
           <div className="category-edit-actions">
@@ -799,11 +776,11 @@ function CabinEditScreen({
         <div className="category-edit-field">
           <strong>Порядок сортировки</strong>
           <div className="category-sort-row">
-            <button type="button" onClick={() => onMove?.(-1)} disabled={!onMove}>
-              ↑
+            <button type="button" aria-label="Переместить выше" onClick={() => onMove?.(-1)} disabled={!onMove}>
+              <ArrowUp />
             </button>
-            <button type="button" onClick={() => onMove?.(1)} disabled={!onMove}>
-              ↓
+            <button type="button" aria-label="Переместить ниже" onClick={() => onMove?.(1)} disabled={!onMove}>
+              <ArrowDown />
             </button>
             <input value={sortIndex < 0 ? 0 : sortIndex} readOnly aria-label="Порядок сортировки" />
           </div>

@@ -30,8 +30,9 @@ test('client profile keeps registration and uses unified login', () => {
   assert.match(appSource, /resolveUnifiedLogin\(identifier, clientPassword\)/);
   assert.match(loginPageSource, /resolveUnifiedLogin/);
   assert.match(loginRedirectSource, /loginClientAccount/);
-  assert.match(appSource, /Аккаунт защищён паролем/);
-  assert.match(appSource, /Войдите, чтобы видеть заказы и сохранять адреса/);
+  assert.match(appSource, /ClientAccountDetailsPage/);
+  assert.match(appSource, /profile\.name/);
+  assert.match(appSource, /Войти/);
 });
 
 test('client account session is restored from the server', () => {

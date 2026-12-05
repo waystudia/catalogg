@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CloudUpload } from 'lucide-react';
 import type { ThemeSettings } from '../../entities/models';
 import { imageFileToDataUrl } from '../../shared/images';
@@ -7,6 +8,7 @@ import './theme-palettes.css';
 import { readableTextFor } from './themeUtils';
 
 export function ThemeSettingsScreen({ theme, onChange }: { theme: ThemeSettings; onChange: (patch: Partial<ThemeSettings>) => void }) {
+  const [error, setError] = useState('');
   const primaryColors = ['#e8a23a', '#3b82f6', '#16a34a', '#ef4444', '#a855f7', '#111827'];
   const accentColors = ['#ffd082', '#f59e0b', '#f97316', '#ec4899', '#06b6d4', '#84cc16'];
   const backgroundColors = ['#070809', '#101419', '#f7f3ec', '#f8fafc', '#fff7ed', '#f1f5f9'];
@@ -17,7 +19,10 @@ export function ThemeSettingsScreen({ theme, onChange }: { theme: ThemeSettings;
 
   const updateBackgroundImage = async (file?: File) => {
     if (!file) return;
-    onChange({ background_image_url: await imageFileToDataUrl(file), background_type: 'image' });
+    try {
+      onChange({ background_image_url: await imageFileToDataUrl(file), background_type: 'image' });
+      setError('');
+    } catch { setError('Не удалось загрузить фон. Выберите другое изображение.'); }
   };
 
   return (
@@ -40,6 +45,7 @@ export function ThemeSettingsScreen({ theme, onChange }: { theme: ThemeSettings;
           ))}
         </div>
       </section>
+      {error && <p className="settings-error" role="alert">{error}</p>}
       <details className="theme-customize">
         <summary>Ручная настройка</summary>
         <div className="settings-form-card">

@@ -60,12 +60,14 @@ export function DeliverySettingsCard({
 }: {
   settings: RestaurantDeliverySettings;
   catalogSlug: string;
-  onSave: (settings: RestaurantDeliverySettings) => void;
+  onSave: (settings: RestaurantDeliverySettings) => void | Promise<void>;
   onOpenBackup: () => void;
   onBack: () => void;
   courierService?: RestaurantCourierService;
 }) {
   const [draft, setDraft] = useState(settings);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [primaryCityInput, setPrimaryCityInput] = useState(settings.primary_city);
   const [section, setSection] = useHistoryViewState<DetailSection>('delivery.settings.section', null);
   const backToDelivery = useBackAction(() => setSection(null));
@@ -134,7 +136,12 @@ export function DeliverySettingsCard({
         : [...current.service_settlements, value]
     }));
   };
-  const save = () => onSave(draft);
+  const save = async (close = false) => {
+    setSaving(true); setSaveError('');
+    try { await onSave(draft); if (close) setSection(null); }
+    catch { setSaveError('Не удалось сохранить доставку. Проверьте соединение и попробуйте ещё раз.'); }
+    finally { setSaving(false); }
+  };
   const addCourier = async () => {
     const normalizedEmail = courierEmail.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
@@ -329,7 +336,7 @@ export function DeliverySettingsCard({
             <span><strong>Требовать QR-подтверждение</strong><small>Курьер завершает доставку после подтверждения QR-кодом клиента.</small></span>
           </label>
         )}
-        <button className="primary-wide" type="button" onClick={() => { save(); setSection(null); }}>Сохранить</button>
+        <>{saveError && <p role="alert" className="settings-error">{saveError}</p>}<button className="primary-wide" disabled={saving} type="button" onClick={() => void save(true)}>{saving ? 'Сохраняем…' : 'Сохранить'}</button></>
       </section>
     );
   }
@@ -358,10 +365,11 @@ export function DeliverySettingsCard({
         <button type="button" onClick={() => setSection('qr')}><QrCode /><span>QR-<wbr />подтверждение</span></button>
       </div>
 
+      {saveError && <p role="alert" className="settings-error">{saveError}</p>}
       <div className="delivery-settings-backup">
         <h3>Сохранение и резерв</h3>
         <div>
-          <button type="button" onClick={save}><Download />Сохранить доставку</button>
+          <button type="button" disabled={saving} onClick={() => void save()}><Download />{saving ? 'Сохраняем…' : 'Сохранить доставку'}</button>
           <button type="button" onClick={onOpenBackup}><CloudUpload />Резервное копирование</button>
         </div>
       </div>

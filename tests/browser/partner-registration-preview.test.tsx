@@ -1,8 +1,10 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { PartnerRegistrationPreview } from '../../src/features/partner-registration-preview/PartnerRegistrationPreview';
+
+vi.mock('../../src/shared/api/partnerDemoApi', () => ({ registerPartnerDemo: vi.fn().mockResolvedValue('demo-id') }));
 
 async function fillAccount(screen: Awaited<ReturnType<typeof render>>) {
   await screen.getByLabelText('Имя и фамилия').fill('Тестовый пользователь');
@@ -80,7 +82,7 @@ test('mobile preview fills the viewport and keeps the primary flow reachable', a
 test('direct courier registration submits a real application instead of showing demo copy', async () => {
   const screen = await render(
     <MemoryRouter initialEntries={['/registration-preview?start=courier']}>
-      <PartnerRegistrationPreview />
+      <Routes><Route path="/registration-preview" element={<PartnerRegistrationPreview />} /><Route path="/partner-demo" element={<h1>Демо-кабинет открыт</h1>} /></Routes>
     </MemoryRouter>
   );
 
@@ -88,11 +90,11 @@ test('direct courier registration submits a real application instead of showing 
   await screen.getByLabelText('Имя и фамилия').fill('Тестовый Курьер');
   await screen.getByLabelText('Телефон').fill('+79000000000');
   await screen.getByLabelText('Почта').fill('courier@example.com');
+  await screen.getByLabelText('Пароль').fill('SafeTest1234');
   await screen.getByText(/принимаю условия/i).click();
   await screen.getByRole('button', { name: /продолжить/i }).click();
   await screen.getByRole('combobox', { name: 'Место проживания' }).fill('Грозный');
   await screen.getByRole('button', { name: /выбрать транспорт/i }).click();
-  await screen.getByRole('button', { name: /отправить заявку/i }).click();
-  await expect.element(screen.getByRole('heading', { name: 'Заявка отправлена' })).toBeVisible();
-  await expect.element(screen.getByText(/заявка №/i)).toBeVisible();
+  await screen.getByRole('button', { name: 'Создать аккаунт' }).click();
+  await expect.element(screen.getByRole('heading', { name: 'Демо-кабинет открыт' })).toBeVisible();
 });

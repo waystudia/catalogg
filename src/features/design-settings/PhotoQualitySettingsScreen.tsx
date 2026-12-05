@@ -46,10 +46,14 @@ export function PhotoQualitySettingsScreen({
     if (!selectedId && imageProducts[0]) setSelectedId(imageProducts[0].id);
   }, [imageProducts, selectedId]);
 
+  const [error, setError] = useState('');
   const save = async () => {
+    setError('');
     setSaving(true);
     try {
       await onSave(draft);
+    } catch {
+      setError('Не удалось сохранить обработку фотографий. Попробуйте ещё раз.');
     } finally {
       setSaving(false);
     }
@@ -70,6 +74,7 @@ export function PhotoQualitySettingsScreen({
           className={draft.enabled ? 'settings-switch is-active' : 'settings-switch'}
           type="button"
           role="switch"
+          aria-label="Автоматическая обработка фотографий"
           aria-checked={draft.enabled}
           onClick={() => setDraft((current) => ({ ...current, enabled: !current.enabled }))}
         >
@@ -122,6 +127,7 @@ export function PhotoQualitySettingsScreen({
         </button>
       </section>
 
+      {error && <p role="alert" className="settings-error">{error}</p>}
       <button className="primary-wide photo-quality-save" type="button" onClick={() => void save()} disabled={saving}>
         {saving ? 'Сохраняем...' : 'Сохранить'}
       </button>

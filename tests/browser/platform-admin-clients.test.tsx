@@ -124,6 +124,7 @@ test('shows incoming partner applications and opens the client onboarding action
   const screen = await admin('/admin/partner-applications');
   await expect.element(screen.getByRole('heading', { name: 'Заявки партнёров', exact: true })).toBeVisible();
   await expect.element(screen.getByText('Тестовое кафе', { exact: true })).toBeVisible();
+  await screen.getByRole('button', { name: 'Открыть профиль: Тестовое кафе' }).click();
   await screen.getByRole('button', { name: 'Создать клиента по заявке: Тестовое кафе' }).click();
   const dialog = screen.getByRole('dialog', { name: 'Добавить нового клиента' });
   await expect.element(dialog).toBeVisible();

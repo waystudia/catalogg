@@ -602,9 +602,9 @@ export function RestaurantAdminShell({
       .catch((error) => toast.error(error instanceof Error ? error.message : 'Не удалось сохранить настройки'));
   };
 
-  const saveExistingRestaurant = (restaurant: Restaurant) => {
+  const saveExistingRestaurant = async (restaurant: Restaurant) => {
+    await replaceCatalogInSupabase({ restaurant }, slug);
     setCatalogData((current) => ({ ...current, restaurant }));
-    persistCatalogChange({ restaurant }, 'Профиль ресторана сохранён');
   };
 
   const saveExistingCategories = (categories: Category[]) => {
@@ -634,7 +634,8 @@ export function RestaurantAdminShell({
     toast.success('Качество фотографий сохранено');
   };
 
-  const saveExistingPayments = (settings: RestaurantPaymentSettings) => {
+  const saveExistingPayments = async (settings: RestaurantPaymentSettings) => {
+    await saveRestaurantPayments(access.catalog?.id ?? slug, slug, settings);
     setPaymentSettings((current) => ({
       ...current,
       ...settings,
@@ -642,16 +643,12 @@ export function RestaurantAdminShell({
       enabled: settings.transferEnabled,
       allowTransfer: settings.transferEnabled
     }));
-    void saveRestaurantPayments(access.catalog?.id ?? slug, slug, settings)
-      .then(() => toast.success('Платежи сохранены'))
-      .catch((error) => toast.error(error instanceof Error ? error.message : 'Не удалось сохранить платежи'));
   };
 
-  const saveExistingDelivery = (settings: RestaurantDeliverySettings) => {
+  const saveExistingDelivery = async (settings: RestaurantDeliverySettings) => {
+    await saveRestaurantDeliverySettings(slug, settings);
     setDeliverySettings(settings);
-    void saveRestaurantDeliverySettings(slug, settings)
-      .then(() => toast.success('Доставка сохранена'))
-      .catch((error) => toast.error(error instanceof Error ? error.message : 'Не удалось сохранить доставку'));
+    toast.success('Доставка сохранена');
   };
 
   const importExistingSettings = (payload: CatalogBackupPayload) => {

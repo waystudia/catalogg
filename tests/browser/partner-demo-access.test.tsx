@@ -1,0 +1,44 @@
+import { expect, test, vi } from 'vitest';
+import { render } from 'vitest-browser-react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { PartnerApplicationFlow } from '../../src/features/partner-registration-preview/PartnerApplicationFlow';
+import { PartnerDemoPage } from '../../src/features/partner-registration-preview/PartnerDemoPage';
+import * as api from '../../src/shared/api/partnerDemoApi';
+vi.mock('../../src/shared/api/partnerDemoApi', () => ({ registerPartnerDemo: vi.fn(), getMyPartnerDemo: vi.fn(), signOutPartnerDemo: vi.fn(), openApprovedPartnerWorkspace: vi.fn() }));
+const profile = (kind = 'courier') => ({ id: 'demo-id', kind, name: 'Тестовый Курьер', details: { city: 'Грозный', businessName: 'Тестовый бизнес' }, status: 'pending', redirect: null });
+test('courier creates an account, is signed in automatically and can complete a demo delivery', async () => {
+ vi.mocked(api.registerPartnerDemo).mockResolvedValue('demo-id');
+ vi.mocked(api.getMyPartnerDemo).mockResolvedValue(profile() as api.PartnerDemo);
+ const screen = await render(<MemoryRouter initialEntries={['/register']}><Routes><Route path="/register" element={<PartnerApplicationFlow kind="courier" />} /><Route path="/partner-demo" element={<PartnerDemoPage />} /></Routes></MemoryRouter>);
+ await screen.getByLabelText('Имя и фамилия').fill('Тестовый Курьер');
+ await screen.getByLabelText('Телефон').fill('+70000000030');
+ await screen.getByLabelText('Почта').fill('qa@example.com');
+ await screen.getByLabelText('Пароль').fill('SafeTest1234');
+ await screen.getByText(/Принимаю условия/).click();
+ await screen.getByRole('button', { name: 'Продолжить' }).click();
+ await screen.getByRole('combobox', { name: 'Место проживания' }).fill('Грозный');
+ await screen.getByRole('button', { name: 'Выбрать транспорт' }).click();
+ await screen.getByRole('button', { name: 'Создать аккаунт' }).click();
+ await expect.element(screen.getByRole('heading', { name: 'Кабинет водителя' })).toBeVisible();
+ expect(api.registerPartnerDemo).toHaveBeenCalledWith(expect.objectContaining({ password: 'SafeTest1234', kind: 'courier', acceptedTerms: true }));
+ await screen.getByRole('button', { name: 'Принять учебный заказ' }).click();
+ await expect.element(screen.getByText('Учебный заказ принят')).toBeVisible();
+ await screen.getByRole('button', { name: 'Завершить учебную доставку' }).click();
+ await expect.element(screen.getByText('Учебная доставка завершена')).toBeVisible();
+});
+test('business owner can add a demo product without publishing a real catalog', async () => {
+ vi.mocked(api.getMyPartnerDemo).mockResolvedValue(profile('shop') as api.PartnerDemo);
+ const screen = await render(<MemoryRouter><PartnerDemoPage /></MemoryRouter>);
+ await expect.element(screen.getByRole('heading', { name: 'Кабинет бизнеса' })).toBeVisible();
+ await screen.getByRole('button', { name: 'Товары', exact: true }).click();
+ await screen.getByLabelText('Название товара').fill('Учебный товар');
+ await screen.getByRole('button', { name: 'Добавить в демо' }).click();
+ await expect.element(screen.getByText('Учебный товар', { exact: true })).toBeVisible();
+ await expect.element(screen.getByText(/не опубликован/)).toBeVisible();
+});
+test('revoked or missing account never displays the demo workspace', async () => {
+ vi.mocked(api.getMyPartnerDemo).mockResolvedValue(null);
+ const screen = await render(<MemoryRouter><PartnerDemoPage /></MemoryRouter>);
+ await expect.element(screen.getByRole('heading', { name: 'Доступ к кабинету закрыт' })).toBeVisible();
+ expect(screen.getByRole('button', { name: 'Принять учебный заказ' }).elements()).toHaveLength(0);
+});

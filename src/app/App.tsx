@@ -1,3 +1,4 @@
+import { SettingsWorkspace } from '../features/restaurant-settings/SettingsWorkspace';
 import { getNavigationScope } from '../shared/navigationScope';
 import { useExactBack, useHistoryViewState, useEntrySnapshotState, useIsHistoryRestoration } from '../shared/ExactBackNavigation';
 import { CartSheet } from '../features/checkout/CartSheet';
@@ -2227,9 +2228,9 @@ function AppContent({
     applyProductStocks(updates, 'Остатки обновлены');
   };
 
-  const saveRestaurant = (value: Restaurant) => {
+  const saveRestaurant = async (value: Restaurant) => {
+    await saveRestaurantToSupabase(value);
     setLocalRestaurant(value);
-    persist(saveRestaurantToSupabase(value));
   };
 
   const updateRestaurant = (patch: Partial<Restaurant>) => {
@@ -2293,12 +2294,11 @@ function AppContent({
     toast.success('Качество фотографий сохранено');
   };
 
-  const saveDeliverySettings = (settings: RestaurantDeliverySettings) => {
+  const saveDeliverySettings = async (settings: RestaurantDeliverySettings) => {
+    await saveRestaurantDeliverySettings(catalogSlug, settings);
     setDeliverySettings(settings);
-    persist(saveRestaurantDeliverySettings(catalogSlug, settings), () => {
-      toast.success('Настройки доставки сохранены');
-      refreshDeliverySettings();
-    });
+    toast.success('Настройки доставки сохранены');
+    refreshDeliverySettings();
   };
 
   const changeOrderStatus = async (order: RestaurantOrder, status: RestaurantOrderStatus, reason = '') => {
@@ -2426,7 +2426,19 @@ function AppContent({
   };
 
   const renderSettings = () => (
-    <>
+    <SettingsWorkspace
+      active={screen === 'settings-theme' || screen === 'settings-photo-quality' ? 'settings-design' : screen}
+      items={[
+        { id: 'settings', label: 'Все настройки' },
+        { id: 'settings-profile', label: 'Профиль' },
+        { id: 'settings-categories', label: 'Категории и зал' },
+        { id: 'settings-design', label: 'Дизайн и фотографии' },
+        { id: 'settings-stock', label: 'Остатки' },
+        { id: 'settings-payments', label: 'Платежи' },
+        { id: 'settings-backup', label: 'Импорт и экспорт' }
+      ]}
+      onNavigate={(id) => setScreen(id as SettingsScreen)}
+    >
       <SettingsHeader
         title={settingsTitle}
         onBack={() => {
@@ -2508,13 +2520,11 @@ function AppContent({
         <PaymentSettingsCard
           slug={catalogSlug}
           settings={paymentSettings}
-          onSave={(settings) => {
+          onSave={async (settings) => {
+            const catalogId = await getCatalogIdBySlug(catalogSlug);
+            await saveRestaurantPayments(catalogId ?? catalogSlug, catalogSlug, settings);
             setPaymentSettings(settings);
             savePaymentSettings(catalogSlug, settings);
-            void getCatalogIdBySlug(catalogSlug)
-              .then((catalogId) => saveRestaurantPayments(catalogId ?? catalogSlug, catalogSlug, settings))
-              .then(() => toast.success('Сохранено'))
-              .catch((error) => toast.error(error instanceof Error ? error.message : 'Не удалось сохранить платежи'));
           }}
         />
       )}
@@ -2589,7 +2599,7 @@ function AppContent({
         />
       )}
       {screen === 'settings-delete' && <DeleteSettings onCancel={() => setScreen('settings')} onDelete={resetCatalog} />}
-    </>
+    </SettingsWorkspace>
   );
 
   const renderRestaurantAdmin = () => (

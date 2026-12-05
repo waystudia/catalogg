@@ -111,8 +111,8 @@ describe('restaurant order action contract', () => {
     assert.match(panel, /order\.driverName && \(/);
     assert.match(panel, /admin-order-person-cards/);
     assert.match(panel, /admin-order-person-card/);
-    assert.match(panel, /Данные клиента/);
-    assert.match(panel, /Данные водителя/);
+    assert.match(panel, /order\.clientName/);
+    assert.match(panel, /order\.driverName/);
     assert.match(panel, /Заказ принял водитель/);
     assert.match(panel, /order\.driverPhone/);
     assert.match(panel, /order\.driverVehicleInfo/);

@@ -22,6 +22,7 @@ test('business step never reuses owner name and preserves its own name and villa
   await screen.getByLabelText('Имя и фамилия').fill('Тестовый владелец');
   await screen.getByLabelText('Телефон', { exact: true }).fill('+79000000000');
   await screen.getByLabelText('Почта').fill('owner@example.test');
+  await screen.getByLabelText('Пароль', { exact: true }).fill('ExamplePass123');
   await screen.getByRole('checkbox').click();
   await screen.getByRole('button', { name: /Продолжить/ }).click();
   const name = screen.getByLabelText('Название бизнеса');

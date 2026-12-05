@@ -86,7 +86,7 @@ export function RestaurantAdminWorkspace({
   onAddDish: () => void;
   onOrderStatus: (order: RestaurantOrder, status: RestaurantOrderStatus, reason?: string) => Promise<void>;
   onRefreshOrders: () => void;
-  onSaveDeliverySettings: (settings: RestaurantDeliverySettings) => void;
+  onSaveDeliverySettings: (settings: RestaurantDeliverySettings) => void | Promise<void>;
 }) {
   const navigate = useNavigate();
   const terms = getBusinessTerms(restaurant.business_type);

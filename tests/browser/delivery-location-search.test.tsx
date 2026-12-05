@@ -72,6 +72,6 @@ test('shows a useful empty result and keeps high-accuracy location available', a
   await screen.getByRole('searchbox', { name: 'Село, город или улица в Чечне' }).fill('Неизвестное место');
   await screen.getByRole('button', { name: 'Найти на карте' }).click();
   await expect.element(screen.getByText('В Чеченской Республике ничего не найдено.')).toBeVisible();
-  await screen.getByRole('button', { name: 'Отследить моё местоположение' }).click();
+  await screen.getByRole('button', { name: 'Моё местоположение' }).click();
   expect(onLocate).toHaveBeenCalledOnce();
 });

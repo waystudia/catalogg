@@ -85,7 +85,7 @@ test('closes with Escape and remembers only this tab dismissal on a fresh home m
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
   await screen.unmount();
   const next = await home();
-  await expect.element(next.getByRole('link', { name: /Выбрать город/ }).first()).toBeVisible();
+  await expect.element(next.getByRole('link', { name: /Выбрать место/ }).first()).toBeVisible();
   expect(next.getByRole('dialog').query()).toBeNull();
   expect(useClientPlatformStore.getState().selectedCityId).toBe('');
   expect(navigator.geolocation.watchPosition).not.toHaveBeenCalled();

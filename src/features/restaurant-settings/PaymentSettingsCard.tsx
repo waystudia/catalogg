@@ -11,9 +11,11 @@ export function PaymentSettingsCard({
 }: {
   slug: string;
   settings: RestaurantPaymentSettings;
-  onSave: (settings: RestaurantPaymentSettings) => void;
+  onSave: (settings: RestaurantPaymentSettings) => void | Promise<void>;
 }) {
   const [draft, setDraft] = useState(settings);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     setDraft(settings);
@@ -77,15 +79,19 @@ export function PaymentSettingsCard({
           {draft.qrUrl ? <img src={draft.qrUrl} alt="QR-код для перевода" /> : <QrCode />}
           <small>{draft.comment}</small>
         </div>
+        {error && <p className="settings-error" role="alert">{error}</p>}
         <button
+          disabled={saving}
           className="primary-wide"
           type="button"
-          onClick={() => {
-            onSave(draft);
-            toast.success(`Платежи сохранены для ${slug}`);
+          onClick={async () => {
+            setSaving(true); setError('');
+            try { await onSave(draft); toast.success(`Платежи сохранены для ${slug}`); }
+            catch (cause) { setError(cause instanceof Error ? cause.message : 'Не удалось сохранить платежи. Попробуйте ещё раз.'); }
+            finally { setSaving(false); }
           }}
         >
-          Сохранить платежи
+          {saving ? 'Сохраняем…' : 'Сохранить платежи'}
         </button>
       </section>
     </main>

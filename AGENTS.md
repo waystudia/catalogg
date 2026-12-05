@@ -18,3 +18,7 @@ For all WayYaam roles, Back restores the exact previous UI entry (A → B → C 
 - Use one clear page heading. Keep words intact; switch text-plus-icon actions to a labelled square icon when space runs out. Icon-only controls need an accessible name, a centered icon and a 44×44 px target. Reuse the admin form, card and button styles instead of copying a new set.
 - Use a real button for actions and a link for destinations. A disclosure names what it opens and exposes expanded state; use native controls for selects. Keep legal confirmation and account permissions explicit.
 - Check at 319 px and desktop width with long names, loading, empty/error states and keyboard navigation. For an A → B → Back flow, verify the original filters and scroll as well as the route.
+
+## Establishment settings
+
+Use `SettingsWorkspace` for owner settings in both cabinet entry points. Preserve the shared desktop navigation and mobile section selector. New forms must fit 319px and desktop widths, keep icon targets at least 44px, expose accessible labels and await asynchronous saves before reporting success or leaving the editor. Only expose fields supported by the persisted model/API. Do not add fixed 420px page caps or decorative drag handles without a working interaction.

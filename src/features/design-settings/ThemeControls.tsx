@@ -61,6 +61,7 @@ export function ColorSetting({
             key={color}
             onClick={() => updateColor(color)}
             aria-label={color}
+            aria-pressed={normalizedValue.toLowerCase() === color.toLowerCase()}
           />
         ))}
       </div>
@@ -99,7 +100,7 @@ export function BackgroundSetting({
     <section className="background-setting">
       <div className="background-mode">
         {(['color', 'gradient', 'image'] as const).map((mode) => (
-          <button className={theme.background_type === mode ? 'is-active' : ''} type="button" onClick={() => setMode(mode)} key={mode}>
+          <button aria-pressed={theme.background_type === mode} className={theme.background_type === mode ? 'is-active' : ''} type="button" onClick={() => setMode(mode)} key={mode}>
             {{ color: 'Заливка', gradient: 'Градиент', image: 'Изображение' }[mode]}
           </button>
         ))}

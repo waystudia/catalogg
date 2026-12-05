@@ -1,3 +1,4 @@
+import { SettingsWorkspace } from '../restaurant-settings/SettingsWorkspace';
 import { useBackAction, useHistoryViewState } from '../../shared/ExactBackNavigation';
 import { ArrowLeft } from 'lucide-react';
 import type {
@@ -75,14 +76,14 @@ export function ExistingRestaurantSettingsPage({
   photoQuality: PhotoQualitySettings;
   paymentSettings: RestaurantPaymentSettings;
   deliverySettings: RestaurantDeliverySettings;
-  onSaveRestaurant: (restaurant: Restaurant) => void;
+  onSaveRestaurant: (restaurant: Restaurant) => void | Promise<void>;
   onSaveCategories: (categories: Category[]) => void;
   onSaveCabins: (cabins: Cabin[]) => void;
   onSaveTags: (tags: CatalogTag[]) => void;
   onSaveTheme: (patch: Partial<ThemeSettings>) => void;
   onSavePhotoQuality: (settings: PhotoQualitySettings) => Promise<void>;
-  onSavePayments: (settings: RestaurantPaymentSettings) => void;
-  onSaveDelivery: (settings: RestaurantDeliverySettings) => void;
+  onSavePayments: (settings: RestaurantPaymentSettings) => void | Promise<void>;
+  onSaveDelivery: (settings: RestaurantDeliverySettings) => void | Promise<void>;
   onImport: (payload: CatalogBackupPayload) => void;
   onSignOut: () => void;
 }) {
@@ -96,6 +97,7 @@ export function ExistingRestaurantSettingsPage({
     if (view === 'categories' && categoryEditor.mode !== 'list') { setCategoryEditor({ mode: 'list' }); return; }
     setView(view === 'theme' || view === 'photo-quality' ? 'design' : 'home');
   });
+  const content = () => {
   if (view === 'home') {
     return (
       <SettingsHub
@@ -137,6 +139,7 @@ export function ExistingRestaurantSettingsPage({
         Вернуться к настройкам
       </button>
 
+      <h1 className="settings-view-title">{({ profile: 'Профиль ресторана', design: 'Дизайн приложения', theme: 'Тема', 'photo-quality': 'Качество фотографий', categories: 'Параметры и категории', payments: 'Платежи', backup: 'Импорт и экспорт' } as Record<string, string>)[view]}</h1>
       {view === 'profile' && <ProfileSettings restaurant={restaurant} onSave={onSaveRestaurant} />}
       {view === 'design' && (
         <DesignSettingsHome
@@ -187,4 +190,12 @@ export function ExistingRestaurantSettingsPage({
       )}
     </section>
   );
+  };
+  return <SettingsWorkspace active={view === 'theme' || view === 'photo-quality' ? 'design' : view}
+    items={[{ id: 'home', label: 'Все настройки' }, { id: 'profile', label: 'Профиль' },
+      { id: 'categories', label: 'Категории и зал' }, { id: 'design', label: 'Дизайн и фотографии' },
+      { id: 'payments', label: 'Платежи' }, { id: 'delivery', label: 'Доставка и заказы' },
+      { id: 'backup', label: 'Импорт и экспорт' }]}
+    onNavigate={(id) => setView(id as ExistingRestaurantSettingsView)}>{content()}</SettingsWorkspace>;
+
 }

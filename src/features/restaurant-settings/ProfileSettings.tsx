@@ -17,10 +17,11 @@ export function ProfileSettings({
   onSave
 }: {
   restaurant: Restaurant;
-  onSave: (restaurant: Restaurant) => void;
+  onSave: (restaurant: Restaurant) => void | Promise<void>;
 }) {
   const [draft, setDraft] = useState(restaurant);
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [isRestaurantMapOpen, setIsRestaurantMapOpen] = useState(false);
   const coverImages = Array.from(
@@ -37,7 +38,9 @@ export function ProfileSettings({
       setError('Логотип должен быть в PNG.');
       return;
     }
-    const value = await imageFileToDataUrl(file, 'logo');
+    let value: string;
+    try { value = await imageFileToDataUrl(file, 'logo'); }
+    catch { setError('Не удалось прочитать логотип. Выберите другой PNG.'); return; }
     setDraft((current) => ({ ...current, logo_url: value }));
     setError('');
   };
@@ -48,7 +51,9 @@ export function ProfileSettings({
       setError('Обложка должна быть изображением.');
       return;
     }
-    const value = await imageFileToDataUrl(file);
+    let value: string;
+    try { value = await imageFileToDataUrl(file); }
+    catch { setError('Не удалось прочитать обложку. Выберите другое изображение.'); return; }
     setDraft((current) => {
       const images = Array.from(
         new Set([...(current.banner_urls ?? []), current.banner_url].map((url) => url?.trim()).filter(Boolean))
@@ -65,7 +70,7 @@ export function ProfileSettings({
     setDraft((current) => ({ ...current, banner_url: images[0] ?? '', banner_urls: images }));
   };
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!draft.name.trim()) {
       setError('Название ресторана обязательно.');
@@ -82,7 +87,9 @@ export function ProfileSettings({
       return;
     }
     const coordinates = coordinatesFromLink ?? coordinatesFromFields;
-    onSave({
+    setSaving(true); setError('');
+    try {
+    await onSave({
       ...draft,
       name: draft.name.trim(),
       lat: coordinates?.lat ?? null,
@@ -90,6 +97,8 @@ export function ProfileSettings({
       mapLink: draft.mapLink || (coordinates ? buildYandexMapLink(coordinates.lat, coordinates.lng) : '')
     });
     setError('Сохранено');
+    } catch { setError('Не удалось сохранить профиль. Попробуйте ещё раз.'); }
+    finally { setSaving(false); }
   };
 
   const applyCoordinates = (lat: number, lng: number, replaceMapLink = false) => {
@@ -150,6 +159,7 @@ export function ProfileSettings({
               {draft.logo_url ? <img src={draft.logo_url} alt="" /> : <Store />}
             </label>
             <input
+              aria-label="Название ресторана"
               value={draft.name}
               required
               onChange={(event) => setDraft({ ...draft, name: event.target.value })}
@@ -283,9 +293,9 @@ export function ProfileSettings({
             </div>
           </div>
         )}
-        {error && <p className={error === 'Сохранено' ? 'settings-status' : 'settings-error'}>{error}</p>}
-        <button className="primary-wide" type="submit">
-          Сохранить изменения
+        {error && <p role={error === 'Сохранено' ? 'status' : 'alert'} className={error === 'Сохранено' ? 'settings-status' : 'settings-error'}>{error}</p>}
+        <button className="primary-wide" disabled={saving} type="submit">
+          {saving ? 'Сохраняем…' : 'Сохранить изменения'}
         </button>
       </form>
     </main>

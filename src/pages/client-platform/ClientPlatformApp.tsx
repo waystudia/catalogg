@@ -1353,6 +1353,8 @@ function CityPage({ snapshot }: { snapshot: ClientPlatformSnapshot }) {
         setGpsPending(true);
         setMapMessage('Уточняем местоположение…');
         let best:DeliveryCoordinates|null=null;
+        // Assigned after the cleanup callback is installed; the callback captures this binding.
+        // eslint-disable-next-line prefer-const
         let watch:number|undefined;
         const finish=()=>{
           stopGps.current(); setGpsPending(false);
