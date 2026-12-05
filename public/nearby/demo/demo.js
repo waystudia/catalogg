@@ -36,10 +36,22 @@ try {
     document.title=p.name+' · Тестовый каталог WayYaam';
     const card=byId('catalog');
     card.hidden=false;
-    card.append(link('← К тестовой карте','index.html'),element('hr'),logo(p),element('p',p.address));
+    card.append(link('← На основную карту','/nearby/index.html?business='+encodeURIComponent(p.slug)));
+    if(p.cover){
+      const figure=element('figure'),cover=element('img');
+      cover.src=p.cover;cover.alt=p.generatedCover?'Иллюстрация для '+p.name:'Фото из карточки '+p.name;
+      figure.append(cover);
+      if(p.generatedCover)figure.append(element('figcaption','Иллюстрация для тестового каталога'));
+      card.append(figure);
+    }
+    card.append(logo(p),element('p',p.subtype),element('p',p.address));
+    for(const url of (p.photos||[]).slice(1)){
+      const photo=element('img');photo.src=url;photo.alt='Фото из карточки '+p.name;photo.loading='lazy';photo.className='more-photo';card.append(photo);
+    }
+    if(p.google && p.google!==p.source)card.append(link('Google Карты',p.google),element('br'));
     if(p.hours) card.append(element('p',p.hours));
     if(p.phone) card.append(element('p','Телефон заведения: '+p.phone));
-    card.append(link('Карточка в Яндекс Картах',p.source),element('h2',p.type==='restaurant'?'Пример меню':'Пример ассортимента'),element('p','Позиции и цены приведены для демонстрации.'));
+    card.append(link(p.source.includes('google.com')?'Карточка в Google Картах':'Карточка в Яндекс Картах',p.source),element('h2',p.type==='restaurant'?'Пример меню':'Пример ассортимента'),element('p','Позиции и цены приведены для демонстрации.'));
     const list=element('ul');
     for(const [name,price] of templates[p.type]) list.append(element('li',name+' — '+price+' ₽'));
     card.append(list);

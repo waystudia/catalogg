@@ -9,8 +9,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Бамат-Гирей-Хаджи, 213, стр. 1",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/17699585683/"
+  "logo": "/nearby/demo/media/demo-ya-17699585683-sign.webp",
+  "source": "https://yandex.ru/maps/org/17699585683/",
+  "subtype": "Кафе",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-17699585683-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-15462082246",
@@ -22,8 +27,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Бамат-Гирей-Хаджи, 180, стр. 1",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/15462082246/"
+  "logo": "/nearby/demo/media/demo-ya-15462082246-sign.webp",
+  "source": "https://yandex.ru/maps/org/15462082246/",
+  "subtype": "Кафе",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-15462082246-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-102843747230",
@@ -35,8 +45,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица имени Ибрагима Умпашаева, 70",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/102843747230/"
+  "logo": "/nearby/demo/media/demo-ya-102843747230-sign.webp",
+  "source": "https://yandex.ru/maps/org/102843747230/",
+  "subtype": "Ресторан",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-102843747230-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-73697212279",
@@ -48,8 +63,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица И.Ш. Селимсултанова",
   "phone": "+7 (938) 001-01-04",
   "hours": "ежедневно, круглосуточно",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/73697212279/"
+  "logo": "/nearby/demo/media/demo-ya-73697212279-sign.webp",
+  "source": "https://yandex.ru/maps/org/73697212279/",
+  "subtype": "Супермаркет",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-73697212279-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-128526050801",
@@ -61,8 +81,16 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица имени Ибрагима Умпашаева, 87В",
   "phone": "+7 (938) 001-01-04",
   "hours": "ежедневно, круглосуточно",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/128526050801/"
+  "logo": "/nearby/demo/media/demo-ya-128526050801-sign.webp",
+  "source": "https://yandex.ru/maps/org/128526050801/",
+  "subtype": "Супермаркет",
+  "photos": [
+   "/nearby/demo/media/demo-ya-128526050801-0.webp"
+  ],
+  "google": "https://www.google.com/maps/place/%D0%A1%D1%83%D0%BF%D0%B5%D1%80%D0%BC%D0%B0%D1%80%D0%BA%D0%B5%D1%82+%22%D0%90%D0%B2%D1%82%D1%83%D1%80%D1%8B%22/data=!4m7!3m6!1s0x404e32114bccc9ff:0xfb65188ae081c25f!8m2!3d43.1600586!4d45.9837404!16s%2Fg%2F11gf98b445!19sChIJ_8nMSxEyTkARX8KB4IoYZfs",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-128526050801-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-19922330923",
@@ -74,8 +102,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Бамат-Гирей-Хаджи, 225",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/19922330923/"
+  "logo": "/nearby/demo/media/demo-ya-19922330923-sign.webp",
+  "source": "https://yandex.ru/maps/org/19922330923/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-19922330923-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-232148288711",
@@ -87,8 +120,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Бамат-Гирей-Хаджи, 252",
   "phone": "",
   "hours": "ежедневно, 08:00–01:15",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/232148288711/"
+  "logo": "/nearby/demo/media/demo-ya-232148288711-sign.webp",
+  "source": "https://yandex.ru/maps/org/232148288711/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-232148288711-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-202742123679",
@@ -100,8 +138,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Черно Амалиева",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/202742123679/"
+  "logo": "/nearby/demo/media/demo-ya-202742123679-sign.webp",
+  "source": "https://yandex.ru/maps/org/202742123679/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-202742123679-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-104030717382",
@@ -113,8 +156,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица А-Х. Бислиева, 22",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/104030717382/"
+  "logo": "/nearby/demo/media/demo-ya-104030717382-sign.webp",
+  "source": "https://yandex.ru/maps/org/104030717382/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-104030717382-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-119772810736",
@@ -126,8 +174,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Бамат-Гирей-Хаджи, 224",
   "phone": "",
   "hours": "ежедневно, 08:00–22:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/119772810736/"
+  "logo": "/nearby/demo/media/demo-ya-119772810736-sign.webp",
+  "source": "https://yandex.ru/maps/org/119772810736/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-119772810736-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-167814905983",
@@ -139,8 +192,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Насардинова",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/167814905983/"
+  "logo": "/nearby/demo/media/demo-ya-167814905983-sign.webp",
+  "source": "https://yandex.ru/maps/org/167814905983/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-167814905983-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-141109375536",
@@ -152,8 +210,15 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица имени Ибрагима Умпашаева, 64",
   "phone": "",
   "hours": "ежедневно, 09:00–18:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/141109375536/"
+  "logo": "/nearby/demo/media/demo-ya-141109375536-sign.webp",
+  "source": "https://yandex.ru/maps/org/141109375536/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-141109375536-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-141109375536-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-161039756524",
@@ -165,8 +230,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, Бройлерная улица",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/161039756524/"
+  "logo": "/nearby/demo/media/demo-ya-161039756524-sign.webp",
+  "source": "https://yandex.ru/maps/org/161039756524/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-161039756524-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-96585893696",
@@ -179,7 +249,11 @@
   "phone": "+7 (989) 924-49-11",
   "hours": "ежедневно, 08:00–22:00",
   "logo": "/nearby/demo/logos/demo-ya-96585893696.jpg",
-  "source": "https://yandex.ru/maps/org/96585893696/"
+  "source": "https://yandex.ru/maps/org/96585893696/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-96585893696-art.webp"
  },
  {
   "slug": "demo-ya-51497545636",
@@ -192,7 +266,15 @@
   "phone": "8 (800) 700-10-77",
   "hours": "ежедневно, 07:30–21:00",
   "logo": "/nearby/demo/logos/demo-ya-51497545636.jpg",
-  "source": "https://yandex.ru/maps/org/51497545636/"
+  "source": "https://yandex.ru/maps/org/51497545636/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-51497545636-0.webp",
+   "/nearby/demo/media/demo-ya-51497545636-1.webp",
+   "/nearby/demo/media/demo-ya-51497545636-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-51497545636-0.webp"
  },
  {
   "slug": "demo-ya-136133325936",
@@ -204,8 +286,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, Бройлерная улица, 7",
   "phone": "+7 (928) 003-82-00",
   "hours": "ежедневно, 09:00–23:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/136133325936/"
+  "logo": "/nearby/demo/media/demo-ya-136133325936-sign.webp",
+  "source": "https://yandex.ru/maps/org/136133325936/",
+  "subtype": "Супермаркет",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-136133325936-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-120216283577",
@@ -217,8 +304,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица имени Ибрагима Исраилова, 2",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/120216283577/"
+  "logo": "/nearby/demo/media/demo-ya-120216283577-sign.webp",
+  "source": "https://yandex.ru/maps/org/120216283577/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-120216283577-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-44997333065",
@@ -230,8 +322,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Абузара Айдамирова, 9",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/44997333065/"
+  "logo": "/nearby/demo/media/demo-ya-44997333065-sign.webp",
+  "source": "https://yandex.ru/maps/org/44997333065/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-44997333065-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-17981686307",
@@ -243,8 +340,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Бамат-Гирей-Хаджи, 56",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/17981686307/"
+  "logo": "/nearby/demo/media/demo-ya-17981686307-sign.webp",
+  "source": "https://yandex.ru/maps/org/17981686307/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-17981686307-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-149980285990",
@@ -256,8 +358,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Асламбека Кахиева, 2",
   "phone": "",
   "hours": "ежедневно, 08:00–00:30",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/149980285990/"
+  "logo": "/nearby/demo/media/demo-ya-149980285990-sign.webp",
+  "source": "https://yandex.ru/maps/org/149980285990/",
+  "subtype": "Оптовый магазин",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-149980285990-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-136844721551",
@@ -269,8 +376,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Бамат-Гирей-Хаджи, 125Г",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/136844721551/"
+  "logo": "/nearby/demo/media/demo-ya-136844721551-sign.webp",
+  "source": "https://yandex.ru/maps/org/136844721551/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-136844721551-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-197212441786",
@@ -282,8 +394,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Билухаджи Газалиева",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/197212441786/"
+  "logo": "/nearby/demo/media/demo-ya-197212441786-sign.webp",
+  "source": "https://yandex.ru/maps/org/197212441786/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-197212441786-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-60254829700",
@@ -295,8 +412,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Братьев Юсупхаджиевых, 3",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/60254829700/"
+  "logo": "/nearby/demo/media/demo-ya-60254829700-sign.webp",
+  "source": "https://yandex.ru/maps/org/60254829700/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-60254829700-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-18037676709",
@@ -308,8 +430,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Бамат-Гирей-Хаджи, 335",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/18037676709/"
+  "logo": "/nearby/demo/media/demo-ya-18037676709-sign.webp",
+  "source": "https://yandex.ru/maps/org/18037676709/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-18037676709-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-51335712403",
@@ -321,8 +448,15 @@
   "address": "Чеченская Республика, Курчалоевский район, село Гелдаган, улица А.Х. Кадырова, 73",
   "phone": "+7 (929) 996-12-12",
   "hours": "ежедневно, 08:00–01:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/51335712403/"
+  "logo": "/nearby/demo/media/demo-ya-51335712403-sign.webp",
+  "source": "https://yandex.ru/maps/org/51335712403/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-51335712403-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-51335712403-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-61706080356",
@@ -335,7 +469,15 @@
   "phone": "+7 (928) 000-76-71",
   "hours": "ежедневно, 08:00–22:00",
   "logo": "/nearby/demo/logos/demo-ya-61706080356.jpg",
-  "source": "https://yandex.ru/maps/org/61706080356/"
+  "source": "https://yandex.ru/maps/org/61706080356/",
+  "subtype": "Быстрое питание",
+  "photos": [
+   "/nearby/demo/media/demo-ya-61706080356-0.webp",
+   "/nearby/demo/media/demo-ya-61706080356-1.webp",
+   "/nearby/demo/media/demo-ya-61706080356-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-61706080356-0.webp"
  },
  {
   "slug": "demo-ya-215075996489",
@@ -347,8 +489,13 @@
   "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/215075996489/"
+  "logo": "/nearby/demo/media/demo-ya-215075996489-sign.webp",
+  "source": "https://yandex.ru/maps/org/215075996489/",
+  "subtype": "Ресторан",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-215075996489-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-116770186248",
@@ -361,7 +508,15 @@
   "phone": "+7 (964) 444-49-66",
   "hours": "ежедневно, 11:00–02:00",
   "logo": "/nearby/demo/logos/demo-ya-116770186248.jpg",
-  "source": "https://yandex.ru/maps/org/116770186248/"
+  "source": "https://yandex.ru/maps/org/116770186248/",
+  "subtype": "Кафе",
+  "photos": [
+   "/nearby/demo/media/demo-ya-116770186248-0.webp",
+   "/nearby/demo/media/demo-ya-116770186248-1.webp",
+   "/nearby/demo/media/demo-ya-116770186248-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-116770186248-0.webp"
  },
  {
   "slug": "demo-ya-180585515625",
@@ -373,8 +528,15 @@
   "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова, 205",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/180585515625/"
+  "logo": "/nearby/demo/media/demo-ya-180585515625-sign.webp",
+  "source": "https://yandex.ru/maps/org/180585515625/",
+  "subtype": "Кафе",
+  "photos": [
+   "/nearby/demo/media/demo-ya-180585515625-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-180585515625-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-127150199436",
@@ -387,7 +549,16 @@
   "phone": "+7 (938) 000-70-99",
   "hours": "ежедневно, 08:00–21:00",
   "logo": "/nearby/demo/logos/demo-ya-127150199436.jpg",
-  "source": "https://yandex.ru/maps/org/127150199436/"
+  "source": "https://yandex.ru/maps/org/127150199436/",
+  "subtype": "Кафе",
+  "photos": [
+   "/nearby/demo/media/demo-ya-127150199436-0.webp",
+   "/nearby/demo/media/demo-ya-127150199436-1.webp",
+   "/nearby/demo/media/demo-ya-127150199436-2.webp"
+  ],
+  "google": "https://www.google.com/maps/place/%D0%9A%D0%B0%D1%84%D0%B5+%D0%A1%D0%BC%D0%B0%D0%BA/data=!4m7!3m6!1s0x404e3172c31b8911:0x4aefb9c385de7257!8m2!3d43.2067236!4d46.0824065!16s%2Fg%2F11gs_kn9pk!19sChIJEYkbw3IxTkARV3LehcO570o",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-127150199436-0.webp"
  },
  {
   "slug": "demo-ya-147647903130",
@@ -399,8 +570,13 @@
   "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова, 24, стр. 1",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/147647903130/"
+  "logo": "/nearby/demo/media/demo-ya-147647903130-sign.webp",
+  "source": "https://yandex.ru/maps/org/147647903130/",
+  "subtype": "Ресторан",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-147647903130-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-57806322142",
@@ -413,7 +589,16 @@
   "phone": "+7 (963) 589-81-88",
   "hours": "ежедневно, 08:00–01:00",
   "logo": "/nearby/demo/logos/demo-ya-57806322142.jpg",
-  "source": "https://yandex.ru/maps/org/57806322142/"
+  "source": "https://yandex.ru/maps/org/57806322142/",
+  "subtype": "Кофейня",
+  "photos": [
+   "/nearby/demo/media/demo-ya-57806322142-0.webp",
+   "/nearby/demo/media/demo-ya-57806322142-1.webp",
+   "/nearby/demo/media/demo-ya-57806322142-2.webp"
+  ],
+  "google": "https://www.google.com/maps/place/OLDStreet/data=!4m7!3m6!1s0x404e3133400217f5:0x7d2e2794bb1dc0fd!8m2!3d43.2042176!4d46.0928657!16s%2Fg%2F11w8nlp_81!19sChIJ9RcCQDMxTkAR_cAdu5QnLn0",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-57806322142-0.webp"
  },
  {
   "slug": "demo-ya-55771062730",
@@ -425,8 +610,13 @@
   "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/55771062730/"
+  "logo": "/nearby/demo/media/demo-ya-55771062730-sign.webp",
+  "source": "https://yandex.ru/maps/org/55771062730/",
+  "subtype": "Кафе",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-55771062730-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-99460313361",
@@ -438,8 +628,13 @@
   "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова, 24, стр. 1",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/99460313361/"
+  "logo": "/nearby/demo/media/demo-ya-99460313361-sign.webp",
+  "source": "https://yandex.ru/maps/org/99460313361/",
+  "subtype": "Ресторан",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-99460313361-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-36121969743",
@@ -452,7 +647,15 @@
   "phone": "+7 (928) 940-37-70",
   "hours": "ежедневно, 09:00–19:00",
   "logo": "/nearby/demo/logos/demo-ya-36121969743.jpg",
-  "source": "https://yandex.ru/maps/org/36121969743/"
+  "source": "https://yandex.ru/maps/org/36121969743/",
+  "subtype": "Кафе",
+  "photos": [
+   "/nearby/demo/media/demo-ya-36121969743-0.webp",
+   "/nearby/demo/media/demo-ya-36121969743-1.webp",
+   "/nearby/demo/media/demo-ya-36121969743-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-36121969743-0.webp"
  },
  {
   "slug": "demo-ya-213137601109",
@@ -462,10 +665,18 @@
   "lat": 43.202362,
   "lng": 46.102045,
   "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова, 118",
-  "phone": "",
+  "phone": "8 (965) 955-99-22",
   "hours": "ежедневно, 08:00–22:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/213137601109/"
+  "logo": "/nearby/demo/media/demo-ya-213137601109-sign.webp",
+  "source": "https://yandex.ru/maps/org/213137601109/",
+  "subtype": "Кафе",
+  "photos": [
+   "/nearby/demo/media/demo-ya-213137601109-0.webp"
+  ],
+  "google": "https://www.google.com/maps/place/GooD+FooD/data=!4m7!3m6!1s0x404e3077a8c5a08d:0x96d231913c899440!8m2!3d43.2023164!4d46.1020087!16s%2Fg%2F11f4ptrnbx!19sChIJjaDFqHcwTkARQJSJPJEx0pY",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-213137601109-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-90483768947",
@@ -478,7 +689,15 @@
   "phone": "+7 (928) 016-49-99",
   "hours": "ежедневно, 08:00–23:00",
   "logo": "/nearby/demo/logos/demo-ya-90483768947.jpg",
-  "source": "https://yandex.ru/maps/org/90483768947/"
+  "source": "https://yandex.ru/maps/org/90483768947/",
+  "subtype": "Пиццерия",
+  "photos": [
+   "/nearby/demo/media/demo-ya-90483768947-0.webp",
+   "/nearby/demo/media/demo-ya-90483768947-1.webp",
+   "/nearby/demo/media/demo-ya-90483768947-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-90483768947-0.webp"
  },
  {
   "slug": "demo-ya-173150943106",
@@ -490,8 +709,13 @@
   "address": "Чеченская Республика, Курчалой, улица А.А. Кадырова, 119",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/173150943106/"
+  "logo": "/nearby/demo/media/demo-ya-173150943106-sign.webp",
+  "source": "https://yandex.ru/maps/org/173150943106/",
+  "subtype": "Кафе",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-173150943106-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-96324914438",
@@ -503,8 +727,13 @@
   "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова",
   "phone": "",
   "hours": "ежедневно, 08:00–21:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/96324914438/"
+  "logo": "/nearby/demo/media/demo-ya-96324914438-sign.webp",
+  "source": "https://yandex.ru/maps/org/96324914438/",
+  "subtype": "Кафе",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-96324914438-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-240921092389",
@@ -516,8 +745,13 @@
   "address": "Чеченская Республика, Курчалой, улица Ш. Эдилсултанова",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/240921092389/"
+  "logo": "/nearby/demo/media/demo-ya-240921092389-sign.webp",
+  "source": "https://yandex.ru/maps/org/240921092389/",
+  "subtype": "Кафе",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-240921092389-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-153399356179",
@@ -529,8 +763,17 @@
   "address": "Чеченская Республика, Курчалой, проспект А.А. Кадырова, 163Е",
   "phone": "+7 (928) 640-70-77",
   "hours": "ежедневно, 09:00–23:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/153399356179/"
+  "logo": "/nearby/demo/media/demo-ya-153399356179-sign.webp",
+  "source": "https://yandex.ru/maps/org/153399356179/",
+  "subtype": "Кофейня",
+  "photos": [
+   "/nearby/demo/media/demo-ya-153399356179-0.webp",
+   "/nearby/demo/media/demo-ya-153399356179-1.webp",
+   "/nearby/demo/media/demo-ya-153399356179-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-153399356179-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-153163740228",
@@ -542,8 +785,16 @@
   "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова, 24, стр. 1",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/153163740228/"
+  "logo": "/nearby/demo/media/demo-ya-153163740228-sign.webp",
+  "source": "https://yandex.ru/maps/org/153163740228/",
+  "subtype": "Кофейня",
+  "photos": [
+   "/nearby/demo/media/demo-ya-153163740228-0.webp",
+   "/nearby/demo/media/demo-ya-153163740228-1.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-153163740228-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-54430332602",
@@ -555,8 +806,13 @@
   "address": "Чеченская Республика, Курчалой, проспект А.А. Кадырова, 14",
   "phone": "+7 (963) 580-66-56",
   "hours": "ежедневно, 09:00–00:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/54430332602/"
+  "logo": "/nearby/demo/media/demo-ya-54430332602-sign.webp",
+  "source": "https://yandex.ru/maps/org/54430332602/",
+  "subtype": "Кофейня",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-54430332602-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-24255810922",
@@ -568,8 +824,15 @@
   "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова, 189",
   "phone": "+7 (963) 589-87-81",
   "hours": "ежедневно, 08:00–00:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/24255810922/"
+  "logo": "/nearby/demo/media/demo-ya-24255810922-sign.webp",
+  "source": "https://yandex.ru/maps/org/24255810922/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-24255810922-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-24255810922-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-218845712833",
@@ -581,8 +844,15 @@
   "address": "Чеченская Республика, Курчалой, Курчалоевская улица, 105",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/218845712833/"
+  "logo": "/nearby/demo/media/demo-ya-218845712833-sign.webp",
+  "source": "https://yandex.ru/maps/org/218845712833/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-218845712833-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-218845712833-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-124393024164",
@@ -594,8 +864,15 @@
   "address": "Чеченская Республика, Курчалой, улица В.К. Касумова, 101",
   "phone": "+7 (965) 955-66-26",
   "hours": "ежедневно, 09:00–21:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/124393024164/"
+  "logo": "/nearby/demo/media/demo-ya-124393024164-sign.webp",
+  "source": "https://yandex.ru/maps/org/124393024164/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-124393024164-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-124393024164-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-179172252496",
@@ -607,8 +884,13 @@
   "address": "Чеченская Республика, Курчалой, Советская улица, 65",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/179172252496/"
+  "logo": "/nearby/demo/media/demo-ya-179172252496-sign.webp",
+  "source": "https://yandex.ru/maps/org/179172252496/",
+  "subtype": "Супермаркет",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-179172252496-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-236558571733",
@@ -620,8 +902,15 @@
   "address": "Чеченская Республика, Курчалой, Южная улица, 12А",
   "phone": "+7 (928) 942-76-05",
   "hours": "ежедневно, 10:00–22:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/236558571733/"
+  "logo": "/nearby/demo/media/demo-ya-236558571733-sign.webp",
+  "source": "https://yandex.ru/maps/org/236558571733/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-236558571733-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-236558571733-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-88713384568",
@@ -633,8 +922,15 @@
   "address": "Чеченская Республика, Курчалой, улица А. Шерипова, 2А",
   "phone": "+7 (965) 494-32-28",
   "hours": "ежедневно, 09:00–21:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/88713384568/"
+  "logo": "/nearby/demo/media/demo-ya-88713384568-sign.webp",
+  "source": "https://yandex.ru/maps/org/88713384568/",
+  "subtype": "Супермаркет",
+  "photos": [
+   "/nearby/demo/media/demo-ya-88713384568-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-88713384568-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-240282233422",
@@ -646,8 +942,15 @@
   "address": "Чеченская Республика, Курчалой, Южная улица",
   "phone": "",
   "hours": "ежедневно, 09:00–00:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/240282233422/"
+  "logo": "/nearby/demo/media/demo-ya-240282233422-sign.webp",
+  "source": "https://yandex.ru/maps/org/240282233422/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-240282233422-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-240282233422-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-23273275310",
@@ -659,8 +962,13 @@
   "address": "Чеченская Республика, Курчалой, улица Х. Хизриева, 1",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/23273275310/"
+  "logo": "/nearby/demo/media/demo-ya-23273275310-sign.webp",
+  "source": "https://yandex.ru/maps/org/23273275310/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-23273275310-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-42473088874",
@@ -672,8 +980,13 @@
   "address": "Чеченская Республика, Курчалой, улица М. Ясаева",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/42473088874/"
+  "logo": "/nearby/demo/media/demo-ya-42473088874-sign.webp",
+  "source": "https://yandex.ru/maps/org/42473088874/",
+  "subtype": "Супермаркет",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-42473088874-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-3424215589",
@@ -685,8 +998,13 @@
   "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова, 195",
   "phone": "+7 (988) 902-24-97",
   "hours": "ежедневно, 09:00–02:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/3424215589/"
+  "logo": "/nearby/demo/media/demo-ya-3424215589-sign.webp",
+  "source": "https://yandex.ru/maps/org/3424215589/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-3424215589-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-54527518981",
@@ -698,8 +1016,13 @@
   "address": "Чеченская Республика, Курчалой, улица Я. Дохтукаева",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/54527518981/"
+  "logo": "/nearby/demo/media/demo-ya-54527518981-sign.webp",
+  "source": "https://yandex.ru/maps/org/54527518981/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-54527518981-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-178568259317",
@@ -711,8 +1034,13 @@
   "address": "Чеченская Республика, Курчалой, Южная улица, 94",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/178568259317/"
+  "logo": "/nearby/demo/media/demo-ya-178568259317-sign.webp",
+  "source": "https://yandex.ru/maps/org/178568259317/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-178568259317-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-74819345842",
@@ -724,8 +1052,13 @@
   "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова, 110",
   "phone": "",
   "hours": "ежедневно, 09:00–22:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/74819345842/"
+  "logo": "/nearby/demo/media/demo-ya-74819345842-sign.webp",
+  "source": "https://yandex.ru/maps/org/74819345842/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-74819345842-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-26227222453",
@@ -737,8 +1070,13 @@
   "address": "Чеченская Республика, Курчалой, улица Х. Нурадилова, 40",
   "phone": "+7 (961) 088-76-64",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/26227222453/"
+  "logo": "/nearby/demo/media/demo-ya-26227222453-sign.webp",
+  "source": "https://yandex.ru/maps/org/26227222453/",
+  "subtype": "Магазин мяса, колбас",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-26227222453-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-110058376735",
@@ -750,8 +1088,13 @@
   "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова, 205",
   "phone": "",
   "hours": "пн-пт 09:00–20:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/110058376735/"
+  "logo": "/nearby/demo/media/demo-ya-110058376735-sign.webp",
+  "source": "https://yandex.ru/maps/org/110058376735/",
+  "subtype": "Магазин мяса, колбас",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-110058376735-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-224175126055",
@@ -763,8 +1106,15 @@
   "address": "Чеченская Республика, Курчалой, улица В.К. Касумова, 22",
   "phone": "",
   "hours": "ежедневно, 08:00–18:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/224175126055/"
+  "logo": "/nearby/demo/media/demo-ya-224175126055-sign.webp",
+  "source": "https://yandex.ru/maps/org/224175126055/",
+  "subtype": "Магазин мяса, колбас",
+  "photos": [
+   "/nearby/demo/media/demo-ya-224175126055-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-224175126055-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-146465395448",
@@ -776,8 +1126,15 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица А-Х. Кадырова",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/146465395448/"
+  "logo": "/nearby/demo/media/demo-ya-146465395448-sign.webp",
+  "source": "https://yandex.ru/maps/org/146465395448/",
+  "subtype": "Кафе",
+  "photos": [
+   "/nearby/demo/media/demo-ya-146465395448-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-146465395448-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-33602461956",
@@ -789,8 +1146,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица А-Х. Кадырова",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/33602461956/"
+  "logo": "/nearby/demo/media/demo-ya-33602461956-sign.webp",
+  "source": "https://yandex.ru/maps/org/33602461956/",
+  "subtype": "Кафе",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-33602461956-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-227384421203",
@@ -802,8 +1164,17 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, Виноградная улица, 2А",
   "phone": "+7 (928) 488-29-29",
   "hours": "ежедневно, 09:00–00:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/227384421203/"
+  "logo": "/nearby/demo/media/demo-ya-227384421203-sign.webp",
+  "source": "https://yandex.ru/maps/org/227384421203/",
+  "subtype": "Кофейня",
+  "photos": [
+   "/nearby/demo/media/demo-ya-227384421203-0.webp",
+   "/nearby/demo/media/demo-ya-227384421203-1.webp",
+   "/nearby/demo/media/demo-ya-227384421203-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-227384421203-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-120958480872",
@@ -815,8 +1186,15 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица А-Х. Кадырова",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/120958480872/"
+  "logo": "/nearby/demo/media/demo-ya-120958480872-sign.webp",
+  "source": "https://yandex.ru/maps/org/120958480872/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-120958480872-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-120958480872-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-77648050180",
@@ -828,8 +1206,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица Х. Нурадилова",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/77648050180/"
+  "logo": "/nearby/demo/media/demo-ya-77648050180-sign.webp",
+  "source": "https://yandex.ru/maps/org/77648050180/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-77648050180-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-205003823920",
@@ -842,7 +1225,15 @@
   "phone": "+7 (915) 429-00-00",
   "hours": "ежедневно, 08:00–00:00",
   "logo": "/nearby/demo/logos/demo-ya-205003823920.jpg",
-  "source": "https://yandex.ru/maps/org/205003823920/"
+  "source": "https://yandex.ru/maps/org/205003823920/",
+  "subtype": "Супермаркет",
+  "photos": [
+   "/nearby/demo/media/demo-ya-205003823920-0.webp",
+   "/nearby/demo/media/demo-ya-205003823920-1.webp",
+   "/nearby/demo/media/demo-ya-205003823920-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-205003823920-0.webp"
  },
  {
   "slug": "demo-ya-87139129270",
@@ -854,8 +1245,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица Али Алаудинова, 16",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/87139129270/"
+  "logo": "/nearby/demo/media/demo-ya-87139129270-sign.webp",
+  "source": "https://yandex.ru/maps/org/87139129270/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-87139129270-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-63189407960",
@@ -867,8 +1263,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, переулок Кунта-Хаджи, 67",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/63189407960/"
+  "logo": "/nearby/demo/media/demo-ya-63189407960-sign.webp",
+  "source": "https://yandex.ru/maps/org/63189407960/",
+  "subtype": "Супермаркет",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-63189407960-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-166968539466",
@@ -880,8 +1281,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица Али Алаудинова",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/166968539466/"
+  "logo": "/nearby/demo/media/demo-ya-166968539466-sign.webp",
+  "source": "https://yandex.ru/maps/org/166968539466/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-166968539466-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-105243049427",
@@ -893,8 +1299,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, Вишнёвая улица",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/105243049427/"
+  "logo": "/nearby/demo/media/demo-ya-105243049427-sign.webp",
+  "source": "https://yandex.ru/maps/org/105243049427/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-105243049427-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-196542608874",
@@ -906,8 +1317,15 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица А-Х. Кадырова, 55",
   "phone": "",
   "hours": "ежедневно, 08:00–23:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/196542608874/"
+  "logo": "/nearby/demo/media/demo-ya-196542608874-sign.webp",
+  "source": "https://yandex.ru/maps/org/196542608874/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-196542608874-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-196542608874-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-236276452558",
@@ -919,8 +1337,15 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, Беноевская улица",
   "phone": "",
   "hours": "пн,вс 09:00–23:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/236276452558/"
+  "logo": "/nearby/demo/media/demo-ya-236276452558-sign.webp",
+  "source": "https://yandex.ru/maps/org/236276452558/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-236276452558-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-236276452558-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-163992886760",
@@ -932,8 +1357,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица Космонавтов",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/163992886760/"
+  "logo": "/nearby/demo/media/demo-ya-163992886760-sign.webp",
+  "source": "https://yandex.ru/maps/org/163992886760/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-163992886760-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-104479968590",
@@ -945,8 +1375,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица А-Х. Кадырова, 88",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/104479968590/"
+  "logo": "/nearby/demo/media/demo-ya-104479968590-sign.webp",
+  "source": "https://yandex.ru/maps/org/104479968590/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-104479968590-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-78079053252",
@@ -958,8 +1393,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица А-Х. Кадырова, 54",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/78079053252/"
+  "logo": "/nearby/demo/media/demo-ya-78079053252-sign.webp",
+  "source": "https://yandex.ru/maps/org/78079053252/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-78079053252-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-33216781989",
@@ -971,8 +1411,15 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица А-Х. Кадырова, 129",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/33216781989/"
+  "logo": "/nearby/demo/media/demo-ya-33216781989-sign.webp",
+  "source": "https://yandex.ru/maps/org/33216781989/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-33216781989-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-33216781989-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-151162681381",
@@ -984,8 +1431,13 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, Московская улица",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/151162681381/"
+  "logo": "/nearby/demo/media/demo-ya-151162681381-sign.webp",
+  "source": "https://yandex.ru/maps/org/151162681381/",
+  "subtype": "Магазин продуктов",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-151162681381-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-86918586317",
@@ -997,8 +1449,15 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица А-Х. Кадырова",
   "phone": "",
   "hours": "ежедневно, 08:00–21:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/86918586317/"
+  "logo": "/nearby/demo/media/demo-ya-86918586317-sign.webp",
+  "source": "https://yandex.ru/maps/org/86918586317/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-86918586317-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-86918586317-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-149129196237",
@@ -1010,8 +1469,15 @@
   "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица А-Х. Кадырова, 27А",
   "phone": "",
   "hours": "ежедневно, 08:00–00:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/149129196237/"
+  "logo": "/nearby/demo/media/demo-ya-149129196237-sign.webp",
+  "source": "https://yandex.ru/maps/org/149129196237/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-149129196237-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-149129196237-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-79218200146",
@@ -1023,8 +1489,14 @@
   "address": "Чеченская Республика, Курчалоевский район, село Цоци-Юрт, улица Р.А. Кадырова",
   "phone": "+7 (967) 953-29-29",
   "hours": "ежедневно, 10:00–00:00",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/79218200146/"
+  "logo": "/nearby/demo/media/demo-ya-79218200146-sign.webp",
+  "source": "https://yandex.ru/maps/org/79218200146/",
+  "subtype": "Кафе",
+  "photos": [],
+  "google": "https://www.google.com/maps/place/%D0%A8%D0%B0%D1%83%D1%80%D0%BC%D0%B0/data=!4m7!3m6!1s0x404e2f4f0b86aa93:0x72b76c2eb221391a!8m2!3d43.2445309!4d45.98529!16s%2Fg%2F11ghlt31cl!19sChIJk6qGC08vTkARGjkhsi5st3I",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-79218200146-art.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-88511984440",
@@ -1036,8 +1508,15 @@
   "address": "Чеченская Республика, Курчалоевский район, село Цоци-Юрт, улица А.А. Кадырова, 33",
   "phone": "",
   "hours": "",
-  "logo": "",
-  "source": "https://yandex.ru/maps/org/88511984440/"
+  "logo": "/nearby/demo/media/demo-ya-88511984440-sign.webp",
+  "source": "https://yandex.ru/maps/org/88511984440/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-88511984440-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-88511984440-0.webp",
+  "generatedLogo": true
  },
  {
   "slug": "demo-ya-146792211453",
@@ -1050,6 +1529,1498 @@
   "phone": "+7 (965) 969-29-29",
   "hours": "ежедневно, 08:00–03:00",
   "logo": "/nearby/demo/logos/demo-ya-146792211453.jpg",
-  "source": "https://yandex.ru/maps/org/146792211453/"
+  "source": "https://yandex.ru/maps/org/146792211453/",
+  "subtype": "Магазин продуктов",
+  "photos": [
+   "/nearby/demo/media/demo-ya-146792211453-0.webp",
+   "/nearby/demo/media/demo-ya-146792211453-1.webp",
+   "/nearby/demo/media/demo-ya-146792211453-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-146792211453-0.webp"
+ },
+ {
+  "slug": "demo-ya-129725186755",
+  "name": "Продукты",
+  "village": "Автуры",
+  "type": "grocery",
+  "lat": 43.180363,
+  "lng": 46.015206,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры",
+  "source": "https://yandex.ru/maps/org/129725186755/",
+  "logo": "/nearby/demo/media/demo-ya-129725186755-sign.webp",
+  "subtype": "Магазин продуктов",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-129725186755-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-11008330547",
+  "name": "Аптека Здоровье",
+  "village": "Автуры",
+  "type": "pharmacy",
+  "lat": 43.165911,
+  "lng": 46.005474,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Бамат-Гирей-Хаджи",
+  "source": "https://yandex.ru/maps/org/11008330547/",
+  "logo": "/nearby/demo/media/demo-ya-11008330547-sign.webp",
+  "subtype": "Аптека",
+  "phone": "+7 (962) 655-25-57",
+  "hours": "ежедневно, 09:00–23:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-11008330547-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-11008330547-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-82123660451",
+  "name": "Аптека",
+  "village": "Автуры",
+  "type": "pharmacy",
+  "lat": 43.163719,
+  "lng": 46.003658,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Бамат-Гирей-Хаджи, 223",
+  "source": "https://yandex.ru/maps/org/82123660451/",
+  "logo": "/nearby/demo/media/demo-ya-82123660451-sign.webp",
+  "subtype": "Аптека",
+  "phone": "+7 (962) 655-25-57",
+  "hours": "ежедневно, 09:00–18:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-82123660451-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-82123660451-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-99780647886",
+  "name": "Оптово-продовольственная база Neser",
+  "village": "Автуры",
+  "type": "grocery",
+  "lat": 43.173738,
+  "lng": 46.025595,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Данчи Музаева, 12А",
+  "source": "https://yandex.ru/maps/org/99780647886/",
+  "logo": "/nearby/demo/media/demo-ya-99780647886-sign.webp",
+  "subtype": "Продуктовый рынок",
+  "phone": "+7 (928) 003-82-00",
+  "hours": "ежедневно, 09:00–23:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-99780647886-0.webp"
+  ],
+  "google": "https://www.google.com/maps/place/%D0%9E%D0%9F%D0%A2%D0%9E%D0%92%D0%9E-%D0%9F%D0%A0%D0%9E%D0%94%D0%9E%D0%92%D0%9E%D0%9B%D0%AC%D0%A1%D0%A2%D0%92%D0%95%D0%9D%D0%9D%D0%90%D0%AF+%D0%91%D0%90%D0%97%D0%90+NESER/data=!4m7!3m6!1s0x404e31f8ddfa46ad:0x9bb89e1fe4e5782e!8m2!3d43.1732707!4d46.0256355!16s%2Fg%2F11rmzq60y5!19sChIJrUb63fgxTkARLnjl5B-euJs",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-99780647886-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-139026127854",
+  "name": "Пекарня",
+  "village": "Автуры",
+  "type": "restaurant",
+  "lat": 43.163568,
+  "lng": 46.003482,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Бамат-Гирей-Хаджи, 231",
+  "source": "https://yandex.ru/maps/org/139026127854/",
+  "logo": "/nearby/demo/media/demo-ya-139026127854-sign.webp",
+  "subtype": "Пекарня",
+  "phone": "",
+  "hours": "ежедневно, 09:00–17:00",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-139026127854-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-5584685997",
+  "name": "MC House",
+  "village": "Автуры",
+  "type": "restaurant",
+  "lat": 43.168979,
+  "lng": 46.010765,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Бамат-Гирей-Хаджи",
+  "source": "https://yandex.ru/maps/org/5584685997/",
+  "logo": "/nearby/demo/media/demo-ya-5584685997-sign.webp",
+  "subtype": "Быстрое питание",
+  "phone": "",
+  "hours": "ежедневно, 10:00–23:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-5584685997-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-5584685997-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-169962791993",
+  "name": "Вай Хингалш",
+  "village": "Автуры",
+  "type": "restaurant",
+  "lat": 43.165585,
+  "lng": 46.005558,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Бамат-Гирей-Хаджи, 249",
+  "source": "https://yandex.ru/maps/org/169962791993/",
+  "logo": "/nearby/demo/media/demo-ya-169962791993-logo.webp",
+  "subtype": "Быстрое питание",
+  "phone": "+7 (928) 000-98-97",
+  "hours": "ежедневно, 08:00–23:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-169962791993-0.webp",
+   "/nearby/demo/media/demo-ya-169962791993-1.webp",
+   "/nearby/demo/media/demo-ya-169962791993-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-169962791993-0.webp"
+ },
+ {
+  "slug": "demo-ya-223342439149",
+  "name": "Гриль готов",
+  "village": "Автуры",
+  "type": "restaurant",
+  "lat": 43.172751,
+  "lng": 46.025615,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Автуры, улица Асламбека Кахиева, 2",
+  "source": "https://yandex.ru/maps/org/223342439149/",
+  "logo": "/nearby/demo/media/demo-ya-223342439149-logo.webp",
+  "subtype": "Быстрое питание",
+  "phone": "+7 (928) 333-80-90",
+  "hours": "ежедневно, 09:00–21:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-223342439149-0.webp",
+   "/nearby/demo/media/demo-ya-223342439149-1.webp",
+   "/nearby/demo/media/demo-ya-223342439149-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-223342439149-0.webp"
+ },
+ {
+  "slug": "demo-ya-67131239705",
+  "name": "Суши-Сити",
+  "village": "Гелдаган",
+  "type": "restaurant",
+  "lat": 43.221959,
+  "lng": 46.029896,
+  "address": "Чеченская Республика, Курчалоевский район, село Гелдаган",
+  "source": "https://yandex.ru/maps/org/67131239705/",
+  "logo": "/nearby/demo/media/demo-ya-67131239705-sign.webp",
+  "subtype": "Суши-бар",
+  "phone": "+7 (938) 002-66-16",
+  "hours": "ежедневно, 11:00–00:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-67131239705-0.webp",
+   "/nearby/demo/media/demo-ya-67131239705-1.webp",
+   "/nearby/demo/media/demo-ya-67131239705-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-67131239705-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-171262314576",
+  "name": "Sushi.dok",
+  "village": "Гелдаган",
+  "type": "restaurant",
+  "lat": 43.21565,
+  "lng": 46.039624,
+  "address": "Чеченская Республика, Курчалоевский район, село Гелдаган, улица Баматгири-Хаджи, 94",
+  "source": "https://yandex.ru/maps/org/171262314576/",
+  "logo": "/nearby/demo/media/demo-ya-171262314576-sign.webp",
+  "subtype": "Пиццерия",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-171262314576-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-143901207101",
+  "name": "Дом торжеств",
+  "village": "Курчалой",
+  "type": "restaurant",
+  "lat": 43.204192,
+  "lng": 46.089514,
+  "address": "Чеченская Республика, Курчалой",
+  "source": "https://yandex.ru/maps/org/143901207101/",
+  "logo": "/nearby/demo/media/demo-ya-143901207101-sign.webp",
+  "subtype": "Кафе",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-143901207101-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-238867031808",
+  "name": "Arabis",
+  "village": "Курчалой",
+  "type": "restaurant",
+  "lat": 43.207653,
+  "lng": 46.076816,
+  "address": "Чеченская Республика, Курчалой",
+  "source": "https://yandex.ru/maps/org/238867031808/",
+  "logo": "/nearby/demo/media/demo-ya-238867031808-sign.webp",
+  "subtype": "Кафе",
+  "phone": "",
+  "hours": "ежедневно, 10:00–00:00",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-238867031808-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-227195460886",
+  "name": "McHouse",
+  "village": "Курчалой",
+  "type": "restaurant",
+  "lat": 43.204691,
+  "lng": 46.093503,
+  "address": "Чеченская Республика, Курчалой",
+  "source": "https://yandex.ru/maps/org/227195460886/",
+  "logo": "/nearby/demo/media/demo-ya-227195460886-sign.webp",
+  "subtype": "Кафе",
+  "phone": "+7 (989) 916-18-99",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-227195460886-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-6941866578",
+  "name": "Чайхана",
+  "village": "Курчалой",
+  "type": "restaurant",
+  "lat": 43.20452,
+  "lng": 46.095507,
+  "address": "Чеченская Республика, Курчалой",
+  "source": "https://yandex.ru/maps/org/6941866578/",
+  "logo": "/nearby/demo/media/demo-ya-6941866578-sign.webp",
+  "subtype": "Кафе",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-6941866578-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-226720340478",
+  "name": "Национальные блюда",
+  "village": "Курчалой",
+  "type": "restaurant",
+  "lat": 43.208916,
+  "lng": 46.075794,
+  "address": "Чеченская Республика, Курчалой",
+  "source": "https://yandex.ru/maps/org/226720340478/",
+  "logo": "/nearby/demo/media/demo-ya-226720340478-sign.webp",
+  "subtype": "Кафе",
+  "phone": "",
+  "hours": "ежедневно, 09:00–16:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-226720340478-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-226720340478-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-60497084732",
+  "name": "Panda",
+  "village": "Курчалой",
+  "type": "restaurant",
+  "lat": 43.204635,
+  "lng": 46.094136,
+  "address": "Чеченская Республика, Курчалой",
+  "source": "https://yandex.ru/maps/org/60497084732/",
+  "logo": "/nearby/demo/media/demo-ya-60497084732-sign.webp",
+  "subtype": "Ресторан",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-60497084732-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-51115088745",
+  "name": "Апрель",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.203185,
+  "lng": 46.091342,
+  "address": "Чеченская Республика, Курчалой, улица М. Шатаева, 42А",
+  "source": "https://yandex.ru/maps/org/51115088745/",
+  "logo": "/nearby/demo/media/demo-ya-51115088745-logo.webp",
+  "subtype": "Аптека",
+  "phone": "",
+  "hours": "пн,вт,чт,пт,сб,вс 09:00–21:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-51115088745-0.webp",
+   "/nearby/demo/media/demo-ya-51115088745-1.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-51115088745-0.webp"
+ },
+ {
+  "slug": "demo-ya-225252841630",
+  "name": "Центрум",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.205671,
+  "lng": 46.081501,
+  "address": "Чеченская Республика, Курчалой, улица В.К. Касумова, 66",
+  "source": "https://yandex.ru/maps/org/225252841630/",
+  "logo": "/nearby/demo/media/demo-ya-225252841630-sign.webp",
+  "subtype": "Аптека",
+  "phone": "+7 (928) 888-07-27",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-225252841630-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-229560337398",
+  "name": "Зара",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.205881,
+  "lng": 46.081111,
+  "address": "Чеченская Республика, Курчалой",
+  "source": "https://yandex.ru/maps/org/229560337398/",
+  "logo": "/nearby/demo/media/demo-ya-229560337398-sign.webp",
+  "subtype": "Аптека",
+  "phone": "",
+  "hours": "",
+  "photos": [
+   "/nearby/demo/media/demo-ya-229560337398-google.webp"
+  ],
+  "google": "https://www.google.com/maps/place/%D0%90%D0%BF%D1%82%D0%B5%D0%BA%D0%B0+%22%D0%97%D0%B0%D1%80%D0%B0%22/data=!4m7!3m6!1s0x404e31ec8ee78c3d:0xeaccb903cb146304!8m2!3d43.2058064!4d46.0811465!16s%2Fg%2F11fj6nqhjj!19sChIJPYznjuwxTkARBGMUywO5zOo",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-229560337398-google.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-26920611473",
+  "name": "Маршо",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.211112,
+  "lng": 46.090207,
+  "address": "Чеченская Республика, Курчалой, улица В.К. Касумова, 2",
+  "source": "https://yandex.ru/maps/org/26920611473/",
+  "logo": "/nearby/demo/media/demo-ya-26920611473-logo.webp",
+  "subtype": "Аптека",
+  "phone": "+7 (928) 888-31-48",
+  "hours": "ежедневно, круглосуточно",
+  "photos": [
+   "/nearby/demo/media/demo-ya-26920611473-0.webp",
+   "/nearby/demo/media/demo-ya-26920611473-1.webp",
+   "/nearby/demo/media/demo-ya-26920611473-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-26920611473-0.webp"
+ },
+ {
+  "slug": "demo-ya-5958029936",
+  "name": "Доктор",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.19577,
+  "lng": 46.097158,
+  "address": "Чеченская Республика, Курчалой, улица Р.А. Кадырова, 103",
+  "source": "https://yandex.ru/maps/org/5958029936/",
+  "logo": "/nearby/demo/media/demo-ya-5958029936-sign.webp",
+  "subtype": "Аптека",
+  "phone": "+7 (928) 018-18-11",
+  "hours": "ежедневно, 09:00–10:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-5958029936-google.webp"
+  ],
+  "google": "https://www.google.com/maps/place/%D0%90%D0%BF%D1%82%D0%B5%D0%BA%D0%B0+%22Doctor%22/data=!4m7!3m6!1s0x404e31cc85da8fff:0x78bcf1eb011913d4!8m2!3d43.1957988!4d46.0971536!16s%2Fg%2F11jwyphmcg!19sChIJ_4_ahcwxTkAR1BMZAevxvHg",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-5958029936-google.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-225033226831",
+  "name": "АртФарм",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.212994,
+  "lng": 46.090667,
+  "address": "Чеченская Республика, Курчалой, улица А. Шерипова, 5",
+  "source": "https://yandex.ru/maps/org/225033226831/",
+  "logo": "/nearby/demo/media/demo-ya-225033226831-sign.webp",
+  "subtype": "Аптека",
+  "phone": "",
+  "hours": "",
+  "photos": [
+   "/nearby/demo/media/demo-ya-225033226831-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-225033226831-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-17009050414",
+  "name": "Фатима",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.204576,
+  "lng": 46.098003,
+  "address": "Чеченская Республика, Курчалой, улица Р.А. Кадырова, 45",
+  "source": "https://yandex.ru/maps/org/17009050414/",
+  "logo": "/nearby/demo/media/demo-ya-17009050414-sign.webp",
+  "subtype": "Аптека",
+  "phone": "",
+  "hours": "",
+  "photos": [
+   "/nearby/demo/media/demo-ya-17009050414-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-17009050414-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-15672147880",
+  "name": "Муса",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.202429,
+  "lng": 46.103388,
+  "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова, 205",
+  "source": "https://yandex.ru/maps/org/15672147880/",
+  "logo": "/nearby/demo/media/demo-ya-15672147880-sign.webp",
+  "subtype": "Аптека",
+  "phone": "",
+  "hours": "ежедневно, 09:00–23:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-15672147880-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-15672147880-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-87122337803",
+  "name": "Энам",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.207379,
+  "lng": 46.08313,
+  "address": "Чеченская Республика, Курчалой, улица В.К. Касумова, 101",
+  "source": "https://yandex.ru/maps/org/87122337803/",
+  "logo": "/nearby/demo/media/demo-ya-87122337803-sign.webp",
+  "subtype": "Аптека",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-87122337803-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-121057355688",
+  "name": "Центрум",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.207071,
+  "lng": 46.08278,
+  "address": "Чеченская Республика, Курчалой, улица В.К. Касумова, 107",
+  "source": "https://yandex.ru/maps/org/121057355688/",
+  "logo": "/nearby/demo/media/demo-ya-121057355688-sign.webp",
+  "subtype": "Аптека",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-121057355688-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-95756698167",
+  "name": "Хас",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.194283,
+  "lng": 46.084917,
+  "address": "Чеченская Республика, Курчалой, Южная улица",
+  "source": "https://yandex.ru/maps/org/95756698167/",
+  "logo": "/nearby/demo/media/demo-ya-95756698167-sign.webp",
+  "subtype": "Аптека",
+  "phone": "",
+  "hours": "",
+  "photos": [
+   "/nearby/demo/media/demo-ya-95756698167-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-95756698167-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-53464824420",
+  "name": "Элитфарм",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.207251,
+  "lng": 46.082994,
+  "address": "Чеченская Республика, Курчалой, улица В.К. Касумова, 103",
+  "source": "https://yandex.ru/maps/org/53464824420/",
+  "logo": "/nearby/demo/media/demo-ya-53464824420-sign.webp",
+  "subtype": "Аптека",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-53464824420-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-204252651696",
+  "name": "Зейд",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.211098,
+  "lng": 46.068555,
+  "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова, 15",
+  "source": "https://yandex.ru/maps/org/204252651696/",
+  "logo": "/nearby/demo/media/demo-ya-204252651696-sign.webp",
+  "subtype": "Аптека",
+  "phone": "",
+  "hours": "",
+  "photos": [
+   "/nearby/demo/media/demo-ya-204252651696-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-204252651696-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-98903657475",
+  "name": "МикаФарм",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.204696,
+  "lng": 46.097999,
+  "address": "Чеченская Республика, Курчалой, улица Р.А. Кадырова, 45",
+  "source": "https://yandex.ru/maps/org/98903657475/",
+  "logo": "/nearby/demo/media/demo-ya-98903657475-sign.webp",
+  "subtype": "Аптека",
+  "phone": "",
+  "hours": "",
+  "photos": [
+   "/nearby/demo/media/demo-ya-98903657475-0.webp"
+  ],
+  "google": "https://www.google.com/maps/place/%D0%90%D0%9F%D0%A2%D0%95%D0%9A%D0%90+%22%D0%9C%D0%B8%D0%BA%D0%B0%D0%A4%D0%B0%D1%80%D0%BC%22/data=!4m7!3m6!1s0x404e3146218eecd9:0x98d578421de4ea25!8m2!3d43.204496!4d46.0976843!16s%2Fg%2F11gy87xz4z!19sChIJ2eyOIUYxTkARJerkHUJ41Zg",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-98903657475-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-147820608024",
+  "name": "Суши",
+  "village": "Курчалой",
+  "type": "grocery",
+  "lat": 43.207056,
+  "lng": 46.079279,
+  "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова",
+  "source": "https://yandex.ru/maps/org/147820608024/",
+  "logo": "/nearby/demo/media/demo-ya-147820608024-sign.webp",
+  "subtype": "Магазин суши и роллов",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-147820608024-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-9000986473",
+  "name": "Doda",
+  "village": "Курчалой",
+  "type": "restaurant",
+  "lat": 43.214413,
+  "lng": 46.091284,
+  "address": "Чеченская Республика, Курчалой, улица А. Шерипова, 3",
+  "source": "https://yandex.ru/maps/org/9000986473/",
+  "logo": "/nearby/demo/media/demo-ya-9000986473-logo.webp",
+  "subtype": "Быстрое питание",
+  "phone": "+7 (965) 222-44-41",
+  "hours": "ежедневно, 10:00–23:55",
+  "photos": [
+   "/nearby/demo/media/demo-ya-9000986473-0.webp",
+   "/nearby/demo/media/demo-ya-9000986473-1.webp",
+   "/nearby/demo/media/demo-ya-9000986473-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-9000986473-0.webp"
+ },
+ {
+  "slug": "demo-ya-50283974583",
+  "name": "Rabbiya",
+  "village": "Курчалой",
+  "type": "restaurant",
+  "lat": 43.204342,
+  "lng": 46.089537,
+  "address": "Чеченская Республика, Курчалой",
+  "source": "https://yandex.ru/maps/org/50283974583/",
+  "logo": "/nearby/demo/media/demo-ya-50283974583-sign.webp",
+  "subtype": "Банкетный зал",
+  "phone": "+7 (965) 951-93-93",
+  "hours": "ежедневно, 08:00–00:00",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-50283974583-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-233653189279",
+  "name": "Айва",
+  "village": "Курчалой",
+  "type": "restaurant",
+  "lat": 43.20559,
+  "lng": 46.097766,
+  "address": "Чеченская Республика, Курчалой, улица Р.А. Кадырова",
+  "source": "https://yandex.ru/maps/org/233653189279/",
+  "logo": "/nearby/demo/media/demo-ya-233653189279-sign.webp",
+  "subtype": "Кондитерская",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-233653189279-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-240658871449",
+  "name": "Прованс",
+  "village": "Курчалой",
+  "type": "restaurant",
+  "lat": 43.207473,
+  "lng": 46.077385,
+  "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова, 24, стр. 1",
+  "source": "https://yandex.ru/maps/org/240658871449/",
+  "logo": "/nearby/demo/media/demo-ya-240658871449-sign.webp",
+  "subtype": "Пекарня",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-240658871449-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-123561235579",
+  "name": "Вай Хингалш",
+  "village": "Курчалой",
+  "type": "restaurant",
+  "lat": 43.204353,
+  "lng": 46.08128,
+  "address": "Чеченская Республика, Курчалой, улица В.К. Касумова, 80",
+  "source": "https://yandex.ru/maps/org/123561235579/",
+  "logo": "/nearby/demo/media/demo-ya-123561235579-logo.webp",
+  "subtype": "Быстрое питание",
+  "phone": "+7 (928) 000-84-83",
+  "hours": "ежедневно, 10:00–22:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-123561235579-0.webp",
+   "/nearby/demo/media/demo-ya-123561235579-1.webp",
+   "/nearby/demo/media/demo-ya-123561235579-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-123561235579-0.webp"
+ },
+ {
+  "slug": "demo-ya-21983537288",
+  "name": "Гриль Готов",
+  "village": "Курчалой",
+  "type": "restaurant",
+  "lat": 43.210422,
+  "lng": 46.070956,
+  "address": "Чеченская Республика, Курчалой, улица А-Х. Кадырова, 31А",
+  "source": "https://yandex.ru/maps/org/21983537288/",
+  "logo": "/nearby/demo/media/demo-ya-21983537288-logo.webp",
+  "subtype": "Быстрое питание",
+  "phone": "+7 (938) 905-43-43",
+  "hours": "ежедневно, 09:00–21:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-21983537288-0.webp",
+   "/nearby/demo/media/demo-ya-21983537288-1.webp",
+   "/nearby/demo/media/demo-ya-21983537288-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-21983537288-0.webp"
+ },
+ {
+  "slug": "demo-ya-145431727383",
+  "name": "Суши",
+  "village": "Мескер-Юрт",
+  "type": "restaurant",
+  "lat": 43.251117,
+  "lng": 45.890269,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт",
+  "source": "https://yandex.ru/maps/org/145431727383/",
+  "logo": "/nearby/demo/media/demo-ya-145431727383-sign.webp",
+  "subtype": "Быстрое питание",
+  "phone": "",
+  "hours": "ежедневно, 10:00–00:00",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-145431727383-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-41919513052",
+  "name": "Пиццерия",
+  "village": "Мескер-Юрт",
+  "type": "restaurant",
+  "lat": 43.250572,
+  "lng": 45.889576,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт",
+  "source": "https://yandex.ru/maps/org/41919513052/",
+  "logo": "/nearby/demo/media/demo-ya-41919513052-sign.webp",
+  "subtype": "Пиццерия",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-41919513052-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-87255863614",
+  "name": "Чайхана",
+  "village": "Мескер-Юрт",
+  "type": "restaurant",
+  "lat": 43.257241,
+  "lng": 45.885413,
+  "address": "Чеченская Республика, Шалинский муниципальный округ, село Мескер-Юрт",
+  "source": "https://yandex.ru/maps/org/87255863614/",
+  "logo": "/nearby/demo/media/demo-ya-87255863614-sign.webp",
+  "subtype": "Чайхана",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-87255863614-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-130395141114",
+  "name": "Магазин",
+  "village": "Мескер-Юрт",
+  "type": "grocery",
+  "lat": 43.250435,
+  "lng": 45.88721,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт",
+  "source": "https://yandex.ru/maps/org/130395141114/",
+  "logo": "/nearby/demo/media/demo-ya-130395141114-sign.webp",
+  "subtype": "Магазин продуктов",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-130395141114-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-155871608905",
+  "name": "Аптека",
+  "village": "Мескер-Юрт",
+  "type": "pharmacy",
+  "lat": 43.240906,
+  "lng": 45.915118,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица Али Алаудинова, 6А",
+  "source": "https://yandex.ru/maps/org/155871608905/",
+  "logo": "/nearby/demo/media/demo-ya-155871608905-sign.webp",
+  "subtype": "Аптека",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-155871608905-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-137208788295",
+  "name": "Аптека",
+  "village": "Мескер-Юрт",
+  "type": "pharmacy",
+  "lat": 43.252462,
+  "lng": 45.898285,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, Почтовая улица",
+  "source": "https://yandex.ru/maps/org/137208788295/",
+  "logo": "/nearby/demo/media/demo-ya-137208788295-sign.webp",
+  "subtype": "Аптека",
+  "phone": "",
+  "hours": "",
+  "photos": [
+   "/nearby/demo/media/demo-ya-137208788295-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-137208788295-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-59335102278",
+  "name": "Аптека",
+  "village": "Мескер-Юрт",
+  "type": "pharmacy",
+  "lat": 43.248097,
+  "lng": 45.913579,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица А-Х. Кадырова",
+  "source": "https://yandex.ru/maps/org/59335102278/",
+  "logo": "/nearby/demo/media/demo-ya-59335102278-sign.webp",
+  "subtype": "Аптека",
+  "phone": "",
+  "hours": "пн,вс 08:00–23:00",
+  "photos": [],
+  "google": "https://www.google.com/maps/place/%D0%90%D0%BF%D1%82%D0%B5%D0%BA%D0%B0/data=!4m7!3m6!1s0x404e2923708f398b:0xdedcd5e5762e8996!8m2!3d43.2480894!4d45.9135993!16s%2Fg%2F11hbqjzmh5!19sChIJizmPcCMpTkARlokuduXV3N4",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-59335102278-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-172629214693",
+  "name": "Кавказ",
+  "village": "Мескер-Юрт",
+  "type": "restaurant",
+  "lat": 43.249162,
+  "lng": 45.887768,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, Шоссейная улица, 2",
+  "source": "https://yandex.ru/maps/org/172629214693/",
+  "logo": "/nearby/demo/media/demo-ya-172629214693-logo.webp",
+  "subtype": "Столовая",
+  "phone": "+7 (910) 095-00-01",
+  "hours": "пн-пт 08:00–20:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-172629214693-0.webp",
+   "/nearby/demo/media/demo-ya-172629214693-1.webp",
+   "/nearby/demo/media/demo-ya-172629214693-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-172629214693-0.webp"
+ },
+ {
+  "slug": "demo-ya-184884205195",
+  "name": "Оптовый склад",
+  "village": "Мескер-Юрт",
+  "type": "grocery",
+  "lat": 43.25355,
+  "lng": 45.894047,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица А-Х. Кадырова",
+  "source": "https://yandex.ru/maps/org/184884205195/",
+  "logo": "/nearby/demo/media/demo-ya-184884205195-sign.webp",
+  "subtype": "Мука и крупы",
+  "phone": "",
+  "hours": "",
+  "photos": [
+   "/nearby/demo/media/demo-ya-184884205195-google.webp"
+  ],
+  "google": "https://www.google.com/maps/place/%D0%9E%D0%BF%D1%82%D0%BE%D0%B2%D1%8B%D0%B9+%D0%A1%D0%BA%D0%BB%D0%B0%D0%B4+%22%D0%A1%D0%90%D0%9F%D0%98%22/data=!4m7!3m6!1s0x404e291030b32f95:0x2d4d45ad2ad8d136!8m2!3d43.2535429!4d45.8943388!16s%2Fg%2F11ddwz5wcl!19sChIJlS-zMBApTkARNtHYKq1FTS0",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-184884205195-google.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-33229568327",
+  "name": "Вай Хингалш",
+  "village": "Мескер-Юрт",
+  "type": "restaurant",
+  "lat": 43.247509,
+  "lng": 45.916412,
+  "address": "Чеченская Республика, Шалинский муниципальный район, Мескер-Юртовское сельское поселение, село Мескер-Юрт, улица А-Х. Кадырова",
+  "source": "https://yandex.ru/maps/org/33229568327/",
+  "logo": "/nearby/demo/media/demo-ya-33229568327-logo.webp",
+  "subtype": "Быстрое питание",
+  "phone": "+7 (928) 000-65-67",
+  "hours": "ежедневно, 08:00–22:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-33229568327-0.webp",
+   "/nearby/demo/media/demo-ya-33229568327-1.webp",
+   "/nearby/demo/media/demo-ya-33229568327-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-33229568327-0.webp"
+ },
+ {
+  "slug": "demo-ya-58675175180",
+  "name": "Магбургер",
+  "village": "Мескер-Юрт",
+  "type": "restaurant",
+  "lat": 43.25522,
+  "lng": 45.924993,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт",
+  "source": "https://yandex.ru/maps/org/58675175180/",
+  "logo": "/nearby/demo/media/demo-ya-58675175180-sign.webp",
+  "subtype": "Быстрое питание",
+  "phone": "",
+  "hours": "",
+  "photos": [
+   "/nearby/demo/media/demo-ya-58675175180-0.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-58675175180-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-14162056893",
+  "name": "Burger House",
+  "village": "Мескер-Юрт",
+  "type": "restaurant",
+  "lat": 43.255264,
+  "lng": 45.925229,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт",
+  "source": "https://yandex.ru/maps/org/14162056893/",
+  "logo": "/nearby/demo/media/demo-ya-14162056893-sign.webp",
+  "subtype": "Быстрое питание",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-14162056893-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-204590247326",
+  "name": "Искандар кебаб",
+  "village": "Мескер-Юрт",
+  "type": "restaurant",
+  "lat": 43.247556,
+  "lng": 45.915792,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт, улица А-Х. Кадырова",
+  "source": "https://yandex.ru/maps/org/204590247326/",
+  "logo": "/nearby/demo/media/demo-ya-204590247326-sign.webp",
+  "subtype": "Быстрое питание",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-204590247326-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-22555049920",
+  "name": "Ilis",
+  "village": "Мескер-Юрт",
+  "type": "restaurant",
+  "lat": 43.25023,
+  "lng": 45.88688,
+  "address": "Чеченская Республика, Шалинский муниципальный район, село Мескер-Юрт",
+  "source": "https://yandex.ru/maps/org/22555049920/",
+  "logo": "/nearby/demo/media/demo-ya-22555049920-sign.webp",
+  "subtype": "Быстрое питание",
+  "phone": "",
+  "hours": "",
+  "photos": [],
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-ya-22555049920-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-61802386206",
+  "name": "Япония",
+  "village": "Цоци-Юрт",
+  "type": "restaurant",
+  "lat": 43.237537,
+  "lng": 46.002959,
+  "address": "Чеченская Республика, Курчалоевский район, село Цоци-Юрт, улица А.А. Кадырова, 72А",
+  "source": "https://yandex.ru/maps/org/61802386206/",
+  "logo": "/nearby/demo/media/demo-ya-61802386206-logo.webp",
+  "subtype": "Доставка еды и обедов",
+  "phone": "+7 (929) 005-42-40",
+  "hours": "ежедневно, 10:00–23:30",
+  "photos": [
+   "/nearby/demo/media/demo-ya-61802386206-0.webp",
+   "/nearby/demo/media/demo-ya-61802386206-1.webp",
+   "/nearby/demo/media/demo-ya-61802386206-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-61802386206-0.webp"
+ },
+ {
+  "slug": "demo-ya-88321425043",
+  "name": "Суши",
+  "village": "Цоци-Юрт",
+  "type": "restaurant",
+  "lat": 43.232421,
+  "lng": 46.016363,
+  "address": "Чеченская Республика, Курчалоевский район, село Цоци-Юрт, улица А.А. Кадырова, 151",
+  "source": "https://yandex.ru/maps/org/88321425043/",
+  "logo": "/nearby/demo/media/demo-ya-88321425043-sign.webp",
+  "subtype": "Быстрое питание",
+  "phone": "",
+  "hours": "",
+  "photos": [
+   "/nearby/demo/media/demo-ya-88321425043-0.webp",
+   "/nearby/demo/media/demo-ya-88321425043-1.webp",
+   "/nearby/demo/media/demo-ya-88321425043-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-88321425043-0.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-ya-36175817432",
+  "name": "Вай Хингалш",
+  "village": "Цоци-Юрт",
+  "type": "restaurant",
+  "lat": 43.235455,
+  "lng": 46.011442,
+  "address": "Чеченская Республика, Курчалоевский район, Цоци-Юртовское сельское поселение, село Цоци-Юрт, улица А.А. Кадырова, 46",
+  "source": "https://yandex.ru/maps/org/36175817432/",
+  "logo": "/nearby/demo/media/demo-ya-36175817432-logo.webp",
+  "subtype": "Быстрое питание",
+  "phone": "+7 (928) 000-64-62",
+  "hours": "ежедневно, 08:00–22:00",
+  "photos": [
+   "/nearby/demo/media/demo-ya-36175817432-0.webp",
+   "/nearby/demo/media/demo-ya-36175817432-1.webp",
+   "/nearby/demo/media/demo-ya-36175817432-2.webp"
+  ],
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-ya-36175817432-0.webp"
+ },
+ {
+  "slug": "demo-gm-024e728bf83b",
+  "name": "Кафе Мерси",
+  "address": "43, 2065844, 46,0804535, Курчалой, Chechenskaya Republits, 366319",
+  "source": "https://www.google.com/maps/place/%D0%9A%D0%B0%D1%84%D0%B5+%D0%9C%D0%B5%D1%80%D1%81%D0%B8/data=!4m7!3m6!1s0x404e31214c629573:0x214a1106c9a8ff01!8m2!3d43.2081923!4d46.0845246!16s%2Fg%2F11wg9hyqf3!19sChIJc5ViTCExTkARAf-oyQYRSiE",
+  "village": "Курчалой",
+  "type": "restaurant",
+  "lat": 43.2081923,
+  "lng": 46.0845246,
+  "logo": "/nearby/demo/media/demo-gm-024e728bf83b-sign.webp",
+  "photos": [],
+  "hours": "",
+  "phone": "8 (963) 706-22-07",
+  "subtype": "Ресторан",
+  "google": "https://www.google.com/maps/place/%D0%9A%D0%B0%D1%84%D0%B5+%D0%9C%D0%B5%D1%80%D1%81%D0%B8/data=!4m7!3m6!1s0x404e31214c629573:0x214a1106c9a8ff01!8m2!3d43.2081923!4d46.0845246!16s%2Fg%2F11wg9hyqf3!19sChIJc5ViTCExTkARAf-oyQYRSiE",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-gm-024e728bf83b-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-386ed0795949",
+  "name": "Maxiburger",
+  "address": "Автуры, Чеченская Респ., 366306",
+  "source": "https://www.google.com/maps/place/Maxiburger/data=!4m7!3m6!1s0x404e31b171fa7fe3:0x72510193b2a34ac!8m2!3d43.1726674!4d46.0182697!16s%2Fg%2F11g0hyfj_c!19sChIJ43_6cbExTkARrDQqOxkQJQc",
+  "village": "Автуры",
+  "type": "restaurant",
+  "lat": 43.1726674,
+  "lng": 46.0182697,
+  "logo": "/nearby/demo/media/demo-gm-386ed0795949-sign.webp",
+  "photos": [],
+  "hours": "",
+  "phone": "8 (928) 787-77-85",
+  "subtype": "Кафе",
+  "google": "https://www.google.com/maps/place/Maxiburger/data=!4m7!3m6!1s0x404e31b171fa7fe3:0x72510193b2a34ac!8m2!3d43.1726674!4d46.0182697!16s%2Fg%2F11g0hyfj_c!19sChIJ43_6cbExTkARrDQqOxkQJQc",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-gm-386ed0795949-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-71fac0392f67",
+  "name": "ROOM COFFEE",
+  "address": "Умпашева улица, АЗС1 Шалинский район Республика Чечня Россия 364047, Автуры, Чеченская Респ., 366306",
+  "source": "https://www.google.com/maps/place/ROOM+COFFEE/data=!4m7!3m6!1s0x404e33dd141ba681:0x497e1b76fc0a659b!8m2!3d43.1598197!4d45.9769719!16s%2Fg%2F11xg8hy68j!19sChIJgaYbFN0zTkARm2UK_HYbfkk",
+  "village": "Автуры",
+  "type": "restaurant",
+  "lat": 43.1598197,
+  "lng": 45.9769719,
+  "logo": "/nearby/demo/media/demo-gm-71fac0392f67-sign.webp",
+  "photos": [],
+  "hours": "",
+  "phone": "8 (928) 131-63-63",
+  "subtype": "Кофейня",
+  "google": "https://www.google.com/maps/place/ROOM+COFFEE/data=!4m7!3m6!1s0x404e33dd141ba681:0x497e1b76fc0a659b!8m2!3d43.1598197!4d45.9769719!16s%2Fg%2F11xg8hy68j!19sChIJgaYbFN0zTkARm2UK_HYbfkk",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-gm-71fac0392f67-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-0a17e349499b",
+  "name": "Оптовый магазин",
+  "address": "Автуры, Чеченская Респ., 366306",
+  "source": "https://www.google.com/maps/place/%D0%9E%D0%BF%D1%82%D0%BE%D0%B2%D1%8B%D0%B9+%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD/data=!4m7!3m6!1s0x404e3221ec665cd3:0x6059273be45c02bb!8m2!3d43.1618301!4d46.0018108!16s%2Fg%2F11c6cbqtcv!19sChIJ01xm7CEyTkARuwJc5DsnWWA",
+  "village": "Автуры",
+  "type": "grocery",
+  "lat": 43.1618301,
+  "lng": 46.0018108,
+  "logo": "/nearby/demo/media/demo-gm-0a17e349499b-sign.webp",
+  "photos": [],
+  "hours": "",
+  "phone": "8 (995) 952-28-01",
+  "subtype": "Магазин",
+  "google": "https://www.google.com/maps/place/%D0%9E%D0%BF%D1%82%D0%BE%D0%B2%D1%8B%D0%B9+%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD/data=!4m7!3m6!1s0x404e3221ec665cd3:0x6059273be45c02bb!8m2!3d43.1618301!4d46.0018108!16s%2Fg%2F11c6cbqtcv!19sChIJ01xm7CEyTkARuwJc5DsnWWA",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-gm-0a17e349499b-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-52590fb8288e",
+  "name": "Кафе",
+  "address": "Автуры, Чеченская Респ., 366306",
+  "source": "https://www.google.com/maps/place/%D0%9A%D0%B0%D1%84%D0%B5/data=!4m7!3m6!1s0x404e327284ad5327:0x24d794886afb31b9!8m2!3d43.1586227!4d45.9691249!16s%2Fg%2F11k5t48d1v!19sChIJJ1OthHIyTkARuTH7aoiU1yQ",
+  "village": "Автуры",
+  "type": "restaurant",
+  "lat": 43.1586227,
+  "lng": 45.9691249,
+  "logo": "/nearby/demo/media/demo-gm-52590fb8288e-sign.webp",
+  "photos": [],
+  "hours": "",
+  "phone": "",
+  "subtype": "Ресторан",
+  "google": "https://www.google.com/maps/place/%D0%9A%D0%B0%D1%84%D0%B5/data=!4m7!3m6!1s0x404e327284ad5327:0x24d794886afb31b9!8m2!3d43.1586227!4d45.9691249!16s%2Fg%2F11k5t48d1v!19sChIJJ1OthHIyTkARuTH7aoiU1yQ",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-gm-52590fb8288e-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-b6e122e34d57",
+  "name": "BurgeHouse",
+  "address": "ул. Ахмат-Хаджи Кадырова, Цоци-Юрт, Чеченская Респ., 366312",
+  "source": "https://www.google.com/maps/place/BurgeHouse/data=!4m7!3m6!1s0x404e2f7407891565:0x566716058a5eb939!8m2!3d43.2368466!4d46.0063427!16s%2Fg%2F11k5t4629w!19sChIJZRWJB3QvTkARObleigUWZ1Y",
+  "village": "Цоци-Юрт",
+  "type": "restaurant",
+  "lat": 43.2368466,
+  "lng": 46.0063427,
+  "logo": "/nearby/demo/media/demo-gm-b6e122e34d57-sign.webp",
+  "photos": [],
+  "hours": "",
+  "phone": "",
+  "subtype": "Ресторан",
+  "google": "https://www.google.com/maps/place/BurgeHouse/data=!4m7!3m6!1s0x404e2f7407891565:0x566716058a5eb939!8m2!3d43.2368466!4d46.0063427!16s%2Fg%2F11k5t4629w!19sChIJZRWJB3QvTkARObleigUWZ1Y",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-gm-b6e122e34d57-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-ad5fe4fa175b",
+  "name": "Оптово-Продуктовый магазин БЕРКАТ",
+  "address": "Курчалой, Чеченская Респ., 366319",
+  "source": "https://www.google.com/maps/place/%D0%9E%D0%BF%D1%82%D0%BE%D0%B2%D0%BE-%D0%9F%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D0%B2%D1%8B%D0%B9+%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD+%D0%91%D0%95%D0%A0%D0%9A%D0%90%D0%A2/data=!4m7!3m6!1s0x404e3077ad94eb21:0xb51b899d5bf04c3c!8m2!3d43.2026564!4d46.1020255!16s%2Fg%2F11fy2j0zjz!19sChIJIeuUrXcwTkARPEzwW52JG7U",
+  "village": "Курчалой",
+  "type": "grocery",
+  "lat": 43.2026564,
+  "lng": 46.1020255,
+  "logo": "/nearby/demo/media/demo-gm-ad5fe4fa175b-sign.webp",
+  "photos": [
+   "/nearby/demo/media/demo-gm-ad5fe4fa175b-google.webp"
+  ],
+  "hours": "",
+  "phone": "8 (963) 589-87-81",
+  "subtype": "Продовольственный магазин",
+  "google": "https://www.google.com/maps/place/%D0%9E%D0%BF%D1%82%D0%BE%D0%B2%D0%BE-%D0%9F%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D0%B2%D1%8B%D0%B9+%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD+%D0%91%D0%95%D0%A0%D0%9A%D0%90%D0%A2/data=!4m7!3m6!1s0x404e3077ad94eb21:0xb51b899d5bf04c3c!8m2!3d43.2026564!4d46.1020255!16s%2Fg%2F11fy2j0zjz!19sChIJIeuUrXcwTkARPEzwW52JG7U",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-gm-ad5fe4fa175b-google.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-0049e7b225e9",
+  "name": "Оптовый склад \"ЯСИН\"",
+  "address": "Западная ул., 8, Курчалой, Чеченская Респ., 366319",
+  "source": "https://www.google.com/maps/place/%D0%9E%D0%BF%D1%82%D0%BE%D0%B2%D1%8B%D0%B9+%D1%81%D0%BA%D0%BB%D0%B0%D0%B4+%22%D0%AF%D0%A1%D0%98%D0%9D%22/data=!4m7!3m6!1s0x404e3b19fd123a67:0x538cf497277fbbee!8m2!3d43.2134926!4d46.0909309!16s%2Fg%2F11gy9sbnhv!19sChIJZzoS_Rk7TkAR7rt_J5f0jFM",
+  "village": "Курчалой",
+  "type": "grocery",
+  "lat": 43.2134926,
+  "lng": 46.0909309,
+  "logo": "/nearby/demo/media/demo-gm-0049e7b225e9-sign.webp",
+  "photos": [
+   "/nearby/demo/media/demo-gm-0049e7b225e9-google.webp"
+  ],
+  "hours": "",
+  "phone": "",
+  "subtype": "Продовольственный магазин",
+  "google": "https://www.google.com/maps/place/%D0%9E%D0%BF%D1%82%D0%BE%D0%B2%D1%8B%D0%B9+%D1%81%D0%BA%D0%BB%D0%B0%D0%B4+%22%D0%AF%D0%A1%D0%98%D0%9D%22/data=!4m7!3m6!1s0x404e3b19fd123a67:0x538cf497277fbbee!8m2!3d43.2134926!4d46.0909309!16s%2Fg%2F11gy9sbnhv!19sChIJZzoS_Rk7TkAR7rt_J5f0jFM",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-gm-0049e7b225e9-google.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-0bacfd51f6ba",
+  "name": "Продуктовый магазин\"Хожаев\"",
+  "address": "Южная ул., 1, Курчалой, Чеченская Респ., 366319",
+  "source": "https://www.google.com/maps/place/%D0%9F%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D0%B2%D1%8B%D0%B9+%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD%22%D0%A5%D0%BE%D0%B6%D0%B0%D0%B5%D0%B2%22/data=!4m7!3m6!1s0x404e3068ff7be17b:0x9e735d82e50f77e4!8m2!3d43.1937059!4d46.0838534!16s%2Fg%2F11dz_ztnj6!19sChIJe-F7_2gwTkAR5HcP5YJdc54",
+  "village": "Курчалой",
+  "type": "grocery",
+  "lat": 43.1937059,
+  "lng": 46.0838534,
+  "logo": "/nearby/demo/media/demo-gm-0bacfd51f6ba-sign.webp",
+  "photos": [
+   "/nearby/demo/media/demo-gm-0bacfd51f6ba-google.webp"
+  ],
+  "hours": "",
+  "phone": "8 (965) 963-05-35",
+  "subtype": "Оптовый магазин продуктов питания",
+  "google": "https://www.google.com/maps/place/%D0%9F%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D0%B2%D1%8B%D0%B9+%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD%22%D0%A5%D0%BE%D0%B6%D0%B0%D0%B5%D0%B2%22/data=!4m7!3m6!1s0x404e3068ff7be17b:0x9e735d82e50f77e4!8m2!3d43.1937059!4d46.0838534!16s%2Fg%2F11dz_ztnj6!19sChIJe-F7_2gwTkAR5HcP5YJdc54",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-gm-0bacfd51f6ba-google.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-5a63479a6b86",
+  "name": "Асхаб",
+  "address": "Гелдаган, Чеченская Респ., 366313",
+  "source": "https://www.google.com/maps/place/%D0%90%D1%81%D1%85%D0%B0%D0%B1/data=!4m7!3m6!1s0x404e2fe9ca9243c7:0x4746d7b33dca40b!8m2!3d43.2165497!4d46.0383951!16s%2Fg%2F11f_j7hjgj!19sChIJx0OSyukvTkARC6TcM3ttdAQ",
+  "village": "Гелдаган",
+  "type": "grocery",
+  "lat": 43.2165497,
+  "lng": 46.0383951,
+  "logo": "/nearby/demo/media/demo-gm-5a63479a6b86-sign.webp",
+  "photos": [],
+  "hours": "",
+  "phone": "",
+  "subtype": "Продовольственный магазин",
+  "google": "https://www.google.com/maps/place/%D0%90%D1%81%D1%85%D0%B0%D0%B1/data=!4m7!3m6!1s0x404e2fe9ca9243c7:0x4746d7b33dca40b!8m2!3d43.2165497!4d46.0383951!16s%2Fg%2F11f_j7hjgj!19sChIJx0OSyukvTkARC6TcM3ttdAQ",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-gm-5a63479a6b86-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-7d8b18eb4fd0",
+  "name": "Магазин Все",
+  "address": "Цоци-Юрт, Чеченская Респ., 366312",
+  "source": "https://www.google.com/maps/place/%D0%9C%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD+%D0%92%D1%81%D0%B5/data=!4m7!3m6!1s0x404e2f3be83532b7:0xa513383276a96af6!8m2!3d43.2316301!4d45.9950234!16s%2Fg%2F11f61wn8gx!19sChIJtzI16DsvTkAR9mqpdjI4E6U",
+  "village": "Цоци-Юрт",
+  "type": "grocery",
+  "lat": 43.2316301,
+  "lng": 45.9950234,
+  "logo": "/nearby/demo/media/demo-gm-7d8b18eb4fd0-sign.webp",
+  "photos": [
+   "/nearby/demo/media/demo-gm-7d8b18eb4fd0-google.webp"
+  ],
+  "hours": "",
+  "phone": "",
+  "subtype": "Магазин",
+  "google": "https://www.google.com/maps/place/%D0%9C%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD+%D0%92%D1%81%D0%B5/data=!4m7!3m6!1s0x404e2f3be83532b7:0xa513383276a96af6!8m2!3d43.2316301!4d45.9950234!16s%2Fg%2F11f61wn8gx!19sChIJtzI16DsvTkAR9mqpdjI4E6U",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-gm-7d8b18eb4fd0-google.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-a9c7b9d93935",
+  "name": "Продуктовый Магазин",
+  "address": "Цоци-Юрт, Чеченская Респ., 366312",
+  "source": "https://www.google.com/maps/place/%D0%9F%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D0%B2%D1%8B%D0%B9+%D0%9C%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD/data=!4m7!3m6!1s0x404e2f5cc403cf6d:0x1fdc2c502c8e3843!8m2!3d43.2357776!4d46.0032229!16s%2Fg%2F11g0h20111!19sChIJbc8DxFwvTkARQziOLFAs3B8",
+  "village": "Цоци-Юрт",
+  "type": "grocery",
+  "lat": 43.2357776,
+  "lng": 46.0032229,
+  "logo": "/nearby/demo/media/demo-gm-a9c7b9d93935-sign.webp",
+  "photos": [
+   "/nearby/demo/media/demo-gm-a9c7b9d93935-google.webp"
+  ],
+  "hours": "",
+  "phone": "",
+  "subtype": "Магазин",
+  "google": "https://www.google.com/maps/place/%D0%9F%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D0%B2%D1%8B%D0%B9+%D0%9C%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD/data=!4m7!3m6!1s0x404e2f5cc403cf6d:0x1fdc2c502c8e3843!8m2!3d43.2357776!4d46.0032229!16s%2Fg%2F11g0h20111!19sChIJbc8DxFwvTkARQziOLFAs3B8",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-gm-a9c7b9d93935-google.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-de9edd8146d0",
+  "name": "Асят, оптово-продуктовый магазин",
+  "address": "ул. Ахмат-Хаджи Кадырова, Цоци-Юрт, Чеченская Респ., 366312",
+  "source": "https://www.google.com/maps/place/%D0%90%D1%81%D1%8F%D1%82,+%D0%BE%D0%BF%D1%82%D0%BE%D0%B2%D0%BE-%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D0%B2%D1%8B%D0%B9+%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD/data=!4m7!3m6!1s0x404e2f9de5e9ccb7:0x6b7d302edd4df797!8m2!3d43.234074!4d46.0140496!16s%2Fg%2F11j30yfj7l!19sChIJt8zp5Z0vTkARl_dN3S4wfWs",
+  "village": "Цоци-Юрт",
+  "type": "grocery",
+  "lat": 43.234074,
+  "lng": 46.0140496,
+  "logo": "/nearby/demo/media/demo-gm-de9edd8146d0-sign.webp",
+  "photos": [],
+  "hours": "",
+  "phone": "",
+  "subtype": "Продовольственный магазин",
+  "google": "https://www.google.com/maps/place/%D0%90%D1%81%D1%8F%D1%82,+%D0%BE%D0%BF%D1%82%D0%BE%D0%B2%D0%BE-%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D0%B2%D1%8B%D0%B9+%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD/data=!4m7!3m6!1s0x404e2f9de5e9ccb7:0x6b7d302edd4df797!8m2!3d43.234074!4d46.0140496!16s%2Fg%2F11j30yfj7l!19sChIJt8zp5Z0vTkARl_dN3S4wfWs",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-gm-de9edd8146d0-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-0aaf2c1bd7d1",
+  "name": "АПТЕКА \"ВИТАФАРМ\"",
+  "address": "ул. Мира, 46, Курчалой, Чеченская Респ., 366319",
+  "source": "https://www.google.com/maps/place/%D0%90%D0%9F%D0%A2%D0%95%D0%9A%D0%90+%22%D0%92%D0%98%D0%A2%D0%90%D0%A4%D0%90%D0%A0%D0%9C%22/data=!4m7!3m6!1s0x404e31e159f09747:0x68bf8ffbd0bdc6ba!8m2!3d43.204496!4d46.0976843!16s%2Fg%2F11fj8fwggv!19sChIJR5fwWeExTkARusa90PuPv2g",
+  "village": "Курчалой",
+  "type": "pharmacy",
+  "lat": 43.204496,
+  "lng": 46.0976843,
+  "logo": "/nearby/demo/media/demo-gm-0aaf2c1bd7d1-sign.webp",
+  "photos": [
+   "/nearby/demo/media/demo-gm-0aaf2c1bd7d1-google.webp"
+  ],
+  "hours": "",
+  "phone": "",
+  "subtype": "Аптека",
+  "google": "https://www.google.com/maps/place/%D0%90%D0%9F%D0%A2%D0%95%D0%9A%D0%90+%22%D0%92%D0%98%D0%A2%D0%90%D0%A4%D0%90%D0%A0%D0%9C%22/data=!4m7!3m6!1s0x404e31e159f09747:0x68bf8ffbd0bdc6ba!8m2!3d43.204496!4d46.0976843!16s%2Fg%2F11fj8fwggv!19sChIJR5fwWeExTkARusa90PuPv2g",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-gm-0aaf2c1bd7d1-google.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-37a495de6e8f",
+  "name": "Аптека",
+  "address": "Гелдаган, Чеченская Респ., 366313",
+  "source": "https://www.google.com/maps/place/%D0%90%D0%BF%D1%82%D0%B5%D0%BA%D0%B0/data=!4m7!3m6!1s0x404e2fe9c915642f:0xf2632dd62cb5a96!8m2!3d43.2166575!4d46.0378053!16s%2Fg%2F11fyzbl95x!19sChIJL2QVyekvTkARllrLYt0yJg8",
+  "village": "Гелдаган",
+  "type": "pharmacy",
+  "lat": 43.2166575,
+  "lng": 46.0378053,
+  "logo": "/nearby/demo/media/demo-gm-37a495de6e8f-sign.webp",
+  "photos": [],
+  "hours": "",
+  "phone": "",
+  "subtype": "Аптека",
+  "google": "https://www.google.com/maps/place/%D0%90%D0%BF%D1%82%D0%B5%D0%BA%D0%B0/data=!4m7!3m6!1s0x404e2fe9c915642f:0xf2632dd62cb5a96!8m2!3d43.2166575!4d46.0378053!16s%2Fg%2F11fyzbl95x!19sChIJL2QVyekvTkARllrLYt0yJg8",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-gm-37a495de6e8f-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-6cd9ca4baf33",
+  "name": "Аптека Угловая",
+  "address": "Цоци-Юрт, Чеченская Респ., 366312",
+  "source": "https://www.google.com/maps/place/%D0%90%D0%BF%D1%82%D0%B5%D0%BA%D0%B0+%D0%A3%D0%B3%D0%BB%D0%BE%D0%B2%D0%B0%D1%8F/data=!4m7!3m6!1s0x404e2fd42e60b4cd:0xfac28c8bdbf5fb08!8m2!3d43.2374684!4d46.0041989!16s%2Fg%2F11hdf1n005!19sChIJzbRgLtQvTkARCPv124uMwvo",
+  "village": "Цоци-Юрт",
+  "type": "pharmacy",
+  "lat": 43.2374684,
+  "lng": 46.0041989,
+  "logo": "/nearby/demo/media/demo-gm-6cd9ca4baf33-sign.webp",
+  "photos": [
+   "/nearby/demo/media/demo-gm-6cd9ca4baf33-google.webp"
+  ],
+  "hours": "",
+  "phone": "",
+  "subtype": "Аптека",
+  "google": "https://www.google.com/maps/place/%D0%90%D0%BF%D1%82%D0%B5%D0%BA%D0%B0+%D0%A3%D0%B3%D0%BB%D0%BE%D0%B2%D0%B0%D1%8F/data=!4m7!3m6!1s0x404e2fd42e60b4cd:0xfac28c8bdbf5fb08!8m2!3d43.2374684!4d46.0041989!16s%2Fg%2F11hdf1n005!19sChIJzbRgLtQvTkARCPv124uMwvo",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-gm-6cd9ca4baf33-google.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-998b7fe1e421",
+  "name": "аптека",
+  "address": "ул. Кадырова, 124, Гелдаган, Чеченская Респ., 366313",
+  "source": "https://www.google.com/maps/place/%D0%B0%D0%BF%D1%82%D0%B5%D0%BA%D0%B0/data=!4m7!3m6!1s0x404e2fe0bd7b708f:0x29dbead0294e8a4b!8m2!3d43.1543102!4d45.9040034!16s%2Fg%2F11f0wnnpdl!19sChIJj3B7veAvTkARS4pOKdDq2yk",
+  "village": "Гелдаган",
+  "type": "pharmacy",
+  "lat": 43.1543102,
+  "lng": 45.9040034,
+  "logo": "/nearby/demo/media/demo-gm-998b7fe1e421-sign.webp",
+  "photos": [],
+  "hours": "",
+  "phone": "8 (963) 582-40-42",
+  "subtype": "Аптека",
+  "google": "https://www.google.com/maps/place/%D0%B0%D0%BF%D1%82%D0%B5%D0%BA%D0%B0/data=!4m7!3m6!1s0x404e2fe0bd7b708f:0x29dbead0294e8a4b!8m2!3d43.1543102!4d45.9040034!16s%2Fg%2F11f0wnnpdl!19sChIJj3B7veAvTkARS4pOKdDq2yk",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-gm-998b7fe1e421-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-fb8e70963978",
+  "name": "Аптека Оптика",
+  "address": "Цоци-Юрт, Чеченская Респ., 366312",
+  "source": "https://www.google.com/maps/place/%D0%90%D0%BF%D1%82%D0%B5%D0%BA%D0%B0+%D0%9E%D0%BF%D1%82%D0%B8%D0%BA%D0%B0/data=!4m7!3m6!1s0x404e2fae727e4527:0x5b441ced71a6751!8m2!3d43.2392208!4d45.9954401!16s%2Fg%2F11hdf1rtcs!19sChIJJ0V-cq4vTkARUWca185BtAU",
+  "village": "Цоци-Юрт",
+  "type": "pharmacy",
+  "lat": 43.2392208,
+  "lng": 45.9954401,
+  "logo": "/nearby/demo/media/demo-gm-fb8e70963978-sign.webp",
+  "photos": [],
+  "hours": "",
+  "phone": "",
+  "subtype": "Аптека",
+  "google": "https://www.google.com/maps/place/%D0%90%D0%BF%D1%82%D0%B5%D0%BA%D0%B0/data=!4m7!3m6!1s0x404e2f096973fb15:0xc25359c79d4caa23!8m2!3d43.2389078!4d45.9970042!16s%2Fg%2F11f5lq6gv3!19sChIJFftzaQkvTkARI6pMncdZU8I",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-gm-fb8e70963978-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-4358bb75ccdb",
+  "name": "Аптека",
+  "address": "Цоци-Юрт, Чеченская Респ., 366312",
+  "source": "https://www.google.com/maps/place/%D0%90%D0%BF%D1%82%D0%B5%D0%BA%D0%B0/data=!4m7!3m6!1s0x404e2f0d94a60b0b:0x1f6c620798b715f3!8m2!3d43.2334654!4d46.0149482!16s%2Fg%2F11g0dr8tf2!19sChIJCwumlA0vTkAR8xW3mAdibB8",
+  "village": "Цоци-Юрт",
+  "type": "pharmacy",
+  "lat": 43.2334654,
+  "lng": 46.0149482,
+  "logo": "/nearby/demo/media/demo-gm-4358bb75ccdb-sign.webp",
+  "photos": [],
+  "hours": "",
+  "phone": "",
+  "subtype": "Аптека",
+  "google": "https://www.google.com/maps/place/%D0%90%D0%BF%D1%82%D0%B5%D0%BA%D0%B0/data=!4m7!3m6!1s0x404e2f0d94a60b0b:0x1f6c620798b715f3!8m2!3d43.2334654!4d46.0149482!16s%2Fg%2F11g0dr8tf2!19sChIJCwumlA0vTkAR8xW3mAdibB8",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-gm-4358bb75ccdb-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-19b06113f632",
+  "name": "Аптека Ислам",
+  "address": "Цоци-Юрт, Чеченская Респ., 366312",
+  "source": "https://www.google.com/maps/place/%D0%90%D0%BF%D1%82%D0%B5%D0%BA%D0%B0+%D0%98%D1%81%D0%BB%D0%B0%D0%BC/data=!4m7!3m6!1s0x404e2f9dc499a265:0xee6c1e443fea47d9!8m2!3d43.2329189!4d46.0136032!16s%2Fg%2F11h2lfcvr8!19sChIJZaKZxJ0vTkAR2UfqP0QebO4",
+  "village": "Цоци-Юрт",
+  "type": "pharmacy",
+  "lat": 43.2329189,
+  "lng": 46.0136032,
+  "logo": "/nearby/demo/media/demo-gm-19b06113f632-sign.webp",
+  "photos": [],
+  "hours": "",
+  "phone": "",
+  "subtype": "Аптека",
+  "google": "https://www.google.com/maps/place/%D0%90%D0%BF%D1%82%D0%B5%D0%BA%D0%B0+%D0%98%D1%81%D0%BB%D0%B0%D0%BC/data=!4m7!3m6!1s0x404e2f9dc499a265:0xee6c1e443fea47d9!8m2!3d43.2329189!4d46.0136032!16s%2Fg%2F11h2lfcvr8!19sChIJZaKZxJ0vTkAR2UfqP0QebO4",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-gm-19b06113f632-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-a81946781ba1",
+  "name": "Магазин Хатуев",
+  "address": "Мескер-Юрт, Чеченская Респ., 366311",
+  "source": "https://www.google.com/maps/place/%D0%9C%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD+%D0%A5%D0%B0%D1%82%D1%83%D0%B5%D0%B2/data=!4m7!3m6!1s0x404e291094f44c93:0xdaaaa48f9a783d3c!8m2!3d43.2525241!4d45.89807!16s%2Fg%2F11gfj_4gx7!19sChIJk0z0lBApTkARPD14mo-kqto",
+  "village": "Мескер-Юрт",
+  "type": "grocery",
+  "lat": 43.2525241,
+  "lng": 45.89807,
+  "logo": "/nearby/demo/media/demo-gm-a81946781ba1-sign.webp",
+  "photos": [],
+  "hours": "",
+  "phone": "",
+  "subtype": "Продовольственный магазин",
+  "google": "https://www.google.com/maps/place/%D0%9C%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD+%D0%A5%D0%B0%D1%82%D1%83%D0%B5%D0%B2/data=!4m7!3m6!1s0x404e291094f44c93:0xdaaaa48f9a783d3c!8m2!3d43.2525241!4d45.89807!16s%2Fg%2F11gfj_4gx7!19sChIJk0z0lBApTkARPD14mo-kqto",
+  "generatedCover": true,
+  "cover": "/nearby/demo/media/demo-gm-a81946781ba1-art.webp",
+  "generatedLogo": true
+ },
+ {
+  "slug": "demo-gm-176c4f7455e6",
+  "name": "Оптово - Розничный магазин \" Аська \".+ Кафе \"Аська\", еда на вынос+ куры гриль.",
+  "address": "ул. А-Х.Кадырова, 69, Мескер-Юрт, Чеченская Респ., 366311",
+  "source": "https://www.google.com/maps/place/%D0%9E%D0%BF%D1%82%D0%BE%D0%B2%D0%BE+-+%D0%A0%D0%BE%D0%B7%D0%BD%D0%B8%D1%87%D0%BD%D1%8B%D0%B9+%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD+%22+%D0%90%D1%81%D1%8C%D0%BA%D0%B0+%22.%2B+%D0%9A%D0%B0%D1%84%D0%B5+%22%D0%90%D1%81%D1%8C%D0%BA%D0%B0%22,+%D0%B5%D0%B4%D0%B0+%D0%BD%D0%B0+%D0%B2%D1%8B%D0%BD%D0%BE%D1%81%2B+%D0%BA%D1%83%D1%80%D1%8B+%D0%B3%D1%80%D0%B8%D0%BB%D1%8C./data=!4m7!3m6!1s0x404e29184a6f0a3b:0xf00ad1e8c0b9fac5!8m2!3d43.250736!4d45.905651!16s%2Fg%2F11c30xfnvc!19sChIJOwpvShgpTkARxfq5wOjRCvA",
+  "village": "Мескер-Юрт",
+  "type": "grocery",
+  "lat": 43.250736,
+  "lng": 45.905651,
+  "logo": "/nearby/demo/media/demo-gm-176c4f7455e6-sign.webp",
+  "photos": [
+   "/nearby/demo/media/demo-gm-176c4f7455e6-google.webp"
+  ],
+  "hours": "",
+  "phone": "8 (929) 782-14-14",
+  "subtype": "Супермаркет низких цен",
+  "google": "https://www.google.com/maps/place/%D0%9E%D0%BF%D1%82%D0%BE%D0%B2%D0%BE+-+%D0%A0%D0%BE%D0%B7%D0%BD%D0%B8%D1%87%D0%BD%D1%8B%D0%B9+%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD+%22+%D0%90%D1%81%D1%8C%D0%BA%D0%B0+%22.%2B+%D0%9A%D0%B0%D1%84%D0%B5+%22%D0%90%D1%81%D1%8C%D0%BA%D0%B0%22,+%D0%B5%D0%B4%D0%B0+%D0%BD%D0%B0+%D0%B2%D1%8B%D0%BD%D0%BE%D1%81%2B+%D0%BA%D1%83%D1%80%D1%8B+%D0%B3%D1%80%D0%B8%D0%BB%D1%8C./data=!4m7!3m6!1s0x404e29184a6f0a3b:0xf00ad1e8c0b9fac5!8m2!3d43.250736!4d45.905651!16s%2Fg%2F11c30xfnvc!19sChIJOwpvShgpTkARxfq5wOjRCvA",
+  "generatedCover": false,
+  "cover": "/nearby/demo/media/demo-gm-176c4f7455e6-google.webp",
+  "generatedLogo": true
  }
 ]
